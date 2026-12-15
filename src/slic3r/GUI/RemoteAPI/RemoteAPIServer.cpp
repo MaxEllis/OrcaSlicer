@@ -3,7 +3,9 @@
 
 #include "libslic3r/Thread.hpp"
 #include <boost/log/trivial.hpp>
+#include <chrono>
 #include <deque>
+#include <string>
 
 namespace beast = boost::beast;
 namespace http  = beast::http;
@@ -89,7 +91,8 @@ private:
 
     void handle()
     {
-        auto &req = m_parser.get();
+        const auto t0  = std::chrono::steady_clock::now();
+        auto      &req = m_parser.get();
         // WebSocket upgrade path: auth via ?token= query param (browser WS
         // clients can't set request headers). Runs before token-header auth.
         if (beast::websocket::is_upgrade(req)) {
@@ -154,6 +157,15 @@ private:
             res->body() = "{\"error\":\"internal\"}";
             res->prepare_payload();
         }
+        // One line per request, so a crash in the log can be matched to the call before it. The query stays
+        // (render angle, slot), unless it carries a token.
+        std::string target(req.target());
+        if (const auto q = target.find('?'); q != std::string::npos && target.find("token=", q) != std::string::npos)
+            target.resize(q);
+        BOOST_LOG_TRIVIAL(info) << "remote-api: " << req.method_string() << " " << target << " -> " << res->result_int()
+                                << " ("
+                                << std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count()
+                                << " ms)";
         m_stream.expires_after(std::chrono::seconds(15)); // re-arm timeout for the write (slow-reader guard)
         http::async_write(m_stream, *res,
             [self = shared_from_this(), res](beast::error_code, std::size_t) {
