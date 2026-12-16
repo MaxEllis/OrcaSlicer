@@ -6386,10 +6386,15 @@ Response Controller::handle_cut_object(uint64_t id, const std::string &body)
         const size_t count_before = model.objects.size();
         mcp_before_change();
         {
+            // As Plater::cut_horizontal (private) and the Cut tool's plane cut do.
             Plater::TakeSnapshot snapshot(plater, "Cut by Plane");
-            plater->cut_horizontal((size_t) idx, 0, z, attributes);
+            wxBusyCursor         wait;
+            const Vec3d          inst_offset = mo->instances.front()->get_offset();
+            Cut cut(mo, 0, Geometry::translation_transform(z * Vec3d::UnitZ() - inst_offset), attributes);
+            const ModelObjectPtrs new_objects = cut.perform_with_plane();
+            plater->apply_cut_object_to_model((size_t) idx, new_objects);
         }
-        // cut_horizontal deletes the object and appends the parts it kept.
+        // apply_cut_object_to_model deletes the object and appends the parts kept.
         if (find_object_index(model, id) >= 0)
             return refuse({{"error", "cut_failed"}});
         nlohmann::json parts    = nlohmann::json::array();
