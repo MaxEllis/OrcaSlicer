@@ -227,7 +227,7 @@ elseif(APPLE)
         set(_python_build_arch_flags "-arch ${_python_build_arch_flag} -mmacosx-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}")
         set(_python_build_ldflags "${_python_build_arch_flags} -Wl,-rpath,${DESTDIR}/lib")
         set(_python_build_python_dir "<SOURCE_DIR>/build-python-host")
-        set(_python_build_python "${_python_build_python_dir}/python")
+        set(_python_build_python "${_python_build_python_dir}/python.exe")
         set(_conf_cmd
             /bin/sh -c
             "rm -rf '${_python_build_python_dir}' && \
@@ -247,7 +247,7 @@ elseif(APPLE)
                  --disable-test-modules \
                  --build=${_python_build_arch}-apple-darwin \
                  ac_cv_func_pipe2=no ac_cv_func_dup3=no && \
-             make -j${NPROC} python && \
+             make -j${NPROC} python.exe && \
              cd '<SOURCE_DIR>' && \
              env \
                CC='${CMAKE_C_COMPILER}' \
@@ -259,12 +259,11 @@ elseif(APPLE)
                ./configure \
                  --prefix='${DESTDIR}/libpython' \
                  --enable-shared \
-                 --enable-optimizations \
                  --without-static-libpython \
                  --with-openssl='${DESTDIR}' \
                  --disable-test-modules \
                  ac_cv_func_pipe2=no ac_cv_func_dup3=no \
-                 ${_python_build_tgt} \
+                 --build=${_python_build_arch}-apple-darwin --host=${_python_host_arch}-apple-darwin \
                  --with-build-python='${_python_build_python}' \
                  py_cv_module__tkinter=n/a"
         )
