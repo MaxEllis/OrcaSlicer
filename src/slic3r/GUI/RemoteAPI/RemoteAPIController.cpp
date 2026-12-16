@@ -30,6 +30,12 @@
 #include "libslic3r/Format/bbs_3mf.hpp" // LoadStrategy (used by Plater::load_files)
 #include "libslic3r/Slicing.hpp"          // M4c: layer_height_profile_adaptive, t_layer_height_range
 #include "slic3r/GUI/GUI_ObjectList.hpp" // M4c: obj_list()->update_info_items
+#include "slic3r/GUI/ObjectDataViewModel.hpp" // modifiers: itVolume for the object list's Delete
+#include "slic3r/GUI/UnsavedChangesDialog.hpp" // calibration: the remembered "keep edited presets" answer
+#include "libslic3r/CutUtils.hpp"          // cut: ModelObjectCutAttribute
+#include "libslic3r/CustomGCode.hpp"       // layer G-code: CustomGCode::Info
+#include "libslic3r/TriangleMesh.hpp"      // modifiers: primitive meshes; cut: its_num_open_edges
+#include "libslic3r/calib.hpp"             // calibration: Calib_Params
 #include "slic3r/GUI/I18N.hpp"     // _L for the object list's "default" filament label
 #include "slic3r/GUI/GLCanvas3D.hpp"      // plate_render: offscreen thumbnail/gcode render
 #include "slic3r/GUI/Camera.hpp"          // plate_render: ViewAngleType
@@ -591,6 +597,7 @@ static void mcp_slice_finished(const nlohmann::json &stats, bool ok, const std::
 }
 
 static int find_object_index(const Model &model, uint64_t id); // defined with the M4b object handlers below
+static nlohmann::json modifiers_json(const ModelObject &mo); // defined with the modifier handlers below
 static bool sensitive_writes_allowed(); // defined with the sensitive-key policy below
 static bool project_file_changes_allowed(); // defined with the sensitive-key policy below
 static bool project_has_unsaved_changes(Plater *plater); // defined with the project handlers below
@@ -774,7 +781,7 @@ Response Controller::handle_status()
             {"plates", {{"count", plates.get_plate_count()}, {"current", plates.get_curr_plate_index()}}},
             {"app_version", SoftFever_VERSION},
             {"api_version", "1.0"},
-            {"capabilities", {"status", "config", "slice", "events", "model", "preset", "gcode", "objects", "arrange", "orient", "object_config", "slice_breakdown", "plate_render", "sensitive_key_policy", "plates", "printer_slots", "project", "preset_slot", "activity", "filament_slots", "bambu_ams", "preset_temperature_check", "bambu_status", "printer_select"}},
+            {"capabilities", {"status", "config", "slice", "events", "model", "preset", "gcode", "objects", "arrange", "orient", "object_config", "slice_breakdown", "plate_render", "sensitive_key_policy", "plates", "printer_slots", "project", "preset_slot", "activity", "filament_slots", "bambu_ams", "preset_temperature_check", "bambu_status", "printer_select", "object_cut", "modifiers", "plate_name", "layer_gcode", "calibration", "render_camera"}},
             {"sensitive_keys_allowed", sensitive_writes_allowed()},
             {"project_file_changes_allowed", project_file_changes_allowed()},
             {"project", plater->get_project_filename().ToUTF8().data()},
@@ -3110,6 +3117,7 @@ Response Controller::handle_get_gcode()
 Response Controller::handle_plate_render(const std::string &target)
 {
     // GET /api/v1/plate/render?view=editor|preview&angle=iso|top|front|left|right|rear|bottom&width=800&height=600
+    //     &frame=plate|object&yaw=<deg>&pitch=<deg>&zoom=<factor>
     auto qparam = [&target](const char *name) -> std::string {
         auto qpos = target.find('?');
         if (qpos == std::string::npos) return {};
@@ -3164,6 +3172,26 @@ Response Controller::handle_plate_render(const std::string &target)
     w = std::min(std::max(w, 64L), 2048L);
     h = std::min(std::max(h, 64L), 2048L);
 
+    // render_camera: turn the camera from `angle` around what the frame holds, and zoom in on it.
+    double      yaw = 0., pitch = 0., zoom = 1.;
+    std::string bad_camera;
+    auto        read_camera = [&](const char *name, double lo, double hi, double &out) {
+        const std::string v = qparam(name);
+        if (v.empty() || !bad_camera.empty()) return;
+        try {
+            size_t used = 0;
+            out         = string_to_double_decimal_point(v, &used);
+            if (!v.empty() && used == v.size() && std::isfinite(out) && out >= lo && out <= hi) return;
+        } catch (const std::exception &) {}
+        bad_camera = name;
+    };
+    read_camera("yaw", -360., 360., yaw);
+    read_camera("pitch", -90., 90., pitch);
+    read_camera("zoom", 0.05, 20., zoom);
+    if (!bad_camera.empty())
+        return { 400, {{"error", "bad_param"}, {"param", bad_camera},
+                       {"detail", "yaw -360..360 degrees, pitch -90..90 degrees, zoom 0.05..20"}} };
+
     const Camera::ViewAngleType va           = ait->second;
     const bool                  preview      = (view == "preview");
     const bool                  frame_object = frame.empty() ? preview : (frame == "object");
@@ -3172,7 +3200,7 @@ Response Controller::handle_plate_render(const std::string &target)
     auto png_out = std::make_shared<std::string>();
 
     // 30s (not the 10s default): a large plate at 2048px can outrun the default.
-    nlohmann::json j = run_on_ui([va, w, h, preview, frame_object, png_out]() -> nlohmann::json {
+    nlohmann::json j = run_on_ui([va, w, h, preview, frame_object, yaw, pitch, zoom, png_out]() -> nlohmann::json {
         Plater *plater = wxGetApp().plater();
         ThumbnailData data;
         if (preview) {
@@ -3185,14 +3213,14 @@ Response Controller::handle_plate_render(const std::string &target)
             // The preview only auto-reloads while its panel is on screen
             // (Plater::priv::update: `if (is_preview_shown()) preview->reload_print()`),
             // so an API-driven slice leaves the GCodeViewer empty. Load it on demand.
-            if (!canvas->render_gcode_thumbnail(data, (unsigned int)w, (unsigned int)h, va, frame_object)) {
+            if (!canvas->render_gcode_thumbnail(data, (unsigned int)w, (unsigned int)h, va, frame_object, yaw, pitch, zoom)) {
                 plater->reload_print();
-                if (!canvas->render_gcode_thumbnail(data, (unsigned int)w, (unsigned int)h, va, frame_object))
+                if (!canvas->render_gcode_thumbnail(data, (unsigned int)w, (unsigned int)h, va, frame_object, yaw, pitch, zoom))
                     return {{"error", "render_failed"}, {"reason", "gcode preview render unavailable"}};
             }
         } else {
             GLCanvas3D *canvas = plater->get_view3D_canvas3D();
-            if (canvas == nullptr || !canvas->render_plate_thumbnail(data, (unsigned int)w, (unsigned int)h, va, frame_object))
+            if (canvas == nullptr || !canvas->render_plate_thumbnail(data, (unsigned int)w, (unsigned int)h, va, frame_object, yaw, pitch, zoom))
                 return {{"error", "render_failed"}, {"reason", "editor plate render failed"}};
         }
         size_t png_size = 0;
@@ -3271,6 +3299,7 @@ Response Controller::handle_get_objects()
                                     {"layer_height", kv.second.has("layer_height") ? kv.second.opt_float("layer_height") : 0.0}});
                 o["height_ranges"] = rngs;
             }
+            o["modifiers"] = modifiers_json(*mo);
             objects.push_back(std::move(o));
         }
         return {{"objects", objects}, {"count", model.objects.size()}};
@@ -6262,6 +6291,546 @@ Response Controller::dispatch(const Request &req)
     return dispatch_route(req);
 }
 
+// --- plate names, cuts, modifiers, per-layer G-code, calibration tests -----------
+
+// PUT /plates/{i}  body {"name": "..."} - the plate's name, as the plate's own name box sets it
+// (Plater::rename_plate: an undo step, and a re-export when the G-code uses {plate_name}).
+Response Controller::handle_rename_plate(int index, const std::string &body)
+{
+    nlohmann::json in = nlohmann::json::parse(body); // parse_error -> 400 in dispatch
+    if (!in.is_object() || !in.contains("name") || !in["name"].is_string())
+        return { 400, {{"error", "name_must_be_string"}} };
+    std::string name = in["name"].get<std::string>();
+    boost::algorithm::trim(name);
+    if (name.size() > 250) // the plate settings dialog's limit
+        return { 400, {{"error", "name_too_long"}, {"max", 250}} };
+    if (name.find_first_of("\r\n") != std::string::npos)
+        return { 400, {{"error", "name_has_line_break"}} };
+    nlohmann::json r = run_on_ui([index, name]() -> nlohmann::json {
+        Plater        *plater = wxGetApp().plater();
+        PartPlateList &plates = plater->get_partplate_list();
+        if (index < 0 || index >= plates.get_plate_count())
+            return {{"error", "unknown_plate"}, {"count", plates.get_plate_count()}};
+        const std::string before = plates.get_plate(index)->get_plate_name();
+        if (before != name) {
+            mcp_before_change();
+            plater->rename_plate(index, name);
+            McpRow row = mcp_row("plate", MCP_T("Renamed plate"), name.empty() ? std::string(MCP_T("No name")) : name, before,
+                                 mcp_plate_text(index));
+            row.target = {{"type", "plate_renamed"}, {"index", index}};
+            mcp_record(std::move(row));
+            api_notify("Renamed plate " + std::to_string(index + 1));
+        }
+        return {{"renamed", before != name}, {"plate", plate_json(plates, index, plater->model())}};
+    });
+    if (r.contains("error")) return { 404, r };
+    return { 200, r };
+}
+
+// POST /objects/{id}/cut  body {"height_mm": z, "keep": "both"|"upper"|"lower", "flip_lower": false}
+// A level cut through the whole object at a height above the bed, as the Cut tool's plane cut with no
+// connectors. The parts kept replace the object and go to the end of the object list. The Cut tool asks
+// whether to repair open edges the cut leaves; here they are reported instead.
+Response Controller::handle_cut_object(uint64_t id, const std::string &body)
+{
+    nlohmann::json in = nlohmann::json::parse(body); // parse_error -> 400 in dispatch
+    if (!in.is_object() || !in.contains("height_mm") || !in["height_mm"].is_number())
+        return { 400, {{"error", "height_mm_must_be_number"}} };
+    const double      z          = in["height_mm"].get<double>();
+    const std::string keep       = in.value("keep", std::string("both"));
+    if (keep != "both" && keep != "upper" && keep != "lower")
+        return { 400, {{"error", "bad_keep"}, {"detail", "keep is both, upper or lower"}} };
+    if (in.contains("flip_lower") && !in["flip_lower"].is_boolean())
+        return { 400, {{"error", "flip_lower_must_be_boolean"}} };
+    const bool flip_lower = in.value("flip_lower", false);
+    nlohmann::json r = run_on_ui([id, z, keep, flip_lower]() -> nlohmann::json {
+        auto refuse = [id](nlohmann::json e) -> nlohmann::json {
+            mcp_refused_reply(mcp_fmt(MCP_T("Cut object {n}"), {{"n", std::to_string(id)}}), e, "POST /objects/{id}/cut");
+            return e;
+        };
+        Plater *plater = wxGetApp().plater();
+        Model  &model  = plater->model();
+        const int idx = find_object_index(model, id);
+        if (idx < 0) return refuse({{"error", "unknown_object"}});
+        if (plater->is_background_process_slicing()) return refuse({{"error", "slicing"}});
+        ModelObject *mo = model.objects[idx];
+        if (mo->instances.empty()) return refuse({{"error", "no_instance"}});
+        // A part from a cut with connectors keeps its cut info for the Cut tool; leave those to it.
+        if (mo->is_cut() || !mo->cut_connectors.empty())
+            return refuse({{"error", "has_cut_info"}, {"detail", "this object came from a cut with connectors; cut it with the Cut tool"}});
+        const BoundingBoxf3 bb = mo->instance_bounding_box(*mo->instances.front(), false);
+        if (!bb.defined || z <= bb.min.z() + EPSILON || z >= bb.max.z() - EPSILON)
+            return refuse({{"error", "outside_object"}, {"min_mm", bb.min.z()}, {"max_mm", bb.max.z()}});
+        const std::string oname = mo->name;
+        const ModelObjectCutAttributes attributes =
+            only_if(keep != "lower", ModelObjectCutAttribute::KeepUpper) |
+            only_if(keep != "upper", ModelObjectCutAttribute::KeepLower) |
+            only_if(flip_lower, ModelObjectCutAttribute::PlaceOnCutLower) |
+            only_if(true, ModelObjectCutAttribute::InvalidateCutInfo) |
+            only_if(wxGetApp().app_config->get_bool("keep_painting"), ModelObjectCutAttribute::KeepPaint);
+        const size_t count_before = model.objects.size();
+        mcp_before_change();
+        {
+            Plater::TakeSnapshot snapshot(plater, "Cut by Plane");
+            plater->cut_horizontal((size_t) idx, 0, z, attributes);
+        }
+        // cut_horizontal deletes the object and appends the parts it kept.
+        if (find_object_index(model, id) >= 0)
+            return refuse({{"error", "cut_failed"}});
+        nlohmann::json parts    = nlohmann::json::array();
+        nlohmann::json warnings = nlohmann::json::array();
+        for (size_t i = count_before - 1; i < model.objects.size(); ++i) {
+            const ModelObject *p  = model.objects[i];
+            const auto         sz = p->bounding_box_exact().size();
+            parts.push_back({{"id", (uint64_t) p->id().id}, {"name", p->name}, {"size_mm", {sz.x(), sz.y(), sz.z()}}});
+            size_t open = 0;
+            for (const ModelVolume *v : p->volumes) open += its_num_open_edges(v->mesh().its);
+            if (open > 0)
+                warnings.push_back(p->name + ": the cut left " + std::to_string(open) +
+                                   " open edges; repair the object before slicing if it slices badly");
+        }
+        api_notify("Cut '" + oname + "'");
+        {
+            McpRow row = mcp_row("model", MCP_T("Cut"), mcp_fmt(MCP_T("{name} at {z} mm"), {{"name", oname}, {"z", McpRecorder::num_text(z)}}));
+            row.target = {{"type", "cut"}, {"object_id", id}};
+            mcp_record(std::move(row));
+        }
+        return {{"cut", true}, {"objects", parts}, {"warnings", warnings}, {"count", model.objects.size()}};
+    }, /*timeout_s=*/120);
+    if (r.contains("error")) {
+        if (r["error"] == "unknown_object") return { 404, r };
+        if (r["error"] == "slicing")        return { 409, r };
+        return { 422, r };
+    }
+    return { 200, r };
+}
+
+// The n-th modifier volume (0-based, counting modifiers only) of an object, or -1.
+static int modifier_volume_index(const ModelObject &mo, int n)
+{
+    for (size_t v = 0; v < mo.volumes.size(); ++v)
+        if (mo.volumes[v]->is_modifier() && n-- == 0) return (int) v;
+    return -1;
+}
+
+static nlohmann::json modifiers_json(const ModelObject &mo)
+{
+    nlohmann::json out = nlohmann::json::array();
+    if (mo.instances.empty()) return out;
+    const Transform3d inst = mo.instances.front()->get_matrix();
+    int               n    = 0;
+    for (const ModelVolume *v : mo.volumes) {
+        if (!v->is_modifier()) continue;
+        const BoundingBoxf3 b   = v->mesh().transformed_bounding_box(inst * v->get_matrix());
+        const Vec3d         c   = b.center(), sz = b.size();
+        nlohmann::json      cfg = nlohmann::json::object();
+        const DynamicPrintConfig vc = v->config.get();
+        for (const std::string &k : vc.keys())
+            if (k != "extruder") cfg[k] = vc.opt_serialize(k);
+        out.push_back({{"index", n++}, {"name", v->name}, {"center_mm", {c.x(), c.y(), c.z()}},
+                       {"size_mm", {sz.x(), sz.y(), sz.z()}}, {"config", cfg}});
+    }
+    return out;
+}
+
+// POST /objects/{id}/modifiers  body {"shape": "box"|"cylinder"|"sphere", "size_mm": [x,y,z],
+// "config": {...}, "center_mm": [x,y,z] (default: the object's centre), "name": "..."}
+// A modifier volume, as the object list's Add modifier menu adds one, with its settings in one step.
+// The settings pass the same checks as PUT /objects/{id}/config.
+Response Controller::handle_add_modifier(uint64_t id, const std::string &body)
+{
+    nlohmann::json in = nlohmann::json::parse(body); // parse_error -> 400 in dispatch
+    if (!in.is_object()) return { 400, {{"error", "body_must_be_object"}} };
+    const std::string shape = in.value("shape", std::string());
+    if (shape != "box" && shape != "cylinder" && shape != "sphere")
+        return { 400, {{"error", "bad_shape"}, {"detail", "shape is box, cylinder or sphere"}} };
+    auto read_vec = [&in](const char *k, Vec3d &out) {
+        const auto it = in.find(k);
+        if (it == in.end() || !it->is_array() || it->size() != 3) return false;
+        for (int i = 0; i < 3; ++i) {
+            if (!(*it)[i].is_number()) return false;
+            out[i] = (*it)[i].get<double>();
+            if (!std::isfinite(out[i])) return false;
+        }
+        return true;
+    };
+    Vec3d size;
+    if (!read_vec("size_mm", size) || size.x() <= 0. || size.z() <= 0. || (shape == "box" && size.y() <= 0.) ||
+        size.maxCoeff() > 10000.)
+        return { 400, {{"error", "bad_size"}, {"detail", "size_mm is [x, y, z] in mm, each above 0"}} };
+    Vec3d      center   = Vec3d::Zero();
+    const bool has_center = in.contains("center_mm") && !in["center_mm"].is_null();
+    if (has_center && !read_vec("center_mm", center))
+        return { 400, {{"error", "bad_center"}, {"detail", "center_mm is [x, y, z] in plate mm"}} };
+    if (in.contains("config") && !in["config"].is_object()) return { 400, {{"error", "config_must_be_object"}} };
+    const nlohmann::json cfg_in = in.value("config", nlohmann::json::object());
+    if (in.contains("name") && !in["name"].is_string()) return { 400, {{"error", "name_must_be_string"}} };
+    std::string name = in.value("name", std::string());
+    boost::algorithm::trim(name);
+
+    nlohmann::json r = run_on_ui([id, shape, size, center, has_center, cfg_in, name]() -> nlohmann::json {
+        auto refuse = [id](nlohmann::json e) -> nlohmann::json {
+            mcp_refused_reply(mcp_fmt(MCP_T("Add modifier to object {n}"), {{"n", std::to_string(id)}}), e,
+                              "POST /objects/{id}/modifiers");
+            return e;
+        };
+        Plater *plater = wxGetApp().plater();
+        Model  &model  = plater->model();
+        const int idx = find_object_index(model, id);
+        if (idx < 0) return refuse({{"error", "unknown_object"}});
+        ModelObject *mo = model.objects[idx];
+        if (mo->instances.empty()) return refuse({{"error", "no_instance"}});
+
+        // Settings: the same checks as PUT /objects/{id}/config, judged against what the object prints with.
+        DynamicPrintConfig       cfg;
+        nlohmann::json           errors       = nlohmann::json::object();
+        const bool               allow        = sensitive_writes_allowed();
+        const DynamicPrintConfig merged_now   = wxGetApp().preset_bundle->full_config();
+        const DynamicPrintConfig obj_cfg      = mo->config.get();
+        for (auto it = cfg_in.begin(); it != cfg_in.end(); ++it) {
+            const std::string &key = it.key();
+            if (print_config_def.get(key) == nullptr) { errors[key] = "unknown_key"; continue; }
+            if (!allow && is_sensitive_config_key(key)) { errors[key] = "blocked_by_remote_api_policy"; continue; }
+            try {
+                cfg.set_deserialize_strict(key, json_value_to_config_string(it.value()));
+                const ConfigOption *was = obj_cfg.has(key) ? obj_cfg.option(key) : merged_now.option(key);
+                nlohmann::json      rd;
+                std::string         rtext;
+                if (was != nullptr && !config_value_in_range(key, was, *cfg.option(key), rd, rtext))
+                    errors[key] = "out_of_range: " + rtext;
+            } catch (const std::exception &e) { errors[key] = e.what(); }
+        }
+        if (!errors.empty()) return refuse({{"error", "invalid_config"}, {"errors", errors}});
+
+        const ModelInstance *mi       = mo->instances.front();
+        const BoundingBoxf3  inst_bb  = mo->instance_bounding_box(*mi, false);
+        const Vec3d          where    = has_center ? center : inst_bb.center();
+        auto angle_step = [](double radius) { // as the object list's primitives
+            const double step = 2. * std::acos(1. - std::min(1., 0.002 / radius));
+            return std::clamp(step, 2. * PI / 720., 2. * PI / 16.);
+        };
+        TriangleMesh mesh;
+        if (shape == "box")           mesh = TriangleMesh(its_make_cube(size.x(), size.y(), size.z()));
+        else if (shape == "cylinder") mesh = TriangleMesh(its_make_cylinder(0.5 * size.x(), size.z(), angle_step(0.5 * size.x())));
+        else                          mesh = TriangleMesh(its_make_sphere(0.5 * size.x(), angle_step(0.5 * size.x())));
+
+        mcp_before_change();
+        Plater::TakeSnapshot snapshot(plater, "Add Modifier");
+        // add_volume centres the mesh; the volume then gets the inverse of the instance's rotation and
+        // scale, so it stands level with the bed and at its given size, as the object list does it.
+        ModelVolume *vol = mo->add_volume(std::move(mesh), ModelVolumeType::PARAMETER_MODIFIER);
+        const Transform3d inv = mi->get_matrix_no_offset().inverse();
+        vol->set_transformation(inv);
+        vol->set_offset(inv * (where - mi->get_offset()));
+        vol->name = name.empty() ? std::string("Modifier-") + shape : name;
+        vol->config.assign_config(std::move(cfg));
+        vol->config.set_key_value("extruder", new ConfigOptionInt(0));
+        vol->source.is_from_builtin_objects = true;
+        // Sorts the volumes and rebuilds the object's rows in the list, then calls changed_object.
+        wxGetApp().obj_list()->reorder_volumes_and_get_selection(idx);
+        wxGetApp().plater()->get_partplate_list().notify_instance_update(idx, 0);
+        int index = -1;
+        for (size_t v = 0, n = 0; v < mo->volumes.size(); ++v)
+            if (mo->volumes[v]->is_modifier()) {
+                if (mo->volumes[v] == vol) index = (int) n;
+                ++n;
+            }
+        api_notify("Added a modifier to '" + mo->name + "'");
+        {
+            McpRow row = mcp_row("model", MCP_T("Added modifier"), mcp_fmt(MCP_T("{modifier} on {name}"), {{"modifier", vol->name}, {"name", mo->name}}));
+            row.target = {{"type", "modifier_added"}, {"object_id", id}};
+            mcp_record(std::move(row));
+        }
+        return {{"added", true}, {"object_id", id}, {"index", index}, {"name", vol->name}, {"modifiers", modifiers_json(*mo)}};
+    }, /*timeout_s=*/120);
+    if (r.contains("error")) {
+        if (r["error"] == "unknown_object") return { 404, r };
+        return { 422, r };
+    }
+    return { 200, r };
+}
+
+// DELETE /objects/{id}/modifiers/{n} - n counts the object's modifiers only, as GET /objects lists them.
+Response Controller::handle_remove_modifier(uint64_t id, int n)
+{
+    nlohmann::json r = run_on_ui([id, n]() -> nlohmann::json {
+        auto refuse = [id](nlohmann::json e) -> nlohmann::json {
+            mcp_refused_reply(mcp_fmt(MCP_T("Remove modifier from object {n}"), {{"n", std::to_string(id)}}), e,
+                              "DELETE /objects/{id}/modifiers/{n}");
+            return e;
+        };
+        Plater *plater = wxGetApp().plater();
+        Model  &model  = plater->model();
+        const int idx = find_object_index(model, id);
+        if (idx < 0) return refuse({{"error", "unknown_object"}});
+        ModelObject *mo  = model.objects[idx];
+        const int    vol = modifier_volume_index(*mo, n);
+        if (vol < 0) return refuse({{"error", "unknown_modifier"}, {"modifiers", modifiers_json(*mo)}});
+        const std::string vname = mo->volumes[vol]->name;
+        mcp_before_change();
+        // The object list's Delete: its own undo snapshot, then the row.
+        wxGetApp().obj_list()->delete_from_model_and_list(itVolume, idx, vol);
+        api_notify("Removed modifier '" + vname + "' from '" + mo->name + "'");
+        {
+            McpRow row = mcp_row("model", MCP_T("Removed modifier"), mcp_fmt(MCP_T("{modifier} on {name}"), {{"modifier", vname}, {"name", mo->name}}));
+            row.target = {{"type", "modifier_removed"}, {"object_id", id}};
+            mcp_record(std::move(row));
+        }
+        return {{"removed", true}, {"object_id", id}, {"name", vname}, {"modifiers", modifiers_json(*mo)}};
+    }, /*timeout_s=*/120);
+    if (r.contains("error")) return { 404, r };
+    return { 200, r };
+}
+
+// Per-layer G-code of the current plate, in the API's shape: z_mm, type, filament (1-based), gcode/message.
+static const char *layer_gcode_type_name(CustomGCode::Type t)
+{
+    switch (t) {
+    case CustomGCode::ColorChange: return "color_change";
+    case CustomGCode::PausePrint:  return "pause";
+    case CustomGCode::ToolChange:  return "tool_change";
+    case CustomGCode::Custom:      return "custom";
+    case CustomGCode::Template:    return "template";
+    default:                       return "unknown";
+    }
+}
+
+static nlohmann::json layer_gcode_json(const CustomGCode::Info &info)
+{
+    nlohmann::json items = nlohmann::json::array();
+    for (const CustomGCode::Item &it : info.gcodes) {
+        nlohmann::json j = {{"z_mm", it.print_z}, {"type", layer_gcode_type_name(it.type)}};
+        if (it.type == CustomGCode::ColorChange || it.type == CustomGCode::ToolChange) j["filament"] = it.extruder;
+        if (it.type == CustomGCode::ColorChange) j["color"] = it.color;
+        if (it.type == CustomGCode::Custom) j["gcode"] = it.extra;
+        if (it.type == CustomGCode::PausePrint && !it.extra.empty()) j["message"] = it.extra;
+        items.push_back(std::move(j));
+    }
+    return items;
+}
+
+// GET /plate/layer_gcode - the pauses, filament changes and custom G-code the preview's layer slider set.
+Response Controller::handle_get_layer_gcode()
+{
+    nlohmann::json r = run_on_ui([]() -> nlohmann::json {
+        Plater *plater = wxGetApp().plater();
+        const int plate = plater->get_partplate_list().get_curr_plate_index();
+        const Model &model = plater->model();
+        const auto   it    = model.plates_custom_gcodes.find(plate);
+        return {{"plate", plate},
+                {"items", it == model.plates_custom_gcodes.end() ? nlohmann::json::array() : layer_gcode_json(it->second)}};
+    });
+    return { 200, r };
+}
+
+// PUT /plate/layer_gcode  body {"items": [{"z_mm", "type", "filament", "color", "gcode", "message"}]}
+// Replaces the current plate's list, as editing the layer slider's ticks does. A custom item whose
+// G-code is not already on the plate needs the sensitive-edit preference, like a *_gcode setting.
+Response Controller::handle_put_layer_gcode(const std::string &body)
+{
+    nlohmann::json in = nlohmann::json::parse(body); // parse_error -> 400 in dispatch
+    if (!in.is_object() || !in.contains("items") || !in["items"].is_array())
+        return { 400, {{"error", "items_must_be_array"}} };
+    const nlohmann::json items = in["items"];
+    nlohmann::json r = run_on_ui([this, items]() -> nlohmann::json {
+        auto refuse = [](nlohmann::json e) -> nlohmann::json {
+            mcp_refused_reply(MCP_T("Layer G-code"), e, "PUT /plate/layer_gcode");
+            return e;
+        };
+        Plater *plater = wxGetApp().plater();
+        if (plater->is_background_process_slicing()) return refuse({{"error", "slicing"}});
+        Model     &model     = plater->model();
+        PartPlate *plate     = plater->get_partplate_list().get_curr_plate();
+        const int  plate_idx = plater->get_partplate_list().get_curr_plate_index();
+        const auto colours   = wxGetApp().preset_bundle->project_config.option<ConfigOptionStrings>("filament_colour");
+        const int  filaments = colours != nullptr ? (int) colours->values.size() : 1;
+        std::set<std::string> have_custom;
+        if (const auto it = model.plates_custom_gcodes.find(plate_idx); it != model.plates_custom_gcodes.end())
+            for (const CustomGCode::Item &g : it->second.gcodes)
+                if (g.type == CustomGCode::Custom) have_custom.insert(g.extra);
+
+        CustomGCode::Info info;
+        info.mode = filaments > 1 ? CustomGCode::MultiExtruder : CustomGCode::SingleExtruder;
+        for (size_t i = 0; i < items.size(); ++i) {
+            const nlohmann::json &j = items[i];
+            auto bad = [&](const char *why) { return refuse({{"error", "invalid_item"}, {"index", i}, {"detail", why}}); };
+            if (!j.is_object() || !j.contains("z_mm") || !j["z_mm"].is_number()) return bad("z_mm must be a number");
+            CustomGCode::Item g;
+            g.print_z  = j["z_mm"].get<double>();
+            g.extruder = 1;
+            if (!std::isfinite(g.print_z) || g.print_z <= 0.) return bad("z_mm must be above 0");
+            const std::string type = j.value("type", std::string());
+            if (type == "pause") {
+                g.type = CustomGCode::PausePrint;
+                if (j.contains("message") && j["message"].is_string()) g.extra = j["message"].get<std::string>();
+            } else if (type == "color_change" || type == "tool_change") {
+                g.type = type == "color_change" ? CustomGCode::ColorChange : CustomGCode::ToolChange;
+                if (!j.contains("filament") || !j["filament"].is_number_integer()) return bad("filament must be a 1-based integer");
+                g.extruder = j["filament"].get<int>();
+                if (g.extruder < 1 || g.extruder > filaments) return bad("filament is not one of the project's filaments");
+                if (j.contains("color") && j["color"].is_string()) g.color = j["color"].get<std::string>();
+                else if (colours != nullptr) g.color = colours->get_at(g.extruder - 1);
+            } else if (type == "custom") {
+                g.type = CustomGCode::Custom;
+                if (!j.contains("gcode") || !j["gcode"].is_string()) return bad("a custom item needs gcode");
+                g.extra = j["gcode"].get<std::string>();
+                if (boost::algorithm::trim_copy(g.extra).empty()) return bad("a custom item needs gcode");
+                if (!have_custom.count(g.extra) && !sensitive_writes_allowed())
+                    return refuse({{"error", "blocked_by_remote_api_policy"}, {"index", i}, {"detail", k_needs_sensitive}});
+            } else
+                return bad("type is pause, color_change, tool_change or custom");
+            info.gcodes.push_back(std::move(g));
+        }
+        std::sort(info.gcodes.begin(), info.gcodes.end());
+
+        mcp_before_change();
+        Plater::TakeSnapshot snapshot(plater, "Layer G-code");
+        model.plates_custom_gcodes[plate_idx] = info;
+        // As the layer slider's tick change does (Plater.cpp, EVT_CUSTOMEVT_TICKSCHANGED): the plate's
+        // slice result is stale and the project is changed.
+        plate->update_slice_result_valid_state(false);
+        plater->set_plater_dirty(true);
+        wxGetApp().mainframe->update_slice_print_status(MainFrame::eEventSliceUpdate, true, false);
+        plater->schedule_background_process();
+        sync_slice_state_to_current_plate("slice.plate_changed");
+        api_notify("Set " + std::to_string(info.gcodes.size()) + " layer G-code item(s) on plate " + std::to_string(plate_idx + 1));
+        {
+            McpRow row = mcp_row("plate", MCP_T("Layer G-code"),
+                                 mcp_fmt(MCP_T("{n} items"), {{"n", std::to_string(info.gcodes.size())}}), std::string(),
+                                 mcp_plate_text(plate_idx));
+            row.target = {{"type", "layer_gcode"}, {"plate", plate_idx}};
+            mcp_record(std::move(row));
+        }
+        return {{"plate", plate_idx}, {"items", layer_gcode_json(info)}};
+    }, /*timeout_s=*/60);
+    if (r.contains("error")) {
+        if (r["error"] == "slicing") return { 409, r };
+        if (r["error"] == "blocked_by_remote_api_policy") return { 403, r };
+        return { 422, r };
+    }
+    return { 200, r };
+}
+
+// POST /calibration  body {"test", "start", "end", "step", "method", "pass", "if_unsaved"}
+// One of the Calibration menu's tests, set up as its dialog does after the same value checks.
+// Each test replaces the project, so an unsaved one is answered as POST /project/new does.
+Response Controller::handle_calibration(const std::string &body)
+{
+    nlohmann::json in = nlohmann::json::parse(body); // parse_error -> 400 in dispatch
+    if (!in.is_object()) return { 400, {{"error", "body_must_be_object"}} };
+    std::string if_unsaved = "fail";
+    if (!parse_if_unsaved(in, if_unsaved))
+        return { 400, {{"error", "bad_if_unsaved"}, {"detail", "save | discard | fail"}} };
+    const std::string test = in.value("test", std::string());
+    auto num = [&in](const char *k, double def, bool &ok) -> double {
+        if (!in.contains(k) || in[k].is_null()) return def;
+        if (!in[k].is_number()) { ok = false; return def; }
+        return in[k].get<double>();
+    };
+    bool         ok = true;
+    Calib_Params p;
+    p.start = num("start", NAN, ok);
+    p.end   = num("end", NAN, ok);
+    auto bad = [](const std::string &detail) -> Response {
+        return { 400, {{"error", "bad_values"}, {"detail", detail}} };
+    };
+    int  flow_pass = 0;
+    if (test == "temperature_tower") {
+        p.mode = CalibMode::Calib_Temp_Tower;
+        p.step = 5;
+        if (!ok || !(p.start <= 500) || !(p.end >= 155) || !(p.start >= p.end + 5))
+            return bad("start <= 500, end >= 155, start >= end + 5 (degrees C)");
+        p.start = std::round(p.start);
+        p.end   = std::round(p.end);
+    } else if (test == "flow_rate") {
+        if (!in.contains("pass") || !in["pass"].is_number_integer() || (in["pass"] != 1 && in["pass"] != 2))
+            return bad("pass is 1 or 2");
+        flow_pass = in["pass"].get<int>();
+        p.mode    = CalibMode::Calib_Flow_Rate;
+    } else if (test == "pressure_advance") {
+        const std::string method = in.value("method", std::string("tower"));
+        if (method == "tower")        p.mode = CalibMode::Calib_PA_Tower;
+        else if (method == "line")    p.mode = CalibMode::Calib_PA_Line;
+        else if (method == "pattern") p.mode = CalibMode::Calib_PA_Pattern;
+        else return bad("method is tower, line or pattern");
+        p.step          = num("step", method == "pattern" ? 0.005 : 0.002, ok);
+        p.print_numbers = method != "tower";
+        if (!ok || !(p.start >= 0) || !(p.step >= 0.001) || !(p.end >= p.start + p.step))
+            return bad("start >= 0, step >= 0.001, end >= start + step");
+    } else if (test == "max_volumetric_speed") {
+        p.mode = CalibMode::Calib_Vol_speed_Tower;
+        p.step = num("step", 0.5, ok);
+        if (!ok || !(p.start > 0) || !(p.step > 0) || !(p.end >= p.start + p.step))
+            return bad("start > 0, step > 0, end >= start + step (mm3/s)");
+    } else if (test == "retraction") {
+        p.mode = CalibMode::Calib_Retraction_tower;
+        p.step = num("step", 0.1, ok);
+        if (!ok || !(p.start >= 0) || !(p.step > 0) || !(p.end >= p.start + p.step))
+            return bad("start >= 0, step > 0, end >= start + step (mm)");
+    } else if (test == "vfa") {
+        p.mode = CalibMode::Calib_VFA_Tower;
+        p.step = num("step", 10, ok);
+        if (!ok || !(p.start > 10) || !(p.step > 0) || !(p.end >= p.start + p.step))
+            return bad("start > 10, step > 0, end >= start + step (mm/s)");
+    } else
+        return { 400, {{"error", "bad_test"},
+                       {"detail", "test is temperature_tower, flow_rate, pressure_advance, max_volumetric_speed, retraction or vfa"}} };
+
+    nlohmann::json r = run_on_ui([this, test, p, flow_pass, if_unsaved]() -> nlohmann::json {
+        auto refuse = [test](nlohmann::json e) -> nlohmann::json {
+            mcp_refused_reply(mcp_fmt(MCP_T("Calibration {test}"), {{"test", test}}), e, "POST /calibration");
+            return e;
+        };
+        Plater *plater = wxGetApp().plater();
+        if (plater->is_background_process_slicing()) return refuse({{"error", "slicing"}});
+        if (plater->is_loading_project()) return refuse({{"error", "busy"}});
+        const auto *belt = wxGetApp().preset_bundle->printers.get_edited_preset().config.option<ConfigOptionBool>("belt_printer");
+        if (p.mode == CalibMode::Calib_PA_Line || p.mode == CalibMode::Calib_PA_Pattern)
+            if (belt != nullptr && belt->value)
+                return refuse({{"error", "not_on_belt_printer"}, {"detail", "a belt printer takes the PA tower only"}});
+        nlohmann::json    out = nlohmann::json::object();
+        const std::string err = answer_unsaved_prompt(plater, if_unsaved, out);
+        if (!err.empty()) {
+            nlohmann::json e = {{"error", err}, {"project", project_json(plater)}};
+            if (err == "unsaved_changes") e["detail"] = "pass if_unsaved: \"save\" or \"discard\"";
+            return refuse(e);
+        }
+        mcp_before_change();
+        plater->model().set_backup_path("");
+        {
+            // Each calib_* starts with new_project(), which asks about the project (answered above) and
+            // about edited presets: keep them, as POST /project/new does.
+            AppConfigOverride save_choice("save_project_choise", "no");
+            AppConfigOverride preset_choice("save_preset_choise", std::to_string(int(Slic3r::GUI::Action::Transfer)));
+            // The PA pattern keeps a reference to its parameters for as long as the plate holds it.
+            static Calib_Params pa_params;
+            switch (p.mode) {
+            case CalibMode::Calib_Temp_Tower:       plater->calib_temp(p); break;
+            case CalibMode::Calib_Flow_Rate:        plater->calib_flowrate(false, flow_pass); break;
+            case CalibMode::Calib_Vol_speed_Tower:  plater->calib_max_vol_speed(p); break;
+            case CalibMode::Calib_Retraction_tower: plater->calib_retraction(p); break;
+            case CalibMode::Calib_VFA_Tower:        plater->calib_VFA(p); break;
+            default:                                pa_params = p; plater->calib_pa(pa_params); break;
+            }
+        }
+        sync_slice_state_to_current_plate("slice.plate_changed");
+        if (plater->model().objects.empty()) return refuse({{"error", "not_set_up"}});
+        {
+            McpRow row = mcp_row("file", MCP_T("Calibration test"), test);
+            row.target = {{"type", "calibration"}, {"test", test}};
+            mcp_record(std::move(row));
+        }
+        out["ok"]      = true;
+        out["test"]    = test;
+        out["objects"] = plater->model().objects.size();
+        out["project"] = project_json(plater);
+        return out;
+    }, /*timeout_s=*/120);
+    if (r.contains("error")) return project_error_response(r);
+    api_notify("Set up the " + test + " calibration test");
+    return { 200, r };
+}
+
 Response Controller::dispatch_route(const Request &req)
 {
     try {
@@ -6419,6 +6988,15 @@ Response Controller::dispatch_route(const Request &req)
         if (is("GET",  "/api/v1/objects"))      return handle_get_objects();
         if (is("GET",  "/api/v1/filaments"))    return handle_get_filaments();
         if (is("GET",  "/api/v1/plate/render")) return handle_plate_render(t);
+        if (is("GET",  "/api/v1/plate/layer_gcode")) return handle_get_layer_gcode();
+        if (is("PUT",  "/api/v1/plate/layer_gcode")) {
+            try { return handle_put_layer_gcode(req.body); }
+            catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
+        }
+        if (is("POST", "/api/v1/calibration")) {
+            try { return handle_calibration(req.body); }
+            catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
+        }
         if (is("GET",  "/api/v1/presets"))      return handle_get_presets();
         if (is("POST", "/api/v1/arrange"))      return handle_arrange();
         if (is("POST", "/api/v1/orient"))       return handle_orient();
@@ -6487,6 +7065,10 @@ Response Controller::dispatch_route(const Request &req)
                 if (idx < 0) return { 400, {{"error", "bad_plate_index"}} };
                 if (req.method == "DELETE" && action.empty())  return handle_delete_plate(idx);
                 if (req.method == "POST"   && action == "select") return handle_select_plate(idx);
+                if (req.method == "PUT"    && action.empty()) {
+                    try { return handle_rename_plate(idx, req.body); }
+                    catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
+                }
                 return { 404, {{"error", "not_found"}} };
             }
         }
@@ -6525,6 +7107,26 @@ Response Controller::dispatch_route(const Request &req)
                 if (req.method == "PUT" && action == "height_range") {
                     try { return handle_put_height_range(oid, req.body); }
                     catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
+                }
+                if (req.method == "POST" && action == "cut") {
+                    try { return handle_cut_object(oid, req.body); }
+                    catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
+                }
+                if (req.method == "POST" && action == "modifiers") {
+                    try { return handle_add_modifier(oid, req.body); }
+                    catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
+                }
+                static const std::string mpfx = "modifiers/";
+                if (req.method == "DELETE" && action.compare(0, mpfx.size(), mpfx) == 0) {
+                    const std::string ns = action.substr(mpfx.size());
+                    int               n  = -1;
+                    try {
+                        size_t used = 0;
+                        n           = std::stoi(ns, &used);
+                        if (used != ns.size()) n = -1;
+                    } catch (...) { n = -1; }
+                    if (n < 0) return { 400, {{"error", "bad_modifier_index"}} };
+                    return handle_remove_modifier(oid, n);
                 }
                 return { 404, {{"error", "not_found"}} };
             }

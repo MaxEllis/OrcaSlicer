@@ -152,6 +152,13 @@ private:
     Response handle_create_plate(const std::string &body);  // plates: POST /plates
     Response handle_select_plate(int index);                // plates: POST /plates/{i}/select
     Response handle_delete_plate(int index);                // plates: DELETE /plates/{i}
+    Response handle_rename_plate(int index, const std::string &body); // plates: PUT /plates/{i}
+    Response handle_cut_object(uint64_t id, const std::string &body);   // POST /objects/{id}/cut
+    Response handle_add_modifier(uint64_t id, const std::string &body); // POST /objects/{id}/modifiers
+    Response handle_remove_modifier(uint64_t id, int n);                // DELETE /objects/{id}/modifiers/{n}
+    Response handle_get_layer_gcode();                                  // GET /plate/layer_gcode
+    Response handle_put_layer_gcode(const std::string &body);           // PUT /plate/layer_gcode
+    Response handle_calibration(const std::string &body);               // POST /calibration
     Response handle_put_object_plate(uint64_t id, const std::string &body); // plates: POST /objects/{id}/plate
     Response handle_get_project();                                  // project: GET /project
     Response handle_save_project(const std::string &body);          // project: POST /project/save

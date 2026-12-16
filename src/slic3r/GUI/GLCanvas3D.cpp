@@ -6942,8 +6942,20 @@ static void debug_output_thumbnail(const ThumbnailData& thumbnail_data)
 }
 #endif // ENABLE_THUMBNAIL_GENERATOR_DEBUG_OUTPUT
 
+// Turn the camera around the framed box and zoom in on it, for the Remote API's free render camera. Positive yaw
+// turns the view to the right around the plate, positive pitch looks down more steeply.
+static void aim_thumbnail_camera(Camera &camera, const BoundingBoxf3 &box, double yaw_deg, double pitch_deg, double zoom)
+{
+    if (yaw_deg != 0. || pitch_deg != 0.)
+        camera.rotate_on_sphere_with_target(Geometry::deg2rad(yaw_deg), Geometry::deg2rad(pitch_deg), false, box.center());
+    camera.zoom_to_box(box);
+    if (zoom != 1.)
+        camera.set_zoom(camera.get_zoom() * zoom);
+}
+
 bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned int w, unsigned int h,
-                                        Camera::ViewAngleType camera_view_angle_type, bool frame_object)
+                                        Camera::ViewAngleType camera_view_angle_type, bool frame_object,
+                                        double yaw_deg, double pitch_deg, double zoom)
 {
     // Remote API: offscreen render of the current plate. Unlike render_thumbnail()
     // (which frames the objects and deliberately skips the bed - see
@@ -7023,7 +7035,7 @@ bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned 
         camera.set_scene_box(scene_box);
         camera.set_viewport(0, 0, w, h);
         camera.select_view(camera_view_angle_type);
-        camera.zoom_to_box(zoom_box);
+        aim_thumbnail_camera(camera, zoom_box, yaw_deg, pitch_deg, zoom);
         // Projection takes the FULL scene box: apply_projection() only uses it for
         // the near/far planes (the ortho extents come from the zoom above), so the
         // bed stays unclipped even when zoomed tight on the object.
@@ -7095,7 +7107,8 @@ bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned 
 }
 
 bool GLCanvas3D::render_gcode_thumbnail(ThumbnailData& thumbnail_data, unsigned int w, unsigned int h,
-                                        Camera::ViewAngleType camera_view_angle_type, bool frame_object)
+                                        Camera::ViewAngleType camera_view_angle_type, bool frame_object,
+                                        double yaw_deg, double pitch_deg, double zoom)
 {
     // Remote API: offscreen render of the gcode preview (toolpaths incl. support).
     // FBO scaffold mirrors render_thumbnail_framebuffer(); camera setup mirrors
@@ -7174,7 +7187,7 @@ bool GLCanvas3D::render_gcode_thumbnail(ThumbnailData& thumbnail_data, unsigned 
         camera.set_scene_box(scene_box);
         camera.set_viewport(0, 0, w, h);
         camera.select_view(camera_view_angle_type);
-        camera.zoom_to_box(zoom_box);
+        aim_thumbnail_camera(camera, zoom_box, yaw_deg, pitch_deg, zoom);
         camera.apply_projection(scene_box);
 
         global_camera = camera;
