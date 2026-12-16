@@ -6980,6 +6980,12 @@ bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned 
     if (!thumbnail_data.is_valid())
         return false;
 
+    // A Remote API request runs outside render(), where WebKitGTK's GL context can be current (the MCP panel and the
+    // other web views). Drawing there binds buffer names that context doesn't have: the bed's vertex buffer comes up
+    // empty and Mesa copies vertices from address 0 (orcaslicer-mcp #32). render_thumbnail() guards the same way.
+    if (!_set_shown_canvas_current())
+        return false;
+
     GLint prev_fbo = 0;
     glsafe(::glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_fbo));
 
@@ -7094,6 +7100,9 @@ bool GLCanvas3D::render_gcode_thumbnail(ThumbnailData& thumbnail_data, unsigned 
     // Remote API: offscreen render of the gcode preview (toolpaths incl. support).
     // FBO scaffold mirrors render_thumbnail_framebuffer(); camera setup mirrors
     // render_thumbnail_internal(). No legend/sliders/ImGui by construction.
+    // Make our GL context current first, as render_plate_thumbnail() does (orcaslicer-mcp #32).
+    if (!_set_shown_canvas_current())
+        return false;
     if (!m_gcode_viewer.has_data()) {
         // Preview::load_print_as_fff() only calls load_gcode_preview() inside
         // `if (IsShown())`, so an API-driven slice with the editor tab in front
