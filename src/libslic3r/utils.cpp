@@ -490,6 +490,14 @@ static void crash_write_hex(int fd, uintptr_t v)
 
 static void crash_report(int sig, siginfo_t *info, void *)
 {
+	// Once only: a second fatal signal while reporting goes straight to the default action.
+	static volatile sig_atomic_t reported = 0;
+	if (reported) {
+		signal(sig, SIG_DFL);
+		raise(sig);
+		return;
+	}
+	reported = 1;
 	const int fds[2] = { ::open(g_crash_path, O_WRONLY | O_CREAT | O_APPEND, 0644), STDERR_FILENO };
 	char name[64] = "?";
 	pthread_getname_np(pthread_self(), name, sizeof(name));
@@ -510,8 +518,11 @@ static void crash_report(int sig, siginfo_t *info, void *)
 		if (fd >= 0) backtrace_symbols_fd(frames, n, fd);
 	}
 	if (fds[0] >= 0) ::close(fds[0]);
-	// SA_RESETHAND put the default action back: SIGSEGV and the like fault again on return, SIGABRT is raised again.
-	if (sig == SIGABRT) raise(sig);
+	// Die with the same signal. SA_RESETHAND alone is not enough: WebKit's JavaScriptCore installs its own SIGSEGV
+	// handler and chains to this one, so ours stays installed, and returning from a fault would loop forever. A
+	// signal sent with kill does not fault again on return either.
+	signal(sig, SIG_DFL);
+	raise(sig);
 }
 
 static void install_crash_report(const std::string &path)
