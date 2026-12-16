@@ -22472,7 +22472,10 @@ void Plater::arrange()
 
 void Plater::set_current_canvas_as_dirty()
 {
-    p->set_current_canvas_as_dirty();
+    // While OrcaSlicer closes, ~Plater frees p before wxWidgets destroys the child windows, and the object list can
+    // still ask for a redraw from its selection handler then (orcaslicer-mcp #32, the crash at offset 0x7420).
+    if (p)
+        p->set_current_canvas_as_dirty();
 }
 
 void Plater::unbind_canvas_event_handlers()
