@@ -511,7 +511,7 @@ static void crash_report(int sig, siginfo_t *info, void *)
 		crash_write_hex(fd, reinterpret_cast<uintptr_t>(info ? info->si_addr : nullptr));
 		// The same thread id the log prints as [Thread 0x...].
 		crash_write(fd, "\nThread ");
-		crash_write_hex(fd, static_cast<uintptr_t>(pthread_self()));
+		crash_write_hex(fd, (uintptr_t) pthread_self());
 		crash_write(fd, " \"");
 		crash_write(fd, name);
 		crash_write(fd, "\"\n");
