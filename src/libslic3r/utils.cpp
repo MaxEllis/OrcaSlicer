@@ -45,6 +45,10 @@
 #ifndef _WIN32
 #include <pwd.h>
 #include <unistd.h>
+#include <execinfo.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <signal.h>
 #endif
 #include <filesystem>
 #include <sstream>
@@ -466,6 +470,75 @@ void shutdown_console_logging()
 	g_console_log_sink.reset();
 }
 
+#ifndef _WIN32
+// A fatal signal writes the faulting thread and its stack to <log file>.crash, next to the log it belongs to, then
+// lets the signal kill the process as before (so a core dump still happens where one is enabled). The log has no
+// trace of a crash, and without a core dump nothing names the thread that crashed. The handler only calls
+// functions that are safe in a signal handler, except backtrace(), which is loaded up front by a first call.
+static char g_crash_path[4096];
+
+static void crash_write(int fd, const char *text) { if (fd >= 0) (void) !::write(fd, text, std::strlen(text)); }
+
+static void crash_write_hex(int fd, uintptr_t v)
+{
+	char buf[19] = "0x";
+	for (int i = 0; i < 16; ++i)
+		buf[2 + i] = "0123456789abcdef"[(v >> (60 - 4 * i)) & 0xf];
+	buf[18] = 0;
+	crash_write(fd, buf);
+}
+
+static void crash_report(int sig, siginfo_t *info, void *)
+{
+	// Once only: a second fatal signal while reporting goes straight to the default action.
+	static volatile sig_atomic_t reported = 0;
+	if (reported) {
+		signal(sig, SIG_DFL);
+		raise(sig);
+		return;
+	}
+	reported = 1;
+	const int fds[2] = { ::open(g_crash_path, O_WRONLY | O_CREAT | O_APPEND, 0644), STDERR_FILENO };
+	char name[64] = "?";
+	pthread_getname_np(pthread_self(), name, sizeof(name));
+	void *frames[64];
+	const int n = backtrace(frames, 64);
+	for (int fd : fds) {
+		crash_write(fd, "Fatal signal ");
+		crash_write(fd, sig == SIGSEGV ? "SIGSEGV" : sig == SIGBUS ? "SIGBUS" : sig == SIGFPE ? "SIGFPE" :
+		                sig == SIGILL ? "SIGILL" : "SIGABRT");
+		crash_write(fd, " at address ");
+		crash_write_hex(fd, reinterpret_cast<uintptr_t>(info ? info->si_addr : nullptr));
+		// The same thread id the log prints as [Thread 0x...].
+		crash_write(fd, "\nThread ");
+		crash_write_hex(fd, static_cast<uintptr_t>(pthread_self()));
+		crash_write(fd, " \"");
+		crash_write(fd, name);
+		crash_write(fd, "\"\n");
+		if (fd >= 0) backtrace_symbols_fd(frames, n, fd);
+	}
+	if (fds[0] >= 0) ::close(fds[0]);
+	// Die with the same signal. SA_RESETHAND alone is not enough: WebKit's JavaScriptCore installs its own SIGSEGV
+	// handler and chains to this one, so ours stays installed, and returning from a fault would loop forever. A
+	// signal sent with kill does not fault again on return either.
+	signal(sig, SIG_DFL);
+	raise(sig);
+}
+
+static void install_crash_report(const std::string &path)
+{
+	std::strncpy(g_crash_path, path.c_str(), sizeof(g_crash_path) - 1);
+	void *warm_up[1];
+	backtrace(warm_up, 1);
+	struct sigaction sa {};
+	sa.sa_sigaction = crash_report;
+	sa.sa_flags     = SA_SIGINFO | SA_RESETHAND;
+	sigemptyset(&sa.sa_mask);
+	for (int sig : { SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT })
+		sigaction(sig, &sa, nullptr);
+}
+#endif
+
 void set_log_path_and_level(const std::string& file, unsigned int level)
 {
 #ifdef __APPLE__
@@ -498,6 +571,10 @@ void set_log_path_and_level(const std::string& file, unsigned int level)
 	);
 
 	shutdown_console_logging();
+
+#ifndef _WIN32
+	install_crash_report(full_path.string() + ".crash");
+#endif
 
 #ifdef SLIC3R_CONSOLE_LOG
 	auto console_backend = boost::make_shared<sinks::text_ostream_backend>();
