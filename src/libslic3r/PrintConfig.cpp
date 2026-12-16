@@ -154,6 +154,20 @@ double nozzle_diameter_for_filament(const PrintConfig& config, int filament_id, 
     return config.nozzle_diameter.get_at(extruder - 1);
 }
 
+ConfigOptionInts effective_physical_extruder_map(const ConfigOptionInts* explicit_pem, int nozzle_count)
+{
+    // One entry per logical extruder, so a profile has authored a map only when its length
+    // matches. The single-element PrintConfig default does not, and is replaced rather than
+    // treated as a one-extruder machine.
+    if (explicit_pem && nozzle_count > 0 && (int) explicit_pem->values.size() == nozzle_count)
+        return *explicit_pem;
+
+    ConfigOptionInts derived;
+    derived.values.resize(std::max(nozzle_count, 1));
+    std::iota(derived.values.begin(), derived.values.end(), 0);
+    return derived;
+}
+
 
 // Orca: input shaping values types by flavor
 std::vector<std::string> get_shaper_type_values_for_flavor(GCodeFlavor flavor)
@@ -3641,6 +3655,13 @@ void PrintConfigDef::init_fff_params()
     def->set_default_value(new ConfigOptionStrings());
     def->cli = ConfigOptionDef::nocli;
 
+    // Project only: per variable-length filament option, the number of values each filament owns.
+    def = this->add("filament_dev_value_count", coStrings);
+    def->label = "Filament device value count";
+    def->tooltip = "Filament device value count";
+    def->set_default_value(new ConfigOptionStrings {});
+    def->cli = ConfigOptionDef::nocli;
+
     def = this->add("filament_vendor", coStrings);
     def->label = L("Vendor");
     def->tooltip = L("Vendor of filament. For show only.");
@@ -7062,8 +7083,8 @@ void PrintConfigDef::init_fff_params()
     def->set_default_value(new ConfigOptionInt(2));
 
     def = this->add("imex_tool_layout", coEnum);
-    def->label = L("Tool 0 Position");
-    def->tooltip = L("Physical position on the bed where tool T0 (index 0) is located. "
+    def->label = L("Tool 1 Position");
+    def->tooltip = L("Physical position on the bed where tool T1 is located. "
                      "Determines how tool indices map to bed zones. "
                      "For single-gantry setups (IDEX) only left/right matters; "
                      "for dual-gantry setups (IQEX) all four corners are selectable "
@@ -10109,6 +10130,8 @@ std::set<std::string> print_options_with_variant = {
     "inner_wall_speed",
     "small_perimeter_speed",  //coFloatsOrPercents
     "small_perimeter_threshold",
+    "small_support_perimeter_speed",  //coFloatsOrPercents
+    "small_support_perimeter_threshold",
     "sparse_infill_speed",
     "internal_solid_infill_speed",
     "top_surface_speed",
@@ -11427,20 +11450,53 @@ void normalize_filament_values_to_variants(DynamicPrintConfig &config)
     }
 }
 
-void set_filament_dev_options(DynamicPrintConfig &config, const std::vector<const DynamicPrintConfig *> &filament_configs)
+void ensure_filament_variant_columns(DynamicPrintConfig &config, size_t filament_count)
 {
+    const auto *columns = config.option<ConfigOptionInts>("filament_self_index");
+    // Anything but 1..N is a multi-variant layout, or one that omits a filament.
+    if (columns == nullptr || columns->size() != filament_count)
+        return;
+    for (size_t filament = 0; filament < filament_count; ++filament)
+        if (columns->values[filament] != int(filament) + 1)
+            return;
+    auto *variants = config.option<ConfigOptionStrings>("filament_extruder_variant", true);
+    if (variants->size() < filament_count)
+        variants->values.resize(filament_count, get_extruder_variant_string(etDirectDrive, nvtStandard));
+}
+
+void set_filament_dev_options(DynamicPrintConfig &config, const std::vector<const DynamicPrintConfig *> &filament_configs,
+                              const std::set<std::string> &preserve)
+{
+    auto &counts = config.option<ConfigOptionStrings>("filament_dev_value_count", true)->values;
     for (const std::string &key : filament_dev_options) {
+        if (preserve.count(key))
+            continue;
         if (std::none_of(filament_configs.begin(), filament_configs.end(), [&key](const DynamicPrintConfig *filament) { return filament->has(key); }))
             continue;
         const ConfigOption *default_value = print_config_def.get(key)->default_value.get();
         auto *dst = static_cast<ConfigOptionVectorBase *>(config.option(key, true));
         dst->clear();
+        const std::string prefix = key + ':';
+        counts.erase(std::remove_if(counts.begin(), counts.end(), [&](const std::string &entry) {
+            return entry.compare(0, prefix.size(), prefix) == 0;
+        }), counts.end());
+        std::string entry = prefix;
         for (const DynamicPrintConfig *filament : filament_configs) {
-            const auto *src = static_cast<const ConfigOptionVectorBase *>(filament->has(key) ? filament->option(key) : default_value);
-            if (!src->empty())
-                dst->append(src);
+            // Device options need at least one value per slot. Treat an empty vector like a
+            // missing key so the next filament's first value never shifts into this slot.
+            const auto *src = filament->opt<ConfigOptionVectorBase>(key);
+            if (!src || src->empty())
+                src = static_cast<const ConfigOptionVectorBase *>(default_value);
+            dst->append(src);
+            if (entry.size() > prefix.size())
+                entry += ',';
+            entry += std::to_string(src->size());
         }
+        if (filament_configs.size() > 1 && dst->size() > filament_configs.size())
+            counts.emplace_back(std::move(entry));
     }
+    if (counts.empty())
+        config.erase("filament_dev_value_count");
 }
 
 void resize_mixed_filament_metadata(DynamicPrintConfig &config, size_t old_slot_count, size_t new_slot_count)
@@ -13788,23 +13844,39 @@ static Points to_points(const std::vector<Vec2d> &dpts)
     return pts;
 }
 
-Polygon get_shared_poly(const std::vector<Pointfs>& extruder_polys)
+Polygon get_shared_poly(const std::vector<Pointfs>& extruder_polys, const Pointfs& bed)
 {
     Polygon result;
-    for (int index = 0; index < extruder_polys.size(); index++)
-    {
-        const Pointfs& extruder_area = extruder_polys[index];
-        if (index == 0)
-            result.points = to_points(extruder_area);
-        else {
-            Polygon extruer_poly;
-            extruer_poly.points = to_points(extruder_area);
-            Polygons result_polygon = intersection(extruer_poly, result);
-            result = result_polygon[0];
+    bool    limited = false;
+    for (const Pointfs& extruder_area : extruder_polys) {
+        // Not a shape: this extruder reaches the whole bed.
+        if (extruder_area.size() < 3)
+            continue;
+        Polygon extruder_poly;
+        extruder_poly.points = to_points(extruder_area);
+        if (!limited) {
+            result  = std::move(extruder_poly);
+            limited = true;
+            continue;
         }
+        Polygons shared = intersection(extruder_poly, result);
+        if (shared.empty())
+            return {};
+        result = shared.front();
     }
+    if (!limited)
+        result.points = to_points(make_counter_clockwise(bed));
     return result;
 }
+
+// Objects are placed on the area every extruder reaches. Without one, an object can still be printed
+// by the extruders that reach it, so place on the whole bed: slicing rejects what cannot be reached.
+static Points placement_bed_shape(const std::vector<Pointfs>& extruder_polys, const Pointfs& bed)
+{
+    Points shared = get_shared_poly(extruder_polys, bed).points;
+    return shared.empty() ? to_points(make_counter_clockwise(bed)) : shared;
+}
+
 Points get_bed_shape(const DynamicPrintConfig &config, bool use_share)
 {
     const ConfigOptionPoints *bed_shape_opt = config.opt<ConfigOptionPoints>("printable_area");
@@ -13818,37 +13890,19 @@ Points get_bed_shape(const DynamicPrintConfig &config, bool use_share)
         return {};
     }
 
-    Polygon bed_poly;
     if (use_share) {
         const ConfigOptionPointsGroups *extruder_area_opt = config.opt<ConfigOptionPointsGroups>("extruder_printable_area");
-        if (extruder_area_opt && (extruder_area_opt->size() > 0)) {
-            const std::vector<Pointfs>& extruder_areas = extruder_area_opt->values;
-            bed_poly = get_shared_poly(extruder_areas);
-        }
-        else
-            bed_poly.points = to_points(make_counter_clockwise(bed_shape_opt->values));
+        if (extruder_area_opt)
+            return placement_bed_shape(extruder_area_opt->values, bed_shape_opt->values);
     }
-    else
-        bed_poly.points = to_points(make_counter_clockwise(bed_shape_opt->values));
-
-    return bed_poly.points;
+    return to_points(make_counter_clockwise(bed_shape_opt->values));
 }
 
 Points get_bed_shape(const PrintConfig &cfg, bool use_share)
 {
-    Polygon bed_poly;
-    if (use_share) {
-        const std::vector<Pointfs>& extruder_areas = cfg.extruder_printable_area.values;
-        if (extruder_areas.size() > 0) {
-            bed_poly = get_shared_poly(extruder_areas);
-        }
-        else
-            bed_poly.points = to_points(make_counter_clockwise(cfg.printable_area.values));
-    }
-    else
-        bed_poly.points = to_points(make_counter_clockwise(cfg.printable_area.values));
-
-    return bed_poly.points;
+    if (use_share)
+        return placement_bed_shape(cfg.extruder_printable_area.values, cfg.printable_area.values);
+    return to_points(make_counter_clockwise(cfg.printable_area.values));
 }
 
 Points get_bed_shape(const SLAPrinterConfig &cfg) { return to_points(make_counter_clockwise(cfg.printable_area.values)); }
@@ -14392,17 +14446,24 @@ float get_real_skirt_dist(const DynamicPrintConfig& cfg) {
         loops = 1;
     }
 
-    float width = cfg.opt_float("initial_layer_line_width");
+    float nozzle = 0.4f;
+    auto* nd = cfg.opt<ConfigOptionFloats>("nozzle_diameter");
+    if (nd && !nd->values.empty())
+        nozzle = *std::max_element(nd->values.begin(), nd->values.end());
+
+    // A line width can be a percent of the nozzle diameter.
+    auto line_width = [&](const char *key) -> float {
+        const ConfigOption *opt = cfg.option(key);
+        if (const auto *width = dynamic_cast<const ConfigOptionFloatOrPercent *>(opt))
+            return float(width->get_abs_value(nozzle));
+        return opt ? float(opt->getFloat()) : 0.f;
+    };
+    float width = line_width("initial_layer_line_width");
     if (width <= 0.f) {
-        width = cfg.opt_float("line_width");
+        width = line_width("line_width");
     }
     if (width <= 0.f) {
-        auto* nd = cfg.opt<ConfigOptionFloats>("nozzle_diameter");
-        if (nd && !nd->values.empty()) {
-            width = *std::max_element(nd->values.begin(), nd->values.end());
-        } else {
-            width = 0.4f;
-        }
+        width = nozzle;
     }
 
     return dist + loops * width;

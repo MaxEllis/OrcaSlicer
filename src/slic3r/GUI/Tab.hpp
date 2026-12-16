@@ -214,6 +214,7 @@ protected:
 	ScalableButton*			m_btn_search;
     StaticBox *				m_search_item;
     TextInput *				m_search_input;
+    bool					m_searching {false};
 
 	// Cached bitmaps.
 	// A "flag" icon to be displayned next to the preset name in the Tab's combo box.
@@ -369,7 +370,6 @@ public:
     void        reactive_preset_combo_box();
 	void        rebuild_page_tree();
     void		update_btns_enabling();
-    void		update_preset_choice();
     // Select a new preset, possibly delete the current one.
     bool select_preset(std::string preset_name = "", bool delete_current = false, const std::string &last_selected_ph_printer_name = "", bool force_select = false, bool force_no_transfer = false);
 	bool		may_discard_current_dirty_preset(PresetCollection* presets = nullptr, const std::string& new_printer_name = "", bool no_transfer = false, bool no_transfer_variant = false);
@@ -499,6 +499,7 @@ public:
 
 	DynamicPrintConfig*	get_config() { return m_config; }
     PresetCollection *  get_presets() { return m_presets; }
+    const std::vector<PageShp>& pages() const { return m_pages; }
     TabPresetComboBox *  get_combo_box() { return m_presets_choice; }
 
 	virtual void    on_value_change(const std::string& opt_key, const boost::any& value);
@@ -555,7 +556,8 @@ public:
     void        sync_excluder();
 	void        parse_extruder_selection(int selection, int &extruder_id, NozzleVolumeType &nozzle_type);
     int         calculate_selection_index_for_extruder(int extruder_id, NozzleVolumeType nozzle_type);
-	bool        get_extruder_sync_enable_state(int extruder_id);
+	std::vector<int> get_extruder_sync_targets(int extruder_id);
+	bool        extruder_sync_enabled();
 	int         get_current_active_extruder();
 
 	std::vector<wxString>  generate_extruder_options();

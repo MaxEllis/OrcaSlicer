@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orca Slicer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 11:31-0600\n"
+"POT-Creation-Date: 2026-12-13 21:43-0600\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1135,8 +1135,9 @@ msgid "Cut to parts"
 msgstr "In delen knippen"
 
 # AI Translated
-msgid "Reset cutting plane and remove connectors"
-msgstr "Snijvlak terugzetten en verbindingsstukken verwijderen"
+#. TRN: Part assignments are the upper/lower cut groups changed by right-clicking parts.
+msgid "Reset the cutting plane, remove connectors, and clear part assignments."
+msgstr "Snijvlak terugzetten, verbindingsstukken verwijderen en onderdeeltoewijzingen wissen."
 
 # AI Translated
 msgid "Reset Cut"
@@ -5900,10 +5901,6 @@ msgid "Disable spiral vase mode and set top shell layers above zero to edit top 
 msgstr "Schakel 'Spiraalvaas' uit en stel 'Aantal lagen bovenkant' in op meer dan nul om 'Dikte bovenkant' te wijzigen."
 
 # AI Translated
-msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
-msgstr "Schakel 'Spiraalvaas' uit en stel 'Aantal bodemlagen' in op meer dan nul om 'Bodemdikte' te wijzigen."
-
-# AI Translated
 msgid "Set default acceleration above zero to edit acceleration for individual extrusion roles."
 msgstr "Stel de standaardversnelling in op meer dan nul om de versnelling per extrusietype te wijzigen."
 
@@ -6176,6 +6173,11 @@ msgstr "Selecteer 'Cyclisch' bij 'Volgorde van toolwissels' om deze instelling t
 # Needs human review: Glossary cell for Prime tower is unsettled (Prime toren / Afveegblok); used the catalog's 'Prime toren' section label.
 msgid "Enable the prime tower and either disable purging in the prime tower or disable single extruder multimaterial mode."
 msgstr "Schakel de prime toren in en schakel 'Spoelen in de prime toren' of 'Multi-material met één extruder' uit."
+
+# AI Translated
+# Needs human review: The glossary cell for Prime tower / Wipe tower is unsettled; this follows the catalog's existing wording.
+msgid "The Type 1 prime tower takes the prime volume from each filament, on its Multimaterial page."
+msgstr "De prime toren van type 1 gebruikt het prime-volume van elk filament, op de pagina Multimateriaal daarvan."
 
 # AI Translated
 # Needs human review: Glossary cell for Prime tower is unsettled (Prime toren / Afveegblok); used the catalog's 'Prime toren' section label.
@@ -9841,6 +9843,29 @@ msgstr ""
 msgid "Error loading shaders"
 msgstr "Fout bij het laden van shaders"
 
+# AI Translated
+#. TRN The OpenGL context could not be made current, so nothing can be drawn in the 3D view.
+msgid "OpenGL could not be activated for the 3D view, so it cannot be shown."
+msgstr "OpenGL kon niet worden geactiveerd voor de 3D-weergave, dus deze kan niet worden getoond."
+
+# AI Translated
+#. TRN %1% is the name of a graphics card or display adapter as Windows reports it, such as "Microsoft Basic Display Adapter".
+#, boost-format
+msgid "The window is on a display driven by \"%1%\"."
+msgstr "Het venster staat op een beeldscherm dat wordt aangestuurd door \"%1%\"."
+
+# AI Translated
+msgid "Make sure the display adapter driving this window's display is enabled and its driver is installed and up to date."
+msgstr "Zorg ervoor dat de beeldschermadapter die het beeldscherm van dit venster aanstuurt is ingeschakeld en dat het stuurprogramma is geïnstalleerd en up-to-date is."
+
+# AI Translated
+msgid "If the computer has more than one graphics card, connecting the monitor to another one may help."
+msgstr "Als de computer meer dan één videokaart heeft, kan het helpen om de monitor op een andere aan te sluiten."
+
+# AI Translated
+msgid "If the problem remains, close any overlay or screen capture software and try again."
+msgstr "Als het probleem blijft bestaan, sluit dan alle overlay- of schermopnamesoftware en probeer het opnieuw."
+
 msgctxt "Layers"
 msgid "Top"
 msgstr "Bovenste"
@@ -10193,9 +10218,8 @@ msgid "Span"
 msgstr "Span"
 
 # AI Translated
-# Needs human review: Unsettled glossary term (⚠) "Tool (printer)": this entry uses "gereedschap"; align it once the term is settled.
-msgid "Drives every sliced path. Always tool 0 — use Tool 0 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
-msgstr "Stuurt elk geslicet pad aan. Altijd gereedschap 0 — gebruik Positie gereedschap 0 hierboven om te kiezen welke hoek van het printbed het inneemt. Het kan niet uit het raster worden verplaatst."
+msgid "Drives every sliced path. Always tool 1 — use Tool 1 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
+msgstr "Stuurt elk geslicet pad aan. Altijd gereedschap 1 — gebruik Positie gereedschap 1 hierboven om te kiezen welke hoek van het printbed het inneemt. Het kan niet uit het raster worden verplaatst."
 
 # AI Translated
 msgid "Follows the Primary at the firmware level, printing the same paths offset into its own zone."
@@ -11430,6 +11454,11 @@ msgstr "Driehoeken: %1%\n"
 # AI Translated
 msgid "Use \"Fix Model\" to repair the mesh."
 msgstr "Gebruik \"Repareer model\" om de mesh te repareren."
+
+#. TRN %1%: plate number, %2%: filament number, %3%: filament preset name, %4%: build plate type, such as "Textured PEI Plate"
+#, boost-format
+msgid "Plate %1%: filament %2% (%3%) has a bed temperature of 0 on the %4%. Filament presets use 0 for plates that do not suit the filament; if you did not set it on purpose, choose another plate."
+msgstr ""
 
 # AI Translated
 #, c-format, boost-format
@@ -14333,6 +14362,9 @@ msgstr "Filament einde G-code"
 msgid "Wipe tower parameters"
 msgstr "Afveegblokparameters"
 
+msgid "Prime volume"
+msgstr "Prime-volume"
+
 # AI Translated
 msgid "Multi Filament"
 msgstr "Multifilament"
@@ -14416,6 +14448,16 @@ msgstr "De geselecteerde printer ondersteunt geen regeling van de kamertemperatu
 # AI Translated
 msgid "Set nonzero volumetric speed coefficients before enabling adaptive volumetric speed."
 msgstr "Stel coëfficiënten voor de volumetrische snelheid in die niet nul zijn, voordat u 'Adaptieve volumetrische snelheid' inschakelt."
+
+# AI Translated
+# Needs human review: The glossary cell for Prime tower / Wipe tower is unsettled; this follows the catalog's existing wording.
+msgid "Select wipe tower Type 1 in the printer settings to use this setting."
+msgstr "Kies \"Type 1\" bij \"Type spoeltoren\" in de printerinstellingen om deze instelling te gebruiken."
+
+# AI Translated
+# Needs human review: The glossary cell for Prime tower / Wipe tower is unsettled; this follows the catalog's existing wording.
+msgid "Select wipe tower Type 1 on a printer whose extruder holds more than one nozzle to use this setting."
+msgstr "Kies \"Type 1\" bij \"Type spoeltoren\" op een printer waarvan de extruder meer dan één mondstuk heeft om deze instelling te gebruiken."
 
 # AI Translated
 msgid "Enable multitool ramming to edit this setting."
@@ -14961,6 +15003,12 @@ msgid "XHF"
 msgstr "XHF"
 
 # AI Translated
+#. TRN Printer settings extruder tab: the extruder's name, e.g. "Extruder 2", and its nozzle flow tag, e.g. "HF".
+#, c-format, boost-format
+msgid "%s: %s"
+msgstr "%s: %s"
+
+# AI Translated
 msgid "No modifications need to be copied."
 msgstr "Er hoeven geen wijzigingen te worden gekopieerd."
 
@@ -14977,6 +15025,12 @@ msgstr "Parameters van %s wijzigen"
 #, c-format, boost-format
 msgid "Do you want to modify the following parameters of the %s to that of the %s?"
 msgstr "Wilt u de volgende parameters van de %s wijzigen naar die van de %s?"
+
+# AI Translated
+#. TRN %1% is the extruder (or nozzle variant) the values are copied from, %2% the list of those they are copied to, as the switch names them, e.g. "T2 HF, T3 HF".
+#, boost-format
+msgid "Do you want to copy the following parameters of %1% to %2%?"
+msgstr "Wilt u de volgende parameters van %1% kopiëren naar %2%?"
 
 msgid "Click to reset current value and attach to the global value."
 msgstr "Klik om de huidige waarde terug te zetten en de globale waarde toe te passen."
@@ -15131,6 +15185,18 @@ msgid ""
 msgstr ""
 "\n"
 "U kunt de gewijzigde waarden van de voorinstelling verwerpen, of ervoor kiezen de gewijzigde waarden over te zetten naar het nieuwe project"
+
+# AI Translated
+msgid "Click the compare button to see the full value."
+msgstr "Klik op de vergelijkknop om de volledige waarde te zien."
+
+# AI Translated
+msgid "Process settings"
+msgstr "Procesinstellingen"
+
+# AI Translated
+msgid "Compare the full values"
+msgstr "De volledige waarden vergelijken"
 
 msgid "Extruder count"
 msgstr "Aantal extruders"
@@ -15945,10 +16011,6 @@ msgid "HTTPS CA file is optional. It is only needed if you use HTTPS with a self
 msgstr "HTTPS CA-bestand is optioneel. Het is alleen nodig als je HTTPS gebruikt met een zelfondertekend certificaat."
 
 # AI Translated
-msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
-msgstr "Dit systeem gebruikt HTTPS-certificaten uit de systeemcertificaatopslag of de sleutelhanger. Importeer een aangepast CA-bestand daar om het te gebruiken."
-
-# AI Translated
 msgid "Printer model"
 msgstr "Printermodel"
 
@@ -15969,6 +16031,10 @@ msgstr "Verbinden"
 # AI Translated
 msgid "Manual Setup"
 msgstr "Handmatig instellen"
+
+# AI Translated
+msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
+msgstr "Dit systeem gebruikt HTTPS-certificaten uit de systeemcertificaatopslag of de sleutelhanger. Importeer een aangepast CA-bestand daar om het te gebruiken."
 
 msgid "IP and Access Code Verified! You may close the window"
 msgstr "IP en toegangscode geverifieerd! U kunt het venster sluiten"
@@ -16475,13 +16541,13 @@ msgstr "Prints in meerdere kleuren in parallelle IDEX/IQEX-modi vereisen een Spa
 
 # AI Translated
 # Needs human review: Unsettled glossary term (⚠) "Tool (printer)": this entry uses "gereedschap"; align it once the term is settled.
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% isn't routed to any tool. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "In deze Span-modus wordt alleen met %1% in kleur geprint, maar filament %2% is aan geen enkel gereedschap gekoppeld. Gebruik filamenten die aan %1% zijn gekoppeld, of zet dit printbed in de modus Primair."
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number, %3% a tool number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number, %3% a tool number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% is routed to T%3%. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "In deze Span-modus wordt alleen met %1% in kleur geprint, maar filament %2% is gekoppeld aan T%3%. Gebruik filamenten die aan %1% zijn gekoppeld, of zet dit printbed in de modus Primair."
@@ -16564,6 +16630,10 @@ msgid "Prime tower is too close to the clumping detection area. There may be col
 msgstr "De prime toren ligt te dicht bij het gebied voor klontdetectie. Er kunnen botsingen optreden tijdens het printen."
 
 # AI Translated
+msgid "The extruder printable areas share no common area, so the prime tower cannot be printed.\n"
+msgstr "De printbare gebieden van de extruders hebben geen gemeenschappelijk gebied, dus de prime toren kan niet worden geprint.\n"
+
+# AI Translated
 # Needs human review: Unsettled glossary term (⚠) "Prime tower / Wipe tower": this entry uses "prime toren"; align it once the term is settled.
 msgid "Prime tower is partially outside the printable area, and it cannot be printed.\n"
 msgstr "De prime toren ligt gedeeltelijk buiten het printbare gebied en kan niet worden geprint.\n"
@@ -16579,6 +16649,23 @@ msgstr "Ongeldig aanbevolen mondstuktemperatuurbereik. De ondergrens moet lager 
 # AI Translated
 msgid "If you still want to print, you can enable the option in Preferences / Control / Slicing / Remove mixed temperature restriction."
 msgstr "Als u toch wilt printen, kunt u de optie inschakelen via Voorkeuren / Besturing / Slicen / Beperking op gemengde temperaturen opheffen."
+
+msgid "A prime tower requires that all objects have the same layer height."
+msgstr "Een prime toren vereist dat alle objecten dezelfde laaghoogte hebben."
+
+msgid "A prime tower requires that all objects are printed over the same number of raft layers."
+msgstr "Een prime-toren vereist dat alle objecten op hetzelfde aantal raftlagen worden afgedrukt."
+
+# AI Translated
+# Needs human review: Unsettled glossary term (⚠) "Prime tower / Wipe tower": this entry uses "prime toren"; align it once the term is settled.
+msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
+msgstr "De prime toren wordt bij meerdere objecten alleen ondersteund als ze met dezelfde support_top_z_distance worden geprint."
+
+msgid "A prime tower requires that all objects are sliced with the same layer height."
+msgstr "Een prime toren vereist dat alle objecten met dezelfde laaghoogte gesliced worden."
+
+msgid "The prime tower is only supported if all objects have the same variable layer height."
+msgstr "De prime toren wordt alleen ondersteund als alle objecten dezelfde variabele laaghoogte hebben"
 
 msgid "No extrusions under current settings."
 msgstr "Geen extrusion onder de huidige instellingen"
@@ -16732,23 +16819,6 @@ msgstr "Een prime toren wordt niet ondersteund wanneer adaptieve laaghoogte is i
 
 msgid "A prime tower requires any “support gap” to be a multiple of layer height."
 msgstr "Een prime toren vereist dat elke \"support opening\" een veelvoud van de laaghoogte is."
-
-msgid "A prime tower requires that all objects have the same layer height."
-msgstr "Een prime toren vereist dat alle objecten dezelfde laaghoogte hebben."
-
-msgid "A prime tower requires that all objects are printed over the same number of raft layers."
-msgstr "Een prime-toren vereist dat alle objecten op hetzelfde aantal raftlagen worden afgedrukt."
-
-# AI Translated
-# Needs human review: Unsettled glossary term (⚠) "Prime tower / Wipe tower": this entry uses "prime toren"; align it once the term is settled.
-msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
-msgstr "De prime toren wordt bij meerdere objecten alleen ondersteund als ze met dezelfde support_top_z_distance worden geprint."
-
-msgid "A prime tower requires that all objects are sliced with the same layer height."
-msgstr "Een prime toren vereist dat alle objecten met dezelfde laaghoogte gesliced worden."
-
-msgid "The prime tower is only supported if all objects have the same variable layer height."
-msgstr "De prime toren wordt alleen ondersteund als alle objecten dezelfde variabele laaghoogte hebben"
 
 # AI Translated
 msgid "One or more object were assigned an extruder that the printer does not have."
@@ -22082,14 +22152,12 @@ msgid "Number of independent toolheads per gantry along X. 2 for IDEX-style."
 msgstr "Aantal onafhankelijke printkoppen per portaal langs X. 2 voor IDEX-opstellingen."
 
 # AI Translated
-# Needs human review: Unsettled glossary term (⚠) "Tool (printer)": this entry uses "gereedschap"; align it once the term is settled.
-msgid "Tool 0 Position"
-msgstr "Positie gereedschap 0"
+msgid "Tool 1 Position"
+msgstr "Positie gereedschap 1"
 
 # AI Translated
-# Needs human review: Unsettled glossary term (⚠) "Tool (printer)": this entry uses "gereedschap"; align it once the term is settled.
-msgid "Physical position on the bed where tool T0 (index 0) is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
-msgstr "Fysieke positie op het printbed waar gereedschap T0 (index 0) zich bevindt. Bepaalt hoe gereedschapsindexen aan zones van het printbed worden gekoppeld. Bij opstellingen met één portaal (IDEX) telt alleen links/rechts; bij opstellingen met twee portalen (IQEX) zijn alle vier de hoeken te kiezen (voor = lagere Y / dicht bij de gebruiker, achter = hogere Y / achterkant van de machine)."
+msgid "Physical position on the bed where tool T1 is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
+msgstr "Fysieke positie op het printbed waar gereedschap T1 zich bevindt. Bepaalt hoe gereedschapsindexen aan zones van het printbed worden gekoppeld. Bij opstellingen met één portaal (IDEX) telt alleen links/rechts; bij opstellingen met twee portalen (IQEX) zijn alle vier de hoeken te kiezen (voor = lagere Y / dicht bij de gebruiker, achter = hogere Y / achterkant van de machine)."
 
 # AI Translated
 msgid "Nozzle Clearance X"
@@ -23090,9 +23158,6 @@ msgstr "Spoelvermenigvuldiger (Snelle modus)"
 # AI Translated
 msgid "The flush multiplier used in fast purge mode."
 msgstr "De spoelvermenigvuldiger die in de snelle spoelmodus wordt gebruikt."
-
-msgid "Prime volume"
-msgstr "Prime-volume"
 
 msgid "This is the volume of material to prime the extruder with on the tower."
 msgstr "Dit is het volume van het materiaal dat de extruder op de prime toren uitwerpt."
@@ -26661,6 +26726,11 @@ msgid "Enable IFS"
 msgstr "IFS inschakelen"
 
 # AI Translated
+# Needs human review: Checkbox in the Flashforge send dialog that turns on the Creator 5 firmware's own flow calibration before the print; check the wording against the printer's own name for it.
+msgid "Flow calibration"
+msgstr "Flow-kalibratie"
+
+# AI Translated
 #, c-format, boost-format
 msgid "Detected %d IFS slot on printer."
 msgid_plural "Detected %d IFS slots on printer."
@@ -27279,14 +27349,8 @@ msgstr ""
 "Ingestelde preset vullingsset van de gebruiker.\n"
 "Kan worden gedeeld met anderen."
 
-msgid "Only display printers with changes to printer, filament, and process presets are displayed."
-msgstr "Alleen printers met wijzigingen in printer-, filament- en proces presets worden weergegeven."
-
 msgid "Only display the filament names with changes to filament presets."
 msgstr "Geef alleen de filamentnamen weer met wijzigingen in filament presets."
-
-msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
-msgstr "Alleen printernamen met gebruikersprinter presets worden weergegeven en elke preset die je kiest, wordt als zip geëxporteerd."
 
 msgid ""
 "Only the filament names with user filament presets will be displayed,\n"
@@ -30825,6 +30889,18 @@ msgid "Constraints"
 msgstr "Beperkingen"
 
 # AI Translated
+msgid "No constraints yet"
+msgstr "Nog geen beperkingen"
+
+# AI Translated
+msgid "Zoom to selection"
+msgstr "Zoomen naar selectie"
+
+# AI Translated
+msgid "Delete constraint"
+msgstr "Beperking verwijderen"
+
+# AI Translated
 msgid "Feature tree"
 msgstr "Featureboom"
 
@@ -30857,10 +30933,6 @@ msgstr "Omlaag verplaatsen"
 # AI Translated
 msgid "Show / hide"
 msgstr "Tonen / verbergen"
-
-# AI Translated
-msgid "Zoom to selection"
-msgstr "Zoomen naar selectie"
 
 # AI Translated
 msgid "Check interference — find overlapping bodies"
@@ -31041,6 +31113,12 @@ msgstr[1] "%d vrijheidsgraden"
 #, c-format, boost-format
 msgid "Sketch %d"
 msgstr "Schets %d"
+
+# AI Translated
+#. TRN %1% is the name of the sketch being edited, as its Feature tree row shows it.
+#, boost-format
+msgid "Editing: %1%   ·   N = look normal to the plane   ·   Confirm or Cancel in the toolbar"
+msgstr "Bewerken: %1%   ·   N = loodrecht op het vlak kijken   ·   Bevestigen of Annuleren in de werkbalk"
 
 # AI Translated
 #, c-format, boost-format
@@ -31743,8 +31821,8 @@ msgid "  ·  Esc goes back to Select"
 msgstr "  ·  Esc gaat terug naar Selecteren"
 
 # AI Translated
-msgid "  ·  click a constraint badge to remove it"
-msgstr "  ·  klik op een beperkingslabel om het te verwijderen"
+msgid "  ·  click a constraint badge to select it"
+msgstr "  ·  klik op een beperkingslabel om het te selecteren"
 
 # AI Translated
 #, c-format, boost-format
@@ -32210,12 +32288,10 @@ msgid "Constraints (%d)"
 msgstr "Beperkingen (%d)"
 
 # AI Translated
-msgid "No constraints yet"
-msgstr "Nog geen beperkingen"
-
-# AI Translated
-msgid "Delete constraint"
-msgstr "Beperking verwijderen"
+#. TRN Design tab status line. %1% names the selected sketch constraint, e.g. "Horizontal E0·P0 — E0·P1".
+#, boost-format
+msgid "%1% selected — Delete removes it"
+msgstr "%1% geselecteerd — Delete verwijdert het"
 
 # AI Translated
 msgid "Constraint deleted"
@@ -40952,351 +41028,11 @@ msgstr ""
 "Wist je dat bij het printen van materialen die gevoelig zijn voor kromtrekken, zoals ABS, een juiste verhoging van de temperatuur van het warmtebed de kans op kromtrekken kan verkleinen?"
 
 # AI Translated
-#~ msgid "Subdivision mesh"
-#~ msgstr "Mesh onderverdelen"
+#~ msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
+#~ msgstr "Schakel 'Spiraalvaas' uit en stel 'Aantal bodemlagen' in op meer dan nul om 'Bodemdikte' te wijzigen."
 
-# AI Translated
-#~ msgid "Updates are available for your OrcaCloud plugins."
-#~ msgstr "Er zijn updates beschikbaar voor uw OrcaCloud-plug-ins."
+#~ msgid "Only display printers with changes to printer, filament, and process presets are displayed."
+#~ msgstr "Alleen printers met wijzigingen in printer-, filament- en proces presets worden weergegeven."
 
-# AI Translated
-#~ msgid "Some imported objects contain modifiers or parts with individual settings. They are shown as assemblies so that these settings remain visible."
-#~ msgstr "Sommige geïmporteerde objecten bevatten aanpassers of onderdelen met eigen instellingen. Ze worden als samenstellingen weergegeven, zodat deze instellingen zichtbaar blijven."
-
-# AI Translated
-#~ msgid "Geometry import"
-#~ msgstr "Geometrie-import"
-
-# AI Translated
-#~ msgid "Files"
-#~ msgstr "Bestanden"
-
-# AI Translated
-#~ msgid "Folder paths"
-#~ msgstr "Mappaden"
-
-# AI Translated
-#~ msgid "File import"
-#~ msgstr "Bestandsimport"
-
-# AI Translated
-#~ msgid "Ask how to handle unsupported characters in imported names"
-#~ msgstr "Vragen hoe niet-ondersteunde tekens in geïmporteerde namen moeten worden verwerkt"
-
-# AI Translated
-#~ msgid "Show the removal or replacement choices when original names contain unsupported characters."
-#~ msgstr "De keuzes voor verwijderen of vervangen tonen wanneer originele namen niet-ondersteunde tekens bevatten."
-
-# AI Translated
-#~ msgid "3MF import"
-#~ msgstr "3MF-import"
-
-# AI Translated
-#~ msgid "Show options when importing"
-#~ msgstr "Opties tonen bij het importeren"
-
-# AI Translated
-#~ msgid "Show original-name and sorting options when importing a 3MF without project settings into the current project."
-#~ msgstr "Opties voor originele namen en sortering tonen bij het importeren van een 3MF zonder projectinstellingen in het huidige project."
-
-# AI Translated
-#~ msgid "Keep original names"
-#~ msgstr "Originele namen behouden"
-
-# AI Translated
-#~ msgid "Use the body names stored in the imported file when it contains them."
-#~ msgstr "De lichaamsnamen gebruiken die in het geïmporteerde bestand zijn opgeslagen, als het die bevat."
-
-# AI Translated
-#~ msgid "STEP import"
-#~ msgstr "STEP-import"
-
-# AI Translated
-#~ msgid "Linear deflection"
-#~ msgstr "Lineaire afwijking"
-
-# AI Translated
-#~ msgid "Angle deflection"
-#~ msgstr "Hoekafwijking"
-
-# AI Translated
-#~ msgid "Split into multiple objects"
-#~ msgstr "Splitsen in meerdere objecten"
-
-# AI Translated
-#~ msgid ""
-#~ "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
-#~ "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
-#~ "Default: enabled."
-#~ msgstr ""
-#~ "Indien ingeschakeld worden samengestelde en compsolid-vormen in geïmporteerde STEP-bestanden gesplitst in meerdere objecten.\n"
-#~ "Wordt gebruikt als standaardwaarde in het importdialoogvenster, of rechtstreeks wanneer dat dialoogvenster is uitgeschakeld.\n"
-#~ "Standaard: ingeschakeld."
-
-# AI Translated
-#~ msgid "AMF import"
-#~ msgstr "AMF-import"
-
-# AI Translated
-#~ msgid "Show body grouping, original-name and sorting options when importing geometry into the current project."
-#~ msgstr "Opties voor lichaamsgroepering, originele namen en sortering tonen bij het importeren van geometrie in het huidige project."
-
-# AI Translated
-#~ msgid "DRC export"
-#~ msgstr "DRC-export"
-
-#~ msgid "Behaviour"
-#~ msgstr "Gedrag"
-
-# AI Translated
-#~ msgid "Speed dial"
-#~ msgstr "Speed Dial"
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% is printed later than its place in the object list, to avoid a collision."
-#~ msgstr "%1% wordt later geprint dan de plaats in de objectlijst aangeeft, om een botsing te voorkomen."
-
-# AI Translated
-#, boost-format
-#~ msgid "Spiral vase mode needs no sparse infill, one wall loop and no top shell layers, but the object %1% uses other values, so it will not print as a continuous spiral."
-#~ msgstr "De spiraalvaasmodus gaat uit van één wand, geen dunne vulling en geen bovenste buitenlagen, maar object %1% gebruikt andere waarden en wordt daardoor niet als doorlopende spiraal geprint."
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The Adaptive Pressure Advance model of filament %1% contains invalid values.\n"
-#~ "%2%"
-#~ msgstr ""
-#~ "Het model voor adaptieve Pressure Advance van filament %1% bevat ongeldige waarden.\n"
-#~ "%2%"
-
-# AI Translated
-#~ msgid "Used filament types"
-#~ msgstr "Verbruikte filamenttypes"
-
-# AI Translated
-#~ msgid "Underscore-separated list of all filament types used during the print."
-#~ msgstr "Door underscores gescheiden lijst van alle filamenttypes die tijdens de print worden gebruikt."
-
-# AI Translated
-#~ msgid "Loads each body of a multi-body part separately. Needed to keep the bodies' original names."
-#~ msgstr "Laadt elk lichaam van een onderdeel met meerdere lichamen afzonderlijk. Nodig om de originele namen van de lichamen te behouden."
-
-# AI Translated
-#~ msgid "Load as an assembly"
-#~ msgstr "Laden als samenstelling"
-
-# AI Translated
-#~ msgid "Load as a single object (can be split later)"
-#~ msgstr "Laden als één object (kan later worden gesplitst)"
-
-# AI Translated
-#~ msgid "The original bodies and names are kept inside the object. Use Split to parts to show them as separate parts."
-#~ msgstr "De originele lichamen en namen blijven binnen het object behouden. Gebruik 'Opsplitsten in delen' om ze als afzonderlijke onderdelen te tonen."
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. Needs Split compound for parts with several bodies."
-#~ msgstr "De lichaamsnamen gebruiken die in het bestand zijn opgeslagen, als die er zijn. Vereist 'Splits compound' voor onderdelen met meerdere lichamen."
-
-# AI Translated
-#~ msgid "Sort parts by name"
-#~ msgstr "Onderdelen sorteren op naam"
-
-# AI Translated
-#~ msgid "Sort the parts inside each imported assembly in the object list. This does not change the order used for slicing. Available when Keep original names is on."
-#~ msgstr "Sorteert de onderdelen binnen elke geïmporteerde samenstelling in de objectlijst. Dit verandert de volgorde bij het slicen niet. Beschikbaar wanneer 'Originele namen behouden' is ingeschakeld."
-
-# AI Translated
-#~ msgid "Don't ask again"
-#~ msgstr "Niet meer vragen"
-
-# AI Translated
-#~ msgid "Save these choices and apply them without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "Deze keuzes opslaan en de volgende keer zonder te vragen toepassen. U kunt dit dialoogvenster opnieuw tonen via Voorkeuren."
-
-# AI Translated
-#~ msgid "3MF geometry import options"
-#~ msgstr "Importopties voor 3MF-geometrie"
-
-# AI Translated
-#~ msgid "AMF geometry import options"
-#~ msgstr "Importopties voor AMF-geometrie"
-
-# AI Translated
-#~ msgid "Choose how to name and order the parts of this file."
-#~ msgstr "Kies hoe de onderdelen van dit bestand worden benoemd en geordend."
-
-# AI Translated
-#~ msgid "Choose how to load the bodies in this file."
-#~ msgstr "Kies hoe de lichamen in dit bestand worden geladen."
-
-# AI Translated
-#~ msgid "Load as separate objects"
-#~ msgstr "Laden als afzonderlijke objecten"
-
-# AI Translated
-#~ msgid "Each object in the file is loaded on its own, as OrcaSlicer always loaded AMF files."
-#~ msgstr "Elk object in het bestand wordt afzonderlijk geladen, zoals OrcaSlicer AMF-bestanden altijd heeft geladen."
-
-# AI Translated
-#~ msgid "The bodies of each group in the file become parts of one object, in their relative positions."
-#~ msgstr "De lichamen van elke groep in het bestand worden onderdelen van één object, op hun onderlinge posities."
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. When disabled, the usual OrcaSlicer names are used; existing project names are kept."
-#~ msgstr "De lichaamsnamen gebruiken die in het bestand zijn opgeslagen, als die er zijn. Indien uitgeschakeld worden de gebruikelijke OrcaSlicer-namen gebruikt; bestaande projectnamen blijven behouden."
-
-# AI Translated
-#~ msgid "Use these choices as defaults next time. The dialog still opens."
-#~ msgstr "Deze keuzes de volgende keer als standaard gebruiken. Het dialoogvenster wordt nog steeds geopend."
-
-# AI Translated
-#~ msgid "A name in the file is not valid Unicode. The geometry was not imported."
-#~ msgstr "Een naam in het bestand is geen geldige Unicode. De geometrie is niet geïmporteerd."
-
-# AI Translated
-#~ msgid "Invalid name"
-#~ msgstr "Ongeldige naam"
-
-# AI Translated
-#~ msgid "Unsupported characters in names"
-#~ msgstr "Niet-ondersteunde tekens in namen"
-
-# AI Translated
-#~ msgid "Some original names contain characters that OrcaSlicer cannot use. Choose how to change them before importing."
-#~ msgstr "Sommige originele namen bevatten tekens die OrcaSlicer niet kan gebruiken. Kies vóór het importeren hoe ze moeten worden gewijzigd."
-
-# AI Translated
-#~ msgid "Remove unsupported characters"
-#~ msgstr "Niet-ondersteunde tekens verwijderen"
-
-# AI Translated
-#~ msgid "Replace with:"
-#~ msgstr "Vervangen door:"
-
-# AI Translated
-#~ msgid "Each unsupported character is replaced with this text. It may be longer than one character."
-#~ msgstr "Elk niet-ondersteund teken wordt vervangen door deze tekst. De tekst mag langer zijn dan één teken."
-
-# AI Translated
-#~ msgid "Use this rule as the default next time. The dialog still opens."
-#~ msgstr "Deze regel de volgende keer als standaard gebruiken. Het dialoogvenster wordt nog steeds geopend."
-
-# AI Translated
-#~ msgid "Save this rule and apply it without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "Deze regel opslaan en de volgende keer zonder te vragen toepassen. U kunt dit dialoogvenster opnieuw tonen via Voorkeuren."
-
-# AI Translated
-#~ msgid "Enter a non-empty replacement containing only supported characters, or choose removal."
-#~ msgstr "Voer een niet-lege vervanging in met alleen ondersteunde tekens, of kies voor verwijderen."
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% → %2%"
-#~ msgstr "%1% → %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1%: %2%"
-#~ msgstr "• %1%: %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1% — %2%: %3%"
-#~ msgstr "• %1% – %2%: %3%"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the preset won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "De volgende instellingen verwijzen naar plug-ins die Orca Slicer op deze computer niet kan identificeren:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Als u toch opslaat, behoudt de voorinstelling de plug-inverwijzingen voor deze instellingen niet. Op een andere computer weet Orca Slicer dan niet welke plug-ins het moet aanbieden, en werken de instellingen daar mogelijk niet."
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the project won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "De volgende instellingen verwijzen naar plug-ins die Orca Slicer op deze computer niet kan identificeren:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Als u toch opslaat, behoudt het project de plug-inverwijzingen voor deze instellingen niet. Op een andere computer weet Orca Slicer dan niet welke plug-ins het moet aanbieden, en werken de instellingen daar mogelijk niet."
-
-# AI Translated
-#~ msgid "Plugin Not Identified"
-#~ msgstr "Plug-in niet geïdentificeerd"
-
-# AI Translated
-#~ msgid "Save anyway"
-#~ msgstr "Toch opslaan"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The presets being saved refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the presets won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "De voorinstellingen die worden opgeslagen, verwijzen naar plug-ins die Orca Slicer op deze computer niet kan identificeren:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Als u toch opslaat, behouden de voorinstellingen de plug-inverwijzingen voor deze instellingen niet. Op een andere computer weet Orca Slicer dan niet welke plug-ins het moet aanbieden, en werken de instellingen daar mogelijk niet."
-
-# AI Translated
-#~ msgid "Remove from favorites"
-#~ msgstr "Verwijderen uit favorieten"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to create the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to create the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "Plug-in \"%s\" vraagt om het volgende bestand aan te maken:\n"
-#~ "%s"
-#~ msgstr[1] ""
-#~ "Plug-in \"%s\" vraagt om de volgende bestanden aan te maken:\n"
-#~ "%s"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to delete the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to delete the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "Plug-in \"%s\" vraagt om het volgende bestand te verwijderen:\n"
-#~ "%s"
-#~ msgstr[1] ""
-#~ "Plug-in \"%s\" vraagt om de volgende bestanden te verwijderen:\n"
-#~ "%s"
-
-# AI Translated
-#~ msgid "import SVG failed: could not open svg."
-#~ msgstr "svg importeren mislukt: svg kon niet worden geopend."
-
-# AI Translated
-#~ msgid "import SVG failed: could not parse imported svg data."
-#~ msgstr "svg importeren mislukt: de geïmporteerde svg-gegevens konden niet worden geparseerd."
+#~ msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
+#~ msgstr "Alleen printernamen met gebruikersprinter presets worden weergegeven en elke preset die je kiest, wordt als zip geëxporteerd."

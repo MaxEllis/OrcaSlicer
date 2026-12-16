@@ -462,10 +462,14 @@ ModelObject *Selection::get_selected_single_object(int &out_object_idx) const
 
 const ModelInstance *Selection::get_selected_single_intance() const
 {
+    const int instance_idx = get_instance_idx();
+    if (instance_idx < 0)
+        return nullptr;
+
     int  object_idx;
     auto mo = get_selected_single_object(object_idx);
     if (mo) {
-        return mo->instances[get_instance_idx()];
+        return mo->instances[instance_idx];
     }
     return nullptr;
 }
@@ -1293,7 +1297,11 @@ void Selection::translate(const Vec3d &displacement, TransformationType transfor
         } else {
             if (v.is_wipe_tower) {//in world cs
                 int           plate_idx           = v.object_idx() - 1000;
-                const Polygons bed_polys{wxGetApp().plater()->get_partplate_list().get_plate(plate_idx)->get_shared_printable_polygon()};
+                PartPlate*    plate               = wxGetApp().plater()->get_partplate_list().get_plate(plate_idx);
+                Polygons      bed_polys{plate->get_shared_printable_polygon()};
+                // Without an area every extruder reaches the tower cannot be printed, but it still stays on the plate.
+                if (bed_polys.front().points.empty())
+                    bed_polys.front() = Polygon::new_scale(plate->get_shape());
                 Vec3d         tower_origin        = m_cache.volumes_data[i].get_volume_position();
                 Vec3d         actual_displacement = displacement;
                 // Both preview volumes carry the brim in their bounding box, and the release

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OrcaSlicer 2.3.0-rc\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 11:31-0600\n"
+"POT-Creation-Date: 2026-12-13 21:43-0600\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Krzysztof Morga <<tlumaczeniebs@gmail.com>>\n"
 "Language-Team: \n"
@@ -1096,8 +1096,10 @@ msgstr "Po przecięciu"
 msgid "Cut to parts"
 msgstr "Podziel na części"
 
-msgid "Reset cutting plane and remove connectors"
-msgstr "Resetuj płaszczyznę przecinania i usuń łączniki"
+# AI Translated
+#. TRN: Part assignments are the upper/lower cut groups changed by right-clicking parts.
+msgid "Reset the cutting plane, remove connectors, and clear part assignments."
+msgstr "Resetuj płaszczyznę przecinania, usuń łączniki i wyczyść przypisania części."
 
 # AI Translated
 msgid "Reset Cut"
@@ -5588,10 +5590,6 @@ msgid "Disable spiral vase mode and set top shell layers above zero to edit top 
 msgstr "Wyłącz tryb wazy i ustaw „Górne warstwy powłoki” na wartość większą od zera, aby edytować grubość górnej powłoki."
 
 # AI Translated
-msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
-msgstr "Wyłącz tryb wazy i ustaw „Dolne warstwy powłoki” na wartość większą od zera, aby edytować grubość dolnej powłoki."
-
-# AI Translated
 msgid "Set default acceleration above zero to edit acceleration for individual extrusion roles."
 msgstr "Ustaw domyślne przyspieszenie na wartość większą od zera, aby edytować przyspieszenie dla poszczególnych trybów ekstruzji."
 
@@ -5860,6 +5858,10 @@ msgstr "Wybierz kolejność zmian narzędzi „Cykliczna”, aby użyć tego ust
 # AI Translated
 msgid "Enable the prime tower and either disable purging in the prime tower or disable single extruder multimaterial mode."
 msgstr "Włącz wieżę czyszczącą i wyłącz albo „Oczyszczanie na wieży czyszczącej”, albo tryb pojedynczego ekstrudera wielomateriałowego."
+
+# AI Translated
+msgid "The Type 1 prime tower takes the prime volume from each filament, on its Multimaterial page."
+msgstr "Wieża czyszcząca typu 1 pobiera objętość czyszczenia z każdego filamentu, z jego strony Multimateriał."
 
 # AI Translated
 msgid "Enable the prime tower to use this setting."
@@ -9360,6 +9362,29 @@ msgstr ""
 msgid "Error loading shaders"
 msgstr "Błąd podczas ładowania shaderów"
 
+# AI Translated
+#. TRN The OpenGL context could not be made current, so nothing can be drawn in the 3D view.
+msgid "OpenGL could not be activated for the 3D view, so it cannot be shown."
+msgstr "Nie udało się aktywować OpenGL dla widoku 3D, więc nie można go wyświetlić."
+
+# AI Translated
+#. TRN %1% is the name of a graphics card or display adapter as Windows reports it, such as "Microsoft Basic Display Adapter".
+#, boost-format
+msgid "The window is on a display driven by \"%1%\"."
+msgstr "Okno znajduje się na ekranie obsługiwanym przez „%1%”."
+
+# AI Translated
+msgid "Make sure the display adapter driving this window's display is enabled and its driver is installed and up to date."
+msgstr "Upewnij się, że karta graficzna obsługująca ekran tego okna jest włączona, a jej sterownik jest zainstalowany i aktualny."
+
+# AI Translated
+msgid "If the computer has more than one graphics card, connecting the monitor to another one may help."
+msgstr "Jeśli komputer ma więcej niż jedną kartę graficzną, pomóc może podłączenie monitora do innej."
+
+# AI Translated
+msgid "If the problem remains, close any overlay or screen capture software and try again."
+msgstr "Jeśli problem nadal występuje, zamknij wszelkie oprogramowanie nakładek lub przechwytywania ekranu i spróbuj ponownie."
+
 msgctxt "Layers"
 msgid "Top"
 msgstr "Góra"
@@ -9692,8 +9717,8 @@ msgid "Span"
 msgstr "Span"
 
 # AI Translated
-msgid "Drives every sliced path. Always tool 0 — use Tool 0 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
-msgstr "Wykonuje wszystkie ścieżki wygenerowane podczas cięcia. Zawsze narzędzie 0 — użyj opcji Pozycja narzędzia 0 powyżej, aby wybrać, który narożnik stołu zajmuje. Nie można go usunąć z siatki."
+msgid "Drives every sliced path. Always tool 1 — use Tool 1 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
+msgstr "Wykonuje wszystkie ścieżki wygenerowane podczas cięcia. Zawsze narzędzie 1 — użyj opcji Pozycja narzędzia 1 powyżej, aby wybrać, który narożnik stołu zajmuje. Nie można go usunąć z siatki."
 
 # AI Translated
 msgid "Follows the Primary at the firmware level, printing the same paths offset into its own zone."
@@ -10866,6 +10891,11 @@ msgstr "Trójkąty: %1%\n"
 # AI Translated
 msgid "Use \"Fix Model\" to repair the mesh."
 msgstr "Użyj opcji „Napraw model”, aby naprawić siatkę."
+
+#. TRN %1%: plate number, %2%: filament number, %3%: filament preset name, %4%: build plate type, such as "Textured PEI Plate"
+#, boost-format
+msgid "Plate %1%: filament %2% (%3%) has a bed temperature of 0 on the %4%. Filament presets use 0 for plates that do not suit the filament; if you did not set it on purpose, choose another plate."
+msgstr ""
 
 #, c-format, boost-format
 msgid "Plate %d: %s is not suggested for use printing filament %s (%s). If you still want to do this print job, please set this filament's bed temperature to a number that is not zero."
@@ -13693,6 +13723,9 @@ msgstr "Końcowy G-code filamentu"
 msgid "Wipe tower parameters"
 msgstr "Parametry wieży czyszczącej"
 
+msgid "Prime volume"
+msgstr "Objętość czyszczenia"
+
 msgid "Multi Filament"
 msgstr "Wiele filamentów"
 
@@ -13774,6 +13807,14 @@ msgstr "Wybrana drukarka nie obsługuje sterowania temperaturą komory."
 # AI Translated
 msgid "Set nonzero volumetric speed coefficients before enabling adaptive volumetric speed."
 msgstr "Ustaw niezerowe współczynniki prędkości przepływu, zanim włączysz adaptacyjną prędkość przepływu."
+
+# AI Translated
+msgid "Select wipe tower Type 1 in the printer settings to use this setting."
+msgstr "Aby użyć tego ustawienia, wybierz „Typ 1” w opcji „Typ wieży czyszczącej” w ustawieniach drukarki."
+
+# AI Translated
+msgid "Select wipe tower Type 1 on a printer whose extruder holds more than one nozzle to use this setting."
+msgstr "Aby użyć tego ustawienia, wybierz „Typ 1” w opcji „Typ wieży czyszczącej” na drukarce, której ekstruder ma więcej niż jedną dyszę."
 
 # AI Translated
 # Needs human review: Ramming has no glossary cell; used 'wyciskanie' as in the label 'Włącz wyciskanie przy multi-tool' (some tooltips keep 'ramming').
@@ -14314,6 +14355,12 @@ msgid "XHF"
 msgstr "XHF"
 
 # AI Translated
+#. TRN Printer settings extruder tab: the extruder's name, e.g. "Extruder 2", and its nozzle flow tag, e.g. "HF".
+#, c-format, boost-format
+msgid "%s: %s"
+msgstr "%s: %s"
+
+# AI Translated
 msgid "No modifications need to be copied."
 msgstr "Nie ma modyfikacji do skopiowania."
 
@@ -14330,6 +14377,12 @@ msgstr "Zmodyfikuj parametry %s"
 #, c-format, boost-format
 msgid "Do you want to modify the following parameters of the %s to that of the %s?"
 msgstr "Czy chcesz zmienić następujące parametry %s na parametry %s?"
+
+# AI Translated
+#. TRN %1% is the extruder (or nozzle variant) the values are copied from, %2% the list of those they are copied to, as the switch names them, e.g. "T2 HF, T3 HF".
+#, boost-format
+msgid "Do you want to copy the following parameters of %1% to %2%?"
+msgstr "Czy chcesz skopiować następujące parametry %1% do %2%?"
 
 msgid "Click to reset current value and attach to the global value."
 msgstr "Kliknij, aby przywrócić bieżącą wartość do wartości globalnej."
@@ -14479,6 +14532,18 @@ msgid ""
 msgstr ""
 "\n"
 "Możesz zapisać lub odrzucić zmodyfikowane wartości w profilu, lub kontynuować ich używanie w nowym profilu"
+
+# AI Translated
+msgid "Click the compare button to see the full value."
+msgstr "Kliknij przycisk porównania, aby zobaczyć pełną wartość."
+
+# AI Translated
+msgid "Process settings"
+msgstr "Ustawienia procesu"
+
+# AI Translated
+msgid "Compare the full values"
+msgstr "Porównaj pełne wartości"
 
 # AI Translated
 msgid "Extruder count"
@@ -15229,10 +15294,6 @@ msgstr "Otwórz plik certyfikatu CA"
 msgid "HTTPS CA file is optional. It is only needed if you use HTTPS with a self-signed certificate."
 msgstr "Plik HTTPS CA jest opcjonalny. Jest potrzebny tylko w przypadku uzycia HTTPS z certyfikatem wlasnego podpisu."
 
-# AI Translated
-msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
-msgstr "Ten system używa certyfikatów HTTPS z systemowego magazynu certyfikatów lub łańcucha kluczy. Aby użyć własnego pliku CA, zaimportuj go tam."
-
 msgid "Printer model"
 msgstr "Model drukarki"
 
@@ -15251,6 +15312,10 @@ msgstr "Połącz"
 
 msgid "Manual Setup"
 msgstr "Ręczna konfiguracja"
+
+# AI Translated
+msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
+msgstr "Ten system używa certyfikatów HTTPS z systemowego magazynu certyfikatów lub łańcucha kluczy. Aby użyć własnego pliku CA, zaimportuj go tam."
 
 msgid "IP and Access Code Verified! You may close the window"
 msgstr "Zweryfikowano IP i kod dostępu! Możesz zamknąć okno"
@@ -15735,13 +15800,13 @@ msgid "Multi-color prints in IDEX/IQEX parallel modes require a Span tool on the
 msgstr "Wydruki wielokolorowe w równoległych trybach IDEX/IQEX wymagają narzędzia Span na portalu narzędzia głównego — bez niego tryb nie deklaruje partnera do druku wielokolorowego w obrębie portalu. Ogranicz wydruk do jednego filamentu, przełącz na tryb główny (Primary) lub otwórz edytor trybów IDEX/IQEX w ustawieniach drukarki i oznacz narzędzie na portalu narzędzia głównego jako Span."
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% isn't routed to any tool. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "W tym trybie Span kolory drukują wyłącznie narzędzia %1%, ale filament %2% nie jest przypisany do żadnego narzędzia. Użyj filamentów przypisanych do %1% lub przełącz tę płytę na tryb główny (Primary)."
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number, %3% a tool number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number, %3% a tool number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% is routed to T%3%. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "W tym trybie Span kolory drukują wyłącznie narzędzia %1%, ale filament %2% jest przypisany do T%3%. Użyj filamentów przypisanych do %1% lub przełącz tę płytę na tryb główny (Primary)."
@@ -15818,6 +15883,10 @@ msgid "Prime tower is too close to the clumping detection area. There may be col
 msgstr "Wieża czyszcząca jest zbyt blisko obszaru wykrywania zalepienia dyszy. Mogą wystąpić kolizje podczas drukowania."
 
 # AI Translated
+msgid "The extruder printable areas share no common area, so the prime tower cannot be printed.\n"
+msgstr "Obszary druku ekstruderów nie mają wspólnej części, więc wieża czyszcząca nie może zostać wydrukowana.\n"
+
+# AI Translated
 msgid "Prime tower is partially outside the printable area, and it cannot be printed.\n"
 msgstr "Wieża czyszcząca znajduje się częściowo poza obszarem druku i nie może zostać wydrukowana.\n"
 
@@ -15832,6 +15901,21 @@ msgstr "Nieprawidłowy zalecany zakres temperatur dyszy. Dolna granica musi być
 # AI Translated
 msgid "If you still want to print, you can enable the option in Preferences / Control / Slicing / Remove mixed temperature restriction."
 msgstr "Jeśli mimo to chcesz drukować, możesz włączyć opcję w Preferencje / Sterowanie / Cięcie / Usuń ograniczenie mieszanych temperatur."
+
+msgid "A prime tower requires that all objects have the same layer height."
+msgstr "Wieża czyszcząca wymaga, aby wszystkie obiekty miały tę samą wysokość warstwy"
+
+msgid "A prime tower requires that all objects are printed over the same number of raft layers."
+msgstr "Wieża czyszcząca wymaga, aby wszystkie obiekty były drukowane na tej samej liczbie warstw tratwy"
+
+msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
+msgstr "Wieża czyszcząca jest obsługiwana tylko dla wielu obiektów, pod warunkiem, że mają tę samą wartość support_top_z_distance."
+
+msgid "A prime tower requires that all objects are sliced with the same layer height."
+msgstr "Wieża czyszcząca wymaga, aby wszystkie obiekty były cięte na tej samej wysokości warstw."
+
+msgid "The prime tower is only supported if all objects have the same variable layer height."
+msgstr "Wieża czyszcząca jest dostępna dla wielu modeli pod warunkiem, że mają one taką samą wysokość warstwy"
 
 msgid "No extrusions under current settings."
 msgstr "Brak ekstruzji przy obecnych ustawieniach."
@@ -15972,21 +16056,6 @@ msgstr "Wieża czyszcząca nie jest wspierana, gdy włączona jest adaptacyjna w
 
 msgid "A prime tower requires any “support gap” to be a multiple of layer height."
 msgstr "Wieża czyszcząca wymaga, aby „szczelina podpory” była wielokrotnością wysokości warstwy"
-
-msgid "A prime tower requires that all objects have the same layer height."
-msgstr "Wieża czyszcząca wymaga, aby wszystkie obiekty miały tę samą wysokość warstwy"
-
-msgid "A prime tower requires that all objects are printed over the same number of raft layers."
-msgstr "Wieża czyszcząca wymaga, aby wszystkie obiekty były drukowane na tej samej liczbie warstw tratwy"
-
-msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
-msgstr "Wieża czyszcząca jest obsługiwana tylko dla wielu obiektów, pod warunkiem, że mają tę samą wartość support_top_z_distance."
-
-msgid "A prime tower requires that all objects are sliced with the same layer height."
-msgstr "Wieża czyszcząca wymaga, aby wszystkie obiekty były cięte na tej samej wysokości warstw."
-
-msgid "The prime tower is only supported if all objects have the same variable layer height."
-msgstr "Wieża czyszcząca jest dostępna dla wielu modeli pod warunkiem, że mają one taką samą wysokość warstwy"
 
 msgid "One or more object were assigned an extruder that the printer does not have."
 msgstr "Jeden lub więcej obiektów zostało przypisanych do ekstrudera, który nie jest dostępny w drukarce."
@@ -20925,12 +20994,12 @@ msgid "Number of independent toolheads per gantry along X. 2 for IDEX-style."
 msgstr "Liczba niezależnych głowic na portal wzdłuż osi X. 2 dla układów typu IDEX."
 
 # AI Translated
-msgid "Tool 0 Position"
-msgstr "Pozycja narzędzia 0"
+msgid "Tool 1 Position"
+msgstr "Pozycja narzędzia 1"
 
 # AI Translated
-msgid "Physical position on the bed where tool T0 (index 0) is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
-msgstr "Fizyczne położenie na stole, w którym znajduje się narzędzie T0 (indeks 0). Określa, jak indeksy narzędzi są przypisywane do stref stołu. W układach z jednym portalem (IDEX) liczy się tylko lewo/prawo; w układach z dwoma portalami (IQEX) można wybrać każdy z czterech narożników (przód = mniejsze Y / blisko operatora, tył = większe Y / tył maszyny)."
+msgid "Physical position on the bed where tool T1 is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
+msgstr "Fizyczne położenie na stole, w którym znajduje się narzędzie T1. Określa, jak indeksy narzędzi są przypisywane do stref stołu. W układach z jednym portalem (IDEX) liczy się tylko lewo/prawo; w układach z dwoma portalami (IQEX) można wybrać każdy z czterech narożników (przód = mniejsze Y / blisko operatora, tył = większe Y / tył maszyny)."
 
 # AI Translated
 msgid "Nozzle Clearance X"
@@ -21875,9 +21944,6 @@ msgstr "Mnożnik płukania (tryb szybki)"
 # AI Translated
 msgid "The flush multiplier used in fast purge mode."
 msgstr "Mnożnik płukania używany w trybie szybkiego płukania."
-
-msgid "Prime volume"
-msgstr "Objętość czyszczenia"
 
 msgid "This is the volume of material to prime the extruder with on the tower."
 msgstr "Objętość materiału, który ekstruder powinien upuścić na wieży czyszczącej."
@@ -25221,6 +25287,11 @@ msgid "Enable IFS"
 msgstr "Włącz IFS"
 
 # AI Translated
+# Needs human review: Checkbox in the Flashforge send dialog that turns on the Creator 5 firmware's own flow calibration before the print; check the wording against the printer's own name for it.
+msgid "Flow calibration"
+msgstr "Kalibracja przepływu"
+
+# AI Translated
 #, c-format, boost-format
 msgid "Detected %d IFS slot on printer."
 msgid_plural "Detected %d IFS slots on printer."
@@ -25820,15 +25891,8 @@ msgstr ""
 "Profile filamentu.\n"
 "Można je udostępniać innym osobom."
 
-# AI Translated
-msgid "Only display printers with changes to printer, filament, and process presets are displayed."
-msgstr "Wyświetlane są jedynie drukarki ze zmienionymi profilami drukarki, filamentu i procesu."
-
 msgid "Only display the filament names with changes to filament presets."
 msgstr "Wyświetlone są jedynie nazwy filamentów, które zostały zmodyfikowane w ustawieniach."
-
-msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
-msgstr "Wyświetlane są tylko nazwy drukarek z ustawieniami użytkownika, wybrany zestaw zostanie wyeksportowany jako plik zip."
 
 msgid ""
 "Only the filament names with user filament presets will be displayed,\n"
@@ -29273,6 +29337,18 @@ msgid "Constraints"
 msgstr "Wiązania"
 
 # AI Translated
+msgid "No constraints yet"
+msgstr "Brak wiązań"
+
+# AI Translated
+msgid "Zoom to selection"
+msgstr "Przybliż do zaznaczenia"
+
+# AI Translated
+msgid "Delete constraint"
+msgstr "Usuń wiązanie"
+
+# AI Translated
 msgid "Feature tree"
 msgstr "Drzewo operacji"
 
@@ -29305,10 +29381,6 @@ msgstr "Przesuń w dół"
 # AI Translated
 msgid "Show / hide"
 msgstr "Pokaż / ukryj"
-
-# AI Translated
-msgid "Zoom to selection"
-msgstr "Przybliż do zaznaczenia"
 
 # AI Translated
 msgid "Check interference — find overlapping bodies"
@@ -29493,6 +29565,12 @@ msgstr[2] "%d stopni swobody"
 #, c-format, boost-format
 msgid "Sketch %d"
 msgstr "Szkic %d"
+
+# AI Translated
+#. TRN %1% is the name of the sketch being edited, as its Feature tree row shows it.
+#, boost-format
+msgid "Editing: %1%   ·   N = look normal to the plane   ·   Confirm or Cancel in the toolbar"
+msgstr "Edycja: %1%   ·   N = widok prostopadle do płaszczyzny   ·   Potwierdź lub Anuluj na pasku narzędzi"
 
 # AI Translated
 #, c-format, boost-format
@@ -30206,8 +30284,8 @@ msgid "  ·  Esc goes back to Select"
 msgstr "  ·  Esc wraca do zaznaczania"
 
 # AI Translated
-msgid "  ·  click a constraint badge to remove it"
-msgstr "  ·  kliknij znacznik wiązania, aby je usunąć"
+msgid "  ·  click a constraint badge to select it"
+msgstr "  ·  kliknij znacznik wiązania, aby je zaznaczyć"
 
 # AI Translated
 #, c-format, boost-format
@@ -30676,12 +30754,10 @@ msgid "Constraints (%d)"
 msgstr "Wiązania (%d)"
 
 # AI Translated
-msgid "No constraints yet"
-msgstr "Brak wiązań"
-
-# AI Translated
-msgid "Delete constraint"
-msgstr "Usuń wiązanie"
+#. TRN Design tab status line. %1% names the selected sketch constraint, e.g. "Horizontal E0·P0 — E0·P1".
+#, boost-format
+msgid "%1% selected — Delete removes it"
+msgstr "Zaznaczono %1% — Delete usuwa je"
 
 # AI Translated
 msgid "Constraint deleted"
@@ -39362,359 +39438,12 @@ msgstr ""
 "Czy wiesz, że podczas drukowania filamentami podatnymi na odkształcenia, takimi jak ABS, odpowiednie zwiększenie temperatury podgrzewanej płyty może zmniejszyć prawdopodobieństwo odkształceń?"
 
 # AI Translated
-# Needs human review: Context menu item that subdivides (smooths) the mesh; rendered as a command like the sibling items (Uprość model). Check it reads right in the object context menu.
-#~ msgid "Subdivision mesh"
-#~ msgstr "Podziel siatkę"
+#~ msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
+#~ msgstr "Wyłącz tryb wazy i ustaw „Dolne warstwy powłoki” na wartość większą od zera, aby edytować grubość dolnej powłoki."
 
 # AI Translated
-#~ msgid "Updates are available for your OrcaCloud plugins."
-#~ msgstr "Dostępne są aktualizacje Twoich wtyczek OrcaCloud."
+#~ msgid "Only display printers with changes to printer, filament, and process presets are displayed."
+#~ msgstr "Wyświetlane są jedynie drukarki ze zmienionymi profilami drukarki, filamentu i procesu."
 
-# AI Translated
-#~ msgid "Some imported objects contain modifiers or parts with individual settings. They are shown as assemblies so that these settings remain visible."
-#~ msgstr "Niektóre zaimportowane obiekty zawierają modyfikatory lub części z indywidualnymi ustawieniami. Są one wyświetlane jako złożenia, aby te ustawienia pozostały widoczne."
-
-# AI Translated
-#~ msgid "Geometry import"
-#~ msgstr "Import geometrii"
-
-# AI Translated
-#~ msgid "Files"
-#~ msgstr "Pliki"
-
-# AI Translated
-#~ msgid "Folder paths"
-#~ msgstr "Ścieżki folderów"
-
-# AI Translated
-#~ msgid "File import"
-#~ msgstr "Import plików"
-
-# AI Translated
-#~ msgid "Ask how to handle unsupported characters in imported names"
-#~ msgstr "Pytaj, jak postępować z nieobsługiwanymi znakami w importowanych nazwach"
-
-# AI Translated
-#~ msgid "Show the removal or replacement choices when original names contain unsupported characters."
-#~ msgstr "Pokazuj opcje usuwania lub zastępowania, gdy oryginalne nazwy zawierają nieobsługiwane znaki."
-
-# AI Translated
-#~ msgid "3MF import"
-#~ msgstr "Import 3MF"
-
-# AI Translated
-#~ msgid "Show options when importing"
-#~ msgstr "Pokaż opcje przy importowaniu"
-
-# AI Translated
-#~ msgid "Show original-name and sorting options when importing a 3MF without project settings into the current project."
-#~ msgstr "Pokazuj opcje oryginalnych nazw i sortowania podczas importowania pliku 3MF bez ustawień projektu do bieżącego projektu."
-
-# AI Translated
-#~ msgid "Keep original names"
-#~ msgstr "Zachowaj oryginalne nazwy"
-
-# AI Translated
-#~ msgid "Use the body names stored in the imported file when it contains them."
-#~ msgstr "Użyj nazw brył zapisanych w importowanym pliku, jeśli je zawiera."
-
-# AI Translated
-#~ msgid "STEP import"
-#~ msgstr "Import STEP"
-
-# AI Translated
-#~ msgid "Linear deflection"
-#~ msgstr "Ugięcie liniowe"
-
-# AI Translated
-#~ msgid "Angle deflection"
-#~ msgstr "Ugięcie kątowe"
-
-# AI Translated
-#~ msgid "Split into multiple objects"
-#~ msgstr "Podziel na wiele obiektów"
-
-# AI Translated
-#~ msgid ""
-#~ "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
-#~ "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
-#~ "Default: enabled."
-#~ msgstr ""
-#~ "Jeśli opcja jest włączona, złożone bryły (compound i compsolid) w importowanych plikach STEP są dzielone na wiele obiektów.\n"
-#~ "Używana jako wartość domyślna w oknie dialogowym importu lub bezpośrednio, gdy okno dialogowe importu jest wyłączone.\n"
-#~ "Domyślnie: włączone."
-
-# AI Translated
-#~ msgid "AMF import"
-#~ msgstr "Import AMF"
-
-# AI Translated
-#~ msgid "Show body grouping, original-name and sorting options when importing geometry into the current project."
-#~ msgstr "Pokazuj opcje grupowania brył, oryginalnych nazw i sortowania podczas importowania geometrii do bieżącego projektu."
-
-# AI Translated
-#~ msgid "DRC export"
-#~ msgstr "Eksport DRC"
-
-# AI Translated
-#~ msgid "Behaviour"
-#~ msgstr "Zachowanie"
-
-# AI Translated
-#~ msgid "Speed dial"
-#~ msgstr "Szybki dostęp"
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% is printed later than its place in the object list, to avoid a collision."
-#~ msgstr "Obiekt %1% jest drukowany później, niż wynika to z jego miejsca na liście obiektów, aby uniknąć kolizji."
-
-# AI Translated
-#, boost-format
-#~ msgid "Spiral vase mode needs no sparse infill, one wall loop and no top shell layers, but the object %1% uses other values, so it will not print as a continuous spiral."
-#~ msgstr "Tryb wazy wymaga braku wypełnienia, jednej pętli ściany i braku górnych warstw powłoki, ale obiekt %1% ma inne wartości, więc nie zostanie wydrukowany jako ciągła spirala."
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The Adaptive Pressure Advance model of filament %1% contains invalid values.\n"
-#~ "%2%"
-#~ msgstr ""
-#~ "Model adaptacyjnego Pressure Advance filamentu %1% zawiera nieprawidłowe wartości.\n"
-#~ "%2%"
-
-# AI Translated
-#~ msgid "Used filament types"
-#~ msgstr "Użyte typy filamentów"
-
-# AI Translated
-#~ msgid "Underscore-separated list of all filament types used during the print."
-#~ msgstr "Lista wszystkich typów filamentów użytych podczas druku, rozdzielonych podkreślnikami."
-
-# AI Translated
-#~ msgid "Loads each body of a multi-body part separately. Needed to keep the bodies' original names."
-#~ msgstr "Wczytuje osobno każdą bryłę części wielobryłowej. Wymagane, aby zachować oryginalne nazwy brył."
-
-# AI Translated
-#~ msgid "Load as an assembly"
-#~ msgstr "Wczytaj jako złożenie"
-
-# AI Translated
-#~ msgid "Load as a single object (can be split later)"
-#~ msgstr "Wczytaj jako pojedynczy obiekt (można podzielić później)"
-
-# AI Translated
-#~ msgid "The original bodies and names are kept inside the object. Use Split to parts to show them as separate parts."
-#~ msgstr "Oryginalne bryły i nazwy są zachowywane wewnątrz obiektu. Użyj „Podziel na części”, aby wyświetlić je jako osobne części."
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. Needs Split compound for parts with several bodies."
-#~ msgstr "Użyj nazw brył zapisanych w pliku, jeśli istnieją. Dla części z kilkoma bryłami wymaga opcji „Podziel złożenie”."
-
-# AI Translated
-#~ msgid "Sort parts by name"
-#~ msgstr "Sortuj części według nazwy"
-
-# AI Translated
-#~ msgid "Sort the parts inside each imported assembly in the object list. This does not change the order used for slicing. Available when Keep original names is on."
-#~ msgstr "Sortuj części wewnątrz każdego importowanego złożenia na liście obiektów. Nie zmienia to kolejności używanej podczas cięcia. Dostępne, gdy opcja „Zachowaj oryginalne nazwy” jest włączona."
-
-# AI Translated
-#~ msgid "Don't ask again"
-#~ msgstr "Nie pytaj ponownie"
-
-# AI Translated
-#~ msgid "Save these choices and apply them without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "Zapisz te wybory i zastosuj je następnym razem bez pytania. To okno dialogowe możesz ponownie wyświetlić w Preferencjach."
-
-# AI Translated
-#~ msgid "3MF geometry import options"
-#~ msgstr "Opcje importu geometrii 3MF"
-
-# AI Translated
-#~ msgid "AMF geometry import options"
-#~ msgstr "Opcje importu geometrii AMF"
-
-# AI Translated
-#~ msgid "Choose how to name and order the parts of this file."
-#~ msgstr "Wybierz sposób nazywania i porządkowania części tego pliku."
-
-# AI Translated
-#~ msgid "Choose how to load the bodies in this file."
-#~ msgstr "Wybierz sposób wczytywania brył z tego pliku."
-
-# AI Translated
-#~ msgid "Load as separate objects"
-#~ msgstr "Wczytaj jako osobne obiekty"
-
-# AI Translated
-#~ msgid "Each object in the file is loaded on its own, as OrcaSlicer always loaded AMF files."
-#~ msgstr "Każdy obiekt z pliku jest wczytywany osobno, tak jak OrcaSlicer zawsze wczytywał pliki AMF."
-
-# AI Translated
-#~ msgid "The bodies of each group in the file become parts of one object, in their relative positions."
-#~ msgstr "Bryły z każdej grupy w pliku stają się częściami jednego obiektu, z zachowaniem ich wzajemnego położenia."
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. When disabled, the usual OrcaSlicer names are used; existing project names are kept."
-#~ msgstr "Użyj nazw brył zapisanych w pliku, jeśli istnieją. Po wyłączeniu używane są zwykłe nazwy OrcaSlicer; istniejące nazwy z projektu są zachowywane."
-
-# AI Translated
-#~ msgid "Use these choices as defaults next time. The dialog still opens."
-#~ msgstr "Użyj tych wyborów jako domyślnych następnym razem. Okno dialogowe nadal będzie się otwierać."
-
-# AI Translated
-#~ msgid "A name in the file is not valid Unicode. The geometry was not imported."
-#~ msgstr "Nazwa w pliku nie jest prawidłowym tekstem Unicode. Geometria nie została zaimportowana."
-
-# AI Translated
-#~ msgid "Invalid name"
-#~ msgstr "Nieprawidłowa nazwa"
-
-# AI Translated
-#~ msgid "Unsupported characters in names"
-#~ msgstr "Nieobsługiwane znaki w nazwach"
-
-# AI Translated
-#~ msgid "Some original names contain characters that OrcaSlicer cannot use. Choose how to change them before importing."
-#~ msgstr "Niektóre oryginalne nazwy zawierają znaki, których OrcaSlicer nie może użyć. Wybierz sposób ich zmiany przed importem."
-
-# AI Translated
-#~ msgid "Remove unsupported characters"
-#~ msgstr "Usuń nieobsługiwane znaki"
-
-# AI Translated
-#~ msgid "Replace with:"
-#~ msgstr "Zastąp przez:"
-
-# AI Translated
-#~ msgid "Each unsupported character is replaced with this text. It may be longer than one character."
-#~ msgstr "Każdy nieobsługiwany znak zostanie zastąpiony tym tekstem. Może on być dłuższy niż jeden znak."
-
-# AI Translated
-#~ msgid "Use this rule as the default next time. The dialog still opens."
-#~ msgstr "Użyj tej reguły jako domyślnej następnym razem. Okno dialogowe nadal będzie się otwierać."
-
-# AI Translated
-#~ msgid "Save this rule and apply it without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "Zapisz tę regułę i zastosuj ją następnym razem bez pytania. To okno dialogowe możesz ponownie wyświetlić w Preferencjach."
-
-# AI Translated
-#~ msgid "Enter a non-empty replacement containing only supported characters, or choose removal."
-#~ msgstr "Wprowadź niepusty tekst zastępczy zawierający tylko obsługiwane znaki lub wybierz usuwanie."
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% → %2%"
-#~ msgstr "%1% → %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1%: %2%"
-#~ msgstr "• %1%: %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1% — %2%: %3%"
-#~ msgstr "• %1% – %2%: %3%"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the preset won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "Następujące ustawienia odwołują się do wtyczek, których Orca Slicer nie może zidentyfikować na tym komputerze:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Jeśli mimo to zapiszesz, profil nie zachowa odwołań do wtyczek dla tych ustawień. Na innym komputerze Orca Slicer nie będzie wiedzieć, jakie wtyczki zaproponować, a ustawienia mogą tam nie działać."
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the project won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "Następujące ustawienia odwołują się do wtyczek, których Orca Slicer nie może zidentyfikować na tym komputerze:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Jeśli mimo to zapiszesz, projekt nie zachowa odwołań do wtyczek dla tych ustawień. Na innym komputerze Orca Slicer nie będzie wiedzieć, jakie wtyczki zaproponować, a ustawienia mogą tam nie działać."
-
-# AI Translated
-#~ msgid "Plugin Not Identified"
-#~ msgstr "Nie zidentyfikowano wtyczki"
-
-# AI Translated
-#~ msgid "Save anyway"
-#~ msgstr "Zapisz mimo to"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The presets being saved refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the presets won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "Zapisywane profile odwołują się do wtyczek, których Orca Slicer nie może zidentyfikować na tym komputerze:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Jeśli mimo to zapiszesz, profile nie zachowają odwołań do wtyczek dla tych ustawień. Na innym komputerze Orca Slicer nie będzie wiedzieć, jakie wtyczki zaproponować, a ustawienia mogą tam nie działać."
-
-# AI Translated
-#~ msgid "Remove from favorites"
-#~ msgstr "Usuń z ulubionych"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to create the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to create the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "Wtyczka „%s” prosi o utworzenie następującego pliku:\n"
-#~ "%s"
-#~ msgstr[1] ""
-#~ "Wtyczka „%s” prosi o utworzenie następujących plików:\n"
-#~ "%s"
-#~ msgstr[2] ""
-#~ "Wtyczka „%s” prosi o utworzenie następujących plików:\n"
-#~ "%s"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to delete the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to delete the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "Wtyczka „%s” prosi o usunięcie następującego pliku:\n"
-#~ "%s"
-#~ msgstr[1] ""
-#~ "Wtyczka „%s” prosi o usunięcie następujących plików:\n"
-#~ "%s"
-#~ msgstr[2] ""
-#~ "Wtyczka „%s” prosi o usunięcie następujących plików:\n"
-#~ "%s"
-
-# AI Translated
-#~ msgid "import SVG failed: could not open svg."
-#~ msgstr "import SVG nie powiódł się: nie można otworzyć pliku SVG."
-
-# AI Translated
-#~ msgid "import SVG failed: could not parse imported svg data."
-#~ msgstr "import SVG nie powiódł się: nie udało się przeanalizować zaimportowanych danych SVG."
+#~ msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
+#~ msgstr "Wyświetlane są tylko nazwy drukarek z ustawieniami użytkownika, wybrany zestaw zostanie wyeksportowany jako plik zip."

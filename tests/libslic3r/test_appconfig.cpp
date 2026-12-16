@@ -78,6 +78,7 @@ TEST_CASE("Local machine agent replacements survive save and reload", "[AppConfi
     saved.printer_type     = "test-model";
     saved.printer_agent_id = "orca";
     saved.access_code      = "old-key";
+    saved.ca_file          = "old-ca.crt";
     config.update_local_machine(saved);
     config.save();
     REQUIRE_FALSE(config.dirty());
@@ -85,6 +86,7 @@ TEST_CASE("Local machine agent replacements survive save and reload", "[AppConfi
     BBLocalMachine replacement = saved;
     replacement.printer_agent_id = "moonraker";
     replacement.access_code = GENERATE("", "new-key", "88888888");
+    replacement.ca_file     = GENERATE("", "new-ca.crt");
     config.update_local_machine(replacement);
     REQUIRE(config.dirty());
     REQUIRE(config.get_local_machines().at(saved.dev_id) == replacement);
@@ -96,6 +98,29 @@ TEST_CASE("Local machine agent replacements survive save and reload", "[AppConfi
     REQUIRE_FALSE(reloaded.dirty());
     reloaded.update_local_machine(replacement);
     REQUIRE_FALSE(reloaded.dirty());
+}
+
+TEST_CASE("Local machines saved without an agent load as Bambu printers unless keyed by address", "[AppConfig]")
+{
+    ScopedDataDir data_dir("local-machine-legacy");
+    save_main_thread_id();
+    const std::string agent_field = GENERATE("", R"("printer_agent_id": "",)");
+    AppConfig config;
+    std::ofstream(config.config_path()) << R"({"local_machines": {)"
+                                        << R"("01P00A000000001": {)" << agent_field << R"("dev_ip": "192.168.1.20"},)"
+                                        << R"("192.168.1.30:7125": {)" << agent_field << R"("dev_ip": "192.168.1.30:7125"},)"
+                                        << R"("192.168.1.31:7125": {)" << agent_field << R"("dev_ip": "192.168.1.32"},)"
+                                        << R"("voron": {)" << agent_field << R"("dev_ip": "voron"},)"
+                                        << R"("01P00A000000002": {"printer_agent_id": "moonraker", "dev_ip": "192.168.1.40"})"
+                                        << "}}";
+
+    REQUIRE(config.load().empty());
+    const auto& machines = config.get_local_machines();
+    CHECK(machines.at("01P00A000000001").printer_agent_id == "bbl");
+    CHECK(machines.at("192.168.1.30:7125").printer_agent_id.empty());
+    CHECK(machines.at("192.168.1.31:7125").printer_agent_id.empty());
+    CHECK(machines.at("voron").printer_agent_id.empty());
+    CHECK(machines.at("01P00A000000002").printer_agent_id == "moonraker");
 }
 
 TEST_CASE("Clearing local credentials preserves another agent's record", "[AppConfig]")
@@ -306,3 +331,19 @@ TEST_CASE("A backup without the checksum line is not restored", "[AppConfig][Reg
     CHECK(config.get("k").empty());
 }
 #endif
+
+TEST_CASE("Signing in releases the pre-wizard stealth default", "[AppConfig]") {
+    AppConfig config;
+    CHECK(config.get_stealth_mode());
+
+    config.set_cloud_logged_in(true);
+    CHECK_FALSE(config.get_stealth_mode());
+}
+
+TEST_CASE("The Stealth mode setting stays on after sign-in", "[AppConfig]") {
+    AppConfig config;
+    config.set("app", "stealth_mode", true);
+    config.set_cloud_logged_in(true);
+
+    CHECK(config.get_stealth_mode());
+}

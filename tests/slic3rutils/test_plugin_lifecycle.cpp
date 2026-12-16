@@ -14,11 +14,15 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_message.hpp>
+#include <catch2/generators/catch_generators.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
+#include <catch2/matchers/catch_matchers_string.hpp>
 #include "plugin_test_utils.hpp"
 #include "test_utils.hpp"
 
 #include <boost/filesystem.hpp>
 #include <pybind11/cast.h>
+#include <pybind11/eval.h>
 #include <pybind11/gil.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/pytypes.h>
@@ -717,6 +721,44 @@ TEST_CASE("Python module release removes package submodules and owned sys.path",
     loaded.release_module();
 }
 
+TEST_CASE("A module that raises on import reports the exception", "[PluginLifecycle][Python]")
+{
+    ScopedPluginManager plugin_system;
+    if (!plugin_system.initialized)
+        SKIP("Bundled Python interpreter unavailable: " + PythonInterpreter::instance().last_error());
+
+    ScopedTemporaryDir dir("import-raises");
+    const bool         as_package  = GENERATE(false, true);
+    const std::string  module_name = "orca_test_import_raises";
+    const fs::path     source      = as_package ? dir.path() / module_name / "__init__.py" : dir.path() / (module_name + ".py");
+    fs::create_directories(source.parent_path());
+    {
+        std::ofstream file(source.string());
+        file << "raise RuntimeError(\"broken on purpose\")\n";
+        REQUIRE(file.good());
+    }
+
+    PythonInterpreter&       interpreter = PythonInterpreter::instance();
+    std::vector<std::string> paths;
+    std::vector<std::string> modules;
+    std::string              error;
+    PyObject*                module = nullptr;
+    if (as_package)
+        module = interpreter.load_module_from_directory(dir.path().string(), module_name, error, &paths, &modules);
+    else
+        module = interpreter.load_module_from_file(source.string(), error, &paths, &modules);
+    CHECK(module == nullptr);
+    CHECK_THAT(error, Catch::Matchers::ContainsSubstring("RuntimeError: broken on purpose"));
+    CHECK_THAT(error, Catch::Matchers::ContainsSubstring("Traceback"));
+
+    Plugin loaded;
+    loaded.module           = module;
+    loaded.module_name      = module_name;
+    loaded.plugin_sys_paths = paths;
+    loaded.plugin_modules   = modules;
+    loaded.release_module();
+}
+
 TEST_CASE("A capability disabled in the sidecar loads disabled", "[PluginLifecycle][Python]")
 {
     ScopedPluginManager plugin_system;
@@ -1209,6 +1251,38 @@ TEST_CASE("Waiting for Python threads at shutdown ends idle concurrent.futures w
     release.attr("set")();
     CHECK(PythonInterpreter::join_non_daemon_threads(std::chrono::seconds(5)) == 0);
     allow_new_tasks();
+}
+
+TEST_CASE("Waiting for Python threads at shutdown counts the hooks an earlier wait gave up on", "[PluginLifecycle][Python]")
+{
+    ScopedPluginManager plugin_system;
+    if (!plugin_system.initialized)
+        SKIP("Bundled Python interpreter unavailable: " + PythonInterpreter::instance().last_error());
+    pybind11::gil_scoped_acquire gil;
+
+    const pybind11::module_ threading = pybind11::module_::import("threading");
+    REQUIRE(pybind11::hasattr(threading, "_threading_atexits"));
+    // A hook that holds only the first thread to run it: a later wait that starts its own hook
+    // thread would find nothing left running, and Py_Finalize would start under the first one.
+    pybind11::dict scope;
+    pybind11::exec("import threading\n"
+                   "release = threading.Event()\n"
+                   "runs = 0\n"
+                   "def hold():\n"
+                   "    global runs\n"
+                   "    runs += 1\n"
+                   "    if runs == 1:\n"
+                   "        release.wait()\n",
+                   scope);
+    pybind11::list hooks = threading.attr("_threading_atexits");
+    hooks.append(scope["hold"]);
+
+    CHECK(PythonInterpreter::join_non_daemon_threads(std::chrono::milliseconds(200)) == 1);
+    CHECK(PythonInterpreter::join_non_daemon_threads(std::chrono::milliseconds(200)) == 1);
+
+    scope["release"].attr("set")();
+    CHECK(PythonInterpreter::join_non_daemon_threads(std::chrono::seconds(5)) == 0);
+    hooks.attr("remove")(scope["hold"]);
 }
 
 #ifndef _WIN32 // Windows adds its system store whatever SSL_CERT_FILE names.

@@ -77,6 +77,7 @@
 #include "DeviceCore/DevStorage.h"
 #include "libslic3r_version.h"
 #include "slic3r/Utils/FileTransferUtils.hpp"
+#include "slic3r/Utils/IPrinterAgent.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 #include <boost/filesystem.hpp>
 #include <nlohmann/json.hpp>
@@ -741,6 +742,9 @@ void SendToPrinterDialog::show_print_failed_info(bool show, int code, wxString d
             m_st_txt_error_code->Wrap(FromDIP(260));
             m_st_txt_error_desc->Wrap(FromDIP(260));
             m_st_txt_extra_info->Wrap(FromDIP(260));
+
+            // Lays out the fixed-size panel, which gets no size event on macOS
+            m_sw_print_failed_info->FitInside();
         }
         else {
             m_sw_print_failed_info->Show(false);
@@ -1264,6 +1268,7 @@ void SendToPrinterDialog::on_selection_changed(wxCommandEvent &event)
         return;
     }
 
+    m_pull_filament_pending = true;
     update_show_status();
 }
 
@@ -1291,6 +1296,16 @@ void SendToPrinterDialog::update_show_status()
             show_status(PrintDialogStatus::PrintStatusConnectingServer);
             reset_timeout();
             return;
+        }
+    }
+
+    // Creality K-series printers report nothing until asked, and MachineObject::is_info_ready()
+    // counts those status pushes, so ask before waiting for readiness.
+    if (m_pull_filament_pending && agent->needs_status_pull_before_ready()) {
+        m_pull_filament_pending = false;
+        if (agent->get_filament_sync_mode() == FilamentSyncMode::pull) {
+            wxBusyCursor busy;
+            agent->fetch_filament_info(obj_->get_dev_id());
         }
     }
 
@@ -1663,6 +1678,7 @@ bool SendToPrinterDialog::Show(bool show)
         set_default();
         update_user_machine_list();
         Reset();
+        m_pull_filament_pending = true;
         m_refresh_timer->Start(LIST_REFRESH_INTERVAL);
 
     } else {
