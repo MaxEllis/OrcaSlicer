@@ -73,6 +73,7 @@
 #include <cctype>
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <deque>
@@ -1981,6 +1982,20 @@ static void current_plate_slice_stats(nlohmann::json &stats, nlohmann::json &war
             warnings.push_back({{"level", 3},
                                 {"message", "A G-code path goes beyond the plate boundaries."},
                                 {"code", "TOOLPATH_OUTSIDE"}});
+        // The "conflicts of G-code paths" warning is a GUI notification too (GLCanvas3D, from
+        // conflict_result): two objects' paths cross on a layer, which can make the nozzle hit a part.
+        if (res->conflict_result) {
+            const auto &c = *res->conflict_result;
+            char        z[32];
+            std::snprintf(z, sizeof(z), "%.2f", c._height);
+            warnings.push_back({{"level", 3},
+                                {"message", "G-code paths of " + c._objName1 + " and " + c._objName2 + " conflict at layer " +
+                                                std::to_string(c.layer) + ", Z = " + z + " mm. Move the objects farther apart."},
+                                {"code", "GCODE_PATH_CONFLICT"},
+                                {"objects", {c._objName1, c._objName2}},
+                                {"layer", c.layer},
+                                {"z_mm", c._height}});
+        }
 
         // F14: per-feature (extrusion-role) breakdown for the slice-analytics MCP.
         // PrintEstimatedStatistics has no per-role TIME, so sum it per role from the
