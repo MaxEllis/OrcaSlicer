@@ -762,6 +762,18 @@ static nlohmann::json config_to_json(const DynamicPrintConfig &cfg,
     return out;
 }
 
+// The edited preset's changed keys, as the window counts them: a key the saved preset doesn't have at all is
+// session-only (e.g. extruder_nozzle_stats, seeded into the edited printer preset on every load) and not a change.
+// PresetCollection::is_dirty compares that way; the deep diff alone listed such keys.
+static std::vector<std::string> api_dirty_options(const PresetCollection &c)
+{
+    std::vector<std::string> out;
+    const DynamicPrintConfig &saved = c.get_selected_preset().config;
+    for (const std::string &k : c.current_dirty_options(true))
+        if (saved.has(k.substr(0, k.find('#')))) out.push_back(k);
+    return out;
+}
+
 Response Controller::handle_status()
 {
     nlohmann::json j = run_on_ui([]() -> nlohmann::json {
@@ -797,9 +809,9 @@ Response Controller::handle_status()
                 {"filaments", bundle->filament_presets}
             }},
             {"modified", {
-                {"print",    bundle->prints.current_dirty_options(true)},
-                {"filament", bundle->filaments.current_dirty_options(true)},
-                {"printer",  bundle->printers.current_dirty_options(true)}
+                {"print",    api_dirty_options(bundle->prints)},
+                {"filament", api_dirty_options(bundle->filaments)},
+                {"printer",  api_dirty_options(bundle->printers)}
             }},
             {"slice_result_valid", plate_valid}
         };
@@ -1380,7 +1392,7 @@ nlohmann::json Controller::filament_slots_json()
     const bool        dirty   = bundle->filaments.current_is_dirty();
     const auto       *colours = bundle->project_config.option<ConfigOptionStrings>("filament_colour");
     const int         editing = sidebar.editing_filament();
-    nlohmann::json    modified_keys = dirty ? nlohmann::json(bundle->filaments.current_dirty_options(true))
+    nlohmann::json    modified_keys = dirty ? nlohmann::json(api_dirty_options(bundle->filaments))
                                             : nlohmann::json::array();
     auto first_of = [](const Preset *p, const char *key) -> std::string {
         if (p == nullptr) return {};
@@ -1430,7 +1442,7 @@ nlohmann::json Controller::bind_filament_tab(size_t slot)
         if (bundle->filaments.current_is_dirty())
             return {{"error", "filament_edits_unsaved"},
                     {"preset", edited},
-                    {"modified", bundle->filaments.current_dirty_options(true)}};
+                    {"modified", api_dirty_options(bundle->filaments)}};
         // -1 first, like Sidebar::edit_filament(): select_preset's on_presets_changed() cascade would otherwise
         // write into the slot mid-switch.
         sidebar.set_editing_filament(-1);
