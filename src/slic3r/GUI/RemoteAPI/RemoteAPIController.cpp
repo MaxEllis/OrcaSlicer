@@ -1989,12 +1989,11 @@ static void current_plate_slice_stats(nlohmann::json &stats, nlohmann::json &war
             char        z[32];
             std::snprintf(z, sizeof(z), "%.2f", c._height);
             warnings.push_back({{"level", 3},
-                                {"message", "G-code paths of " + c._objName1 + " and " + c._objName2 + " conflict at layer " +
-                                                std::to_string(c.layer) + ", Z = " + z + " mm. Move the objects farther apart."},
+                                {"message", "G-code paths of " + c._objName1 + " and " + c._objName2 + " conflict at Z = " + z +
+                                                " mm. Move the objects farther apart."},
                                 {"code", "GCODE_PATH_CONFLICT"},
                                 {"objects", {c._objName1, c._objName2}},
-                                {"layer", c.layer},
-                                {"z_mm", c._height}});
+                                {"z_mm", c._height}}); // the layer number is the G-code viewer's, not in the result
         }
 
         // F14: per-feature (extrusion-role) breakdown for the slice-analytics MCP.

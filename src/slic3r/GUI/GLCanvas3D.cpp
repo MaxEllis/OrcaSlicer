@@ -7040,11 +7040,12 @@ static void debug_output_thumbnail(const ThumbnailData& thumbnail_data)
 #endif // ENABLE_THUMBNAIL_GENERATOR_DEBUG_OUTPUT
 
 // Turn the camera around the framed box and zoom in on it, for the Remote API's free render camera. Positive yaw
-// turns the view to the right around the plate, positive pitch looks down more steeply.
+// moves the camera to the right around the plate, so more of the plate's right side faces it (rotate_on_sphere
+// turns the other way for a positive angle); positive pitch looks down more steeply.
 static void aim_thumbnail_camera(Camera &camera, const BoundingBoxf3 &box, double yaw_deg, double pitch_deg, double zoom)
 {
     if (yaw_deg != 0. || pitch_deg != 0.)
-        camera.rotate_on_sphere_with_target(Geometry::deg2rad(yaw_deg), Geometry::deg2rad(pitch_deg), false, box.center());
+        camera.rotate_on_sphere_with_target(Geometry::deg2rad(-yaw_deg), Geometry::deg2rad(pitch_deg), false, box.center());
     camera.zoom_to_box(box);
     if (zoom != 1.)
         camera.set_zoom(camera.get_zoom() * zoom);

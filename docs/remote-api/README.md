@@ -749,7 +749,7 @@ as for `POST /project/new`; edited presets are kept. Errors: `400 bad_test | bad
 
 ### GET /plate/render camera
 
-`yaw` (-360..360) turns the camera around the framed box to the right, `pitch` (-90..90)
+`yaw` (-360..360) moves the camera to the right around the framed box, so more of the plate's right side faces it, `pitch` (-90..90)
 looks down more steeply, both in degrees from `angle`; `zoom` (0.05..20) multiplies the
 framing (2 is twice as close). Other values give `400 bad_param`.
 
