@@ -63,10 +63,16 @@ Base URL: `http://<host>:13130/api/v1`
 | PUT | `/objects/{id}/config` | Per-object setting overrides |
 | PUT | `/objects/{id}/layer_height` | Adaptive layer height (`{"mode":"adaptive","quality"}`) or reset |
 | PUT | `/objects/{id}/height_range` | Settings for a height range of an object (`min_z`, `max_z`, `layer_height`), or `{"clear":true}` |
+| POST | `/objects/{id}/cut` | A level cut at a height above the bed (`height_mm`, `keep`, `flip_lower`) |
+| POST | `/objects/{id}/modifiers` | Add a box, cylinder or sphere modifier with its own settings |
+| DELETE | `/objects/{id}/modifiers/{n}` | Remove the object's `n`-th modifier |
 | POST | `/arrange` | Arrange all (`202`; follow it with `GET /jobs/status`) |
 | POST | `/orient` | Auto-orient (`202`; follow it with `GET /jobs/status`) |
 | GET | `/jobs/status` | `{"idle"}`: whether an arrange or orient job is still running |
-| GET | `/plate/render` | PNG of the current plate: `view=editor\|preview`, `angle=iso\|top\|front\|left\|right\|rear\|bottom`, `frame=plate\|object`, `width`, `height` |
+| GET | `/plate/render` | PNG of the current plate: `view=editor\|preview`, `angle=iso\|top\|front\|left\|right\|rear\|bottom`, `frame=plate\|object`, `width`, `height`; `yaw`, `pitch` (degrees) and `zoom` turn the camera from `angle` |
+| GET | `/plate/layer_gcode` | The current plate's pauses, filament changes and custom G-code by height |
+| PUT | `/plate/layer_gcode` | Replace that list (`{"items": [...]}`) |
+| POST | `/calibration` | Set up one of the Calibration menu's tests in a new project |
 | GET | `/presets` | Preset names per type, with system and selected flags |
 | PUT | `/preset` | Select a preset (`{"type":"print\|filament\|printer","name"}`) |
 | POST | `/preset/save` | Save the current settings as a user preset (`{"type","name"}`), no dialog; `slot` saves one filament slot's preset and moves only that slot; a filament save past the temperature safety check needs `allow_temperature_pairs` |
@@ -83,6 +89,7 @@ Base URL: `http://<host>:13130/api/v1`
 | POST | `/plates` | Add a plate (`{"select": true}` by default) |
 | POST | `/plates/{i}/select` | Make plate `i` the current one |
 | DELETE | `/plates/{i}` | Delete plate `i` (its objects are parked beside the bed, not deleted) |
+| PUT | `/plates/{i}` | Rename plate `i` (`{"name"}`) |
 | POST | `/objects/{id}/plate` | Move an object onto plate `i` |
 | GET | `/project` | Project name, path, dirty flag, plate and object counts |
 | POST | `/project/save` | File > Save / Save As (`{"path", "overwrite"}`), no dialogs |
@@ -635,6 +642,16 @@ beside the bed, as the toolbar does, and `objects_moved_off_plate` says how many
 Errors: `404 unknown_plate`, `422 last_plate` (the only plate cannot be deleted),
 `409 slicing`.
 
+### PUT /plates/{i}
+
+```json
+{ "renamed": true, "plate": { "...": "as in GET /plates" } }
+```
+`{"name": "Brackets"}`, up to 250 characters on one line; `""` clears it. Same as the
+plate's own name box: an undo step, and the current plate's G-code is exported again
+when it uses `{plate_name}`. Errors: `404 unknown_plate`, `400 name_must_be_string |
+name_too_long | name_has_line_break`. Builds with it list `plate_name` in `capabilities`.
+
 ### POST /objects/{id}/plate
 
 ```bash
@@ -657,6 +674,84 @@ next plate appears, so `POST /plates` straight after a delete picks them back up
 `404 unknown_object | unknown_plate | unknown_instance`, `422 plate_locked` (the
 target or the plate it sits on is locked; `plate` names which) `| move_failed`,
 `409 slicing`, `400 missing_plate`.
+
+## Editing objects and plates
+
+Builds with these routes list `object_cut`, `modifiers`, `layer_gcode`, `calibration`
+and `render_camera` in `GET /status` `capabilities`.
+
+### POST /objects/{id}/cut
+
+`{"height_mm": 20, "keep": "both", "flip_lower": false}`. A level cut through the
+whole object at `height_mm` above the bed, as the Cut tool's plane cut with no
+connectors. `keep` is `both` (default), `upper` or `lower`. The upper part always
+stands on its cut face; `flip_lower` turns the lower part over onto its own. The
+parts kept replace the object at the end of the object list:
+
+```json
+{ "cut": true, "objects": [{"id": 901, "name": "bracket_A", "size_mm": [40,20,20]}], "warnings": [], "count": 2 }
+```
+The Cut tool offers to repair open edges a cut leaves; this route names them in
+`warnings` instead. Errors: `404 unknown_object`, `409 slicing`, `422 outside_object`
+(with `min_mm`, `max_mm`) `| has_cut_info` (a part from a cut with connectors: use the
+Cut tool) `| cut_failed`.
+
+### POST /objects/{id}/modifiers
+
+```json
+{ "shape": "box", "size_mm": [10, 10, 30], "center_mm": [128, 128, 15],
+  "config": {"sparse_infill_density": "60%"}, "name": "Around the hole" }
+```
+A modifier as the object list's Add modifier menu adds one: level with the bed, at
+its given size whatever the object's rotation and scale. `shape` is `box`, `cylinder`
+(`size_mm` x is the diameter, z the height) or `sphere` (x is the diameter).
+`center_mm` is in plate coordinates; the default is the centre of the object.
+`config` passes the same checks as `PUT /objects/{id}/config`; any refusal adds
+nothing (`422 invalid_config` with `errors` per key). The reply gives the new
+modifier's `index` and the object's `modifiers`, as `GET /objects` lists them
+(`index`, `name`, `center_mm`, `size_mm`, `config`).
+
+### DELETE /objects/{id}/modifiers/{n}
+
+Removes the object's `n`-th modifier (counting modifiers only), as the object list's
+Delete does. Errors: `404 unknown_object | unknown_modifier`.
+
+### GET /plate/layer_gcode, PUT /plate/layer_gcode
+
+What the preview's layer slider sets on the current plate:
+
+```json
+{ "plate": 0, "items": [
+  {"z_mm": 4.2, "type": "pause"},
+  {"z_mm": 10, "type": "color_change", "filament": 2, "color": "#FF0000"},
+  {"z_mm": 12, "type": "tool_change", "filament": 1},
+  {"z_mm": 6, "type": "custom", "gcode": "M117 Insert magnets"} ] }
+```
+`PUT` takes `{"items": [...]}` and replaces the whole list; `[]` clears it. `filament`
+is 1-based; a colour change without `color` takes that filament's colour, and a pause
+may carry a `message`. A custom item whose G-code is not on the plate already needs
+the policy's sensitive edits (`403 blocked_by_remote_api_policy`), as a `*_gcode`
+setting does. The plate's slice result is cleared. Errors: `422 invalid_item` (with
+`index` and `detail`), `409 slicing`.
+
+### POST /calibration
+
+```json
+{ "test": "pressure_advance", "method": "tower", "start": 0, "end": 0.1, "step": 0.002, "if_unsaved": "fail" }
+```
+One of the Calibration menu's tests, with its dialog's value checks: `temperature_tower`
+(`start` <= 500, `end` >= 155, `start` >= `end` + 5), `flow_rate` (`pass` 1 or 2),
+`pressure_advance` (`method` tower, line or pattern; a belt printer takes the tower
+only), `max_volumetric_speed`, `retraction` and `vfa`. `step` defaults to the dialog's
+value. The test replaces the project, so `if_unsaved` answers the unsaved-changes prompt
+as for `POST /project/new`; edited presets are kept. Errors: `400 bad_test | bad_values`,
+`422 unsaved_changes | not_on_belt_printer | not_set_up`, `409 slicing | busy`.
+
+### GET /plate/render camera
+
+`yaw` (-360..360) moves the camera to the right around the framed box, so more of the plate's right side faces it, `pitch` (-90..90)
+looks down more steeply, both in degrees from `angle`; `zoom` (0.05..20) multiplies the
+framing (2 is twice as close). Other values give `400 bad_param`.
 
 ## Project files
 

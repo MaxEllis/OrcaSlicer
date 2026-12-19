@@ -378,6 +378,7 @@ static constexpr const char* FIRST_LAYER_PRINT_SEQUENCE_ATTR = "first_layer_prin
 static constexpr const char* OTHER_LAYERS_PRINT_SEQUENCE_ATTR = "other_layers_print_sequence";
 static constexpr const char* OTHER_LAYERS_PRINT_SEQUENCE_NUMS_ATTR = "other_layers_print_sequence_nums";
 static constexpr const char* SPIRAL_VASE_MODE = "spiral_mode";
+static constexpr const char* SKIRT_START_ANGLE_ATTR = "skirt_start_angle";
 static constexpr const char* IMEX_PARALLEL_MODE_ATTR = "imex_parallel_mode";
 // The same attribute before the feature was renamed IMEX. Plate metadata is matched by exact
 // string and written with set_key_value, so it never passes through handle_legacy: without this
@@ -4665,6 +4666,13 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                 std::istringstream(value) >> std::boolalpha >> spiral_mode;
                 m_curr_plater->config.set_key_value("spiral_mode", new ConfigOptionBool(spiral_mode));
             }
+            else if (key == SKIRT_START_ANGLE_ATTR) {
+                // plate override of the skirt start point, ignored when it is not a valid angle
+                size_t parsed = 0;
+                const double skirt_start_angle = string_to_double_decimal_point(value, &parsed);
+                if (parsed > 0 && skirt_start_angle >= -180. && skirt_start_angle <= 180.)
+                    m_curr_plater->config.set_key_value("skirt_start_angle", new ConfigOptionFloat(skirt_start_angle));
+            }
             else if (key == IMEX_PARALLEL_MODE_ATTR || key == IXEX_PARALLEL_MODE_ATTR_LEGACY) {
                 m_curr_plater->config.set_key_value("imex_parallel_mode", new ConfigOptionString(value));
             }
@@ -5369,8 +5377,9 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
             if (shared_volume) {
                 const TriangleMesh& trangle_mesh = volume->mesh();
                 Vec3d shift = trangle_mesh.get_init_shift();
+                // The shift is in mesh coordinates, so it goes through the component's rotation and scale, as on the mesh's first use.
                 if (!shift.isApprox(Vec3d::Zero()))
-                    volume->translate(shift);
+                    volume->translate(comp_transformatino.get_matrix_no_offset() * shift);
             }
 
             // recreate custom supports, seam and mmu segmentation from previously loaded attribute
@@ -8486,6 +8495,11 @@ bool _BBS_3MF_Exporter::_add_model_config_file_to_archive(mz_zip_archive& archiv
                 if (spiral_mode_opt)
                     stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"" << SPIRAL_VASE_MODE << "\" " << VALUE_ATTR << "=\"" << spiral_mode_opt->getBool() << "\"/>\n";
 
+                // plate override of the skirt start point, written with a decimal point in every locale
+                auto* skirt_start_angle_opt = plate_data->config.option<ConfigOptionFloat>("skirt_start_angle");
+                if (skirt_start_angle_opt)
+                    stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"" << SKIRT_START_ANGLE_ATTR << "\" " << VALUE_ATTR << "=\"" << float_to_string_decimal_point(skirt_start_angle_opt->value) << "\"/>\n";
+
                 {
                     // Mode names are user supplied free text, so the value has to be escaped for an
                     // attribute. xml_escape_double_quotes_attribute_value() is used rather than
@@ -9216,6 +9230,9 @@ public:
     void set_post_callback(std::function<void(int)> c) {
         boost::lock_guard lock(m_mutex);
         m_post_callback = c;
+        // Tasks queued while there was no callback were never announced.
+        if (m_post_callback && !m_ui_tasks.empty())
+            m_post_callback(0);
     }
 
     void run_ui_tasks() {
@@ -9398,6 +9415,14 @@ private:
     }
 
     ~_BBS_Backup_Manager() {
+#ifdef _WIN32
+        // Runs at DLL unload, after ExitProcess killed the worker, which may have died holding m_mutex.
+        if (!m_mutex.try_lock()) {
+            m_thread.detach();
+            return;
+        }
+        m_mutex.unlock();
+#endif
         push_task({Exit});
         m_thread.join();
     }
@@ -9522,14 +9547,14 @@ public:
                     continue;
             }
             m_tasks.pop_front();
-            auto callback = m_post_callback;
             lock.unlock();
             process_task(t);
             lock.lock();
             if (t.type > None) {
                 m_ui_tasks.push_back(t);
-                if (m_ui_tasks.size() == 1 && callback)
-                    callback(0);
+                // Read it again: the main window may have cleared it while process_task() ran.
+                if (m_ui_tasks.size() == 1 && m_post_callback)
+                    m_post_callback(0);
             }
         }
     }
@@ -9567,6 +9592,7 @@ private:
     size_t m_task_seq = 0;
     // param 0: should call run_ui_tasks
     // param 1: should backup current project
+    // Param 0 is called with m_mutex held, so the callback must only post to the main window, never call back in here.
     std::function<void(int)> m_post_callback;
     long m_interval = 1 * 60;
     boost::system_time m_next_backup;

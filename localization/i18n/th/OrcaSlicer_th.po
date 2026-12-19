@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orca Slicer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 11:31-0600\n"
+"POT-Creation-Date: 2026-12-13 21:43-0600\n"
 "PO-Revision-Date: 2026-06-19 13:40+0700\n"
 "Last-Translator: Icezaza\n"
 "Language-Team: Thai\n"
@@ -1102,8 +1102,10 @@ msgstr "หลังจากตัดแล้ว"
 msgid "Cut to parts"
 msgstr "ตัดเป็นชิ้นส่วน"
 
-msgid "Reset cutting plane and remove connectors"
-msgstr "รีเซ็ตระนาบการตัดและถอดตัวเชื่อมต่อออก"
+# AI Translated
+#. TRN: Part assignments are the upper/lower cut groups changed by right-clicking parts.
+msgid "Reset the cutting plane, remove connectors, and clear part assignments."
+msgstr "รีเซ็ตระนาบการตัด ถอดตัวเชื่อมต่อออก และล้างการกำหนดชิ้นส่วน"
 
 # AI Translated
 msgid "Reset Cut"
@@ -5483,10 +5485,6 @@ msgid "Disable spiral vase mode and set top shell layers above zero to edit top 
 msgstr "ปิดใช้งานโหมดแจกันเกลียว และตั้งค่าเลเยอร์ผนังด้านบนให้มากกว่าศูนย์เพื่อแก้ไขความหนาผนังด้านบน"
 
 # AI Translated
-msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
-msgstr "ปิดใช้งานโหมดแจกันเกลียว และตั้งค่าเลเยอร์ผนังด้านล่างให้มากกว่าศูนย์เพื่อแก้ไขความหนาผนังด้านล่าง"
-
-# AI Translated
 msgid "Set default acceleration above zero to edit acceleration for individual extrusion roles."
 msgstr "ตั้งค่าความเร่งเริ่มต้นให้มากกว่าศูนย์เพื่อแก้ไขความเร่งของแต่ละประเภทการพิมพ์"
 
@@ -5749,6 +5747,10 @@ msgstr "เลือกลำดับการเปลี่ยนเครื
 # AI Translated
 msgid "Enable the prime tower and either disable purging in the prime tower or disable single extruder multimaterial mode."
 msgstr "เปิดใช้งาน Prime Tower และปิดการไล่เส้นใน Prime Tower หรือปิดใช้งานโหมดชุดดันเส้นเดี่ยวหลายวัสดุ"
+
+# AI Translated
+msgid "The Type 1 prime tower takes the prime volume from each filament, on its Multimaterial page."
+msgstr "Prime Tower ประเภทที่ 1 จะใช้ปริมาตร Prime จากเส้นพลาสติกแต่ละเส้น ในหน้า หลากหลายวัสดุ ของเส้นพลาสติกนั้น"
 
 # AI Translated
 msgid "Enable the prime tower to use this setting."
@@ -9155,6 +9157,29 @@ msgstr ""
 msgid "Error loading shaders"
 msgstr "เกิดข้อผิดพลาดในการโหลดเชเดอร์"
 
+# AI Translated
+#. TRN The OpenGL context could not be made current, so nothing can be drawn in the 3D view.
+msgid "OpenGL could not be activated for the 3D view, so it cannot be shown."
+msgstr "ไม่สามารถเปิดใช้งาน OpenGL สำหรับมุมมอง 3D ได้ จึงไม่สามารถแสดงผลได้"
+
+# AI Translated
+#. TRN %1% is the name of a graphics card or display adapter as Windows reports it, such as "Microsoft Basic Display Adapter".
+#, boost-format
+msgid "The window is on a display driven by \"%1%\"."
+msgstr "หน้าต่างนี้อยู่บนจอแสดงผลที่ควบคุมโดย \"%1%\""
+
+# AI Translated
+msgid "Make sure the display adapter driving this window's display is enabled and its driver is installed and up to date."
+msgstr "ตรวจสอบว่าการ์ดแสดงผลที่ควบคุมจอของหน้าต่างนี้เปิดใช้งานอยู่ และติดตั้งไดรเวอร์เวอร์ชันล่าสุดแล้ว"
+
+# AI Translated
+msgid "If the computer has more than one graphics card, connecting the monitor to another one may help."
+msgstr "หากคอมพิวเตอร์มีการ์ดจอมากกว่าหนึ่งตัว การเชื่อมต่อจอภาพเข้ากับการ์ดตัวอื่นอาจช่วยได้"
+
+# AI Translated
+msgid "If the problem remains, close any overlay or screen capture software and try again."
+msgstr "หากปัญหายังคงอยู่ ให้ปิดซอฟต์แวร์โอเวอร์เลย์หรือบันทึกหน้าจอทั้งหมด แล้วลองอีกครั้ง"
+
 msgctxt "Layers"
 msgid "Top"
 msgstr "บน"
@@ -9489,8 +9514,8 @@ msgid "Span"
 msgstr "Span"
 
 # AI Translated
-msgid "Drives every sliced path. Always tool 0 — use Tool 0 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
-msgstr "ควบคุมทุกเส้นทางที่สไลซ์ เป็นเครื่องมือ 0 เสมอ — ใช้ ตำแหน่งเครื่องมือ 0 ด้านบนเพื่อเลือกว่าเครื่องมือนี้อยู่ที่มุมใดของฐานพิมพ์ ไม่สามารถย้ายออกจากตารางได้"
+msgid "Drives every sliced path. Always tool 1 — use Tool 1 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
+msgstr "ควบคุมทุกเส้นทางที่สไลซ์ เป็นเครื่องมือ 1 เสมอ — ใช้ ตำแหน่งเครื่องมือ 1 ด้านบนเพื่อเลือกว่าเครื่องมือนี้อยู่ที่มุมใดของฐานพิมพ์ ไม่สามารถย้ายออกจากตารางได้"
 
 # AI Translated
 msgid "Follows the Primary at the firmware level, printing the same paths offset into its own zone."
@@ -10632,6 +10657,11 @@ msgstr "สามเหลี่ยม: %1%\n"
 
 msgid "Use \"Fix Model\" to repair the mesh."
 msgstr "ใช้ \"Fix Model\" เพื่อซ่อมแซมตาข่าย"
+
+#. TRN %1%: plate number, %2%: filament number, %3%: filament preset name, %4%: build plate type, such as "Textured PEI Plate"
+#, boost-format
+msgid "Plate %1%: filament %2% (%3%) has a bed temperature of 0 on the %4%. Filament presets use 0 for plates that do not suit the filament; if you did not set it on purpose, choose another plate."
+msgstr ""
 
 # AI Translated
 #, c-format, boost-format
@@ -13348,6 +13378,9 @@ msgstr "G-code สิ้นสุดของเส้นพลาสติก"
 msgid "Wipe tower parameters"
 msgstr "พารามิเตอร์ Wipe Tower"
 
+msgid "Prime volume"
+msgstr "ปริมาตร Prime"
+
 msgid "Multi Filament"
 msgstr "เส้นพลาสติกแบบหลากหลาย"
 
@@ -13428,6 +13461,14 @@ msgstr "เครื่องพิมพ์ที่เลือกไม่ร
 # AI Translated
 msgid "Set nonzero volumetric speed coefficients before enabling adaptive volumetric speed."
 msgstr "ตั้งค่าค่าสัมประสิทธิ์ความเร็วปริมาตรที่ไม่เป็นศูนย์ก่อนเปิดใช้งานความเร็วตามปริมาตรแบบปรับได้"
+
+# AI Translated
+msgid "Select wipe tower Type 1 in the printer settings to use this setting."
+msgstr "เลือก \"ประเภทที่ 1\" ใน \"ชนิด Wipe Tower\" ในการตั้งค่าเครื่องพิมพ์เพื่อใช้การตั้งค่านี้"
+
+# AI Translated
+msgid "Select wipe tower Type 1 on a printer whose extruder holds more than one nozzle to use this setting."
+msgstr "เลือก \"ประเภทที่ 1\" ใน \"ชนิด Wipe Tower\" บนเครื่องพิมพ์ที่ชุดดันเส้นมีหัวฉีดมากกว่าหนึ่งหัวเพื่อใช้การตั้งค่านี้"
 
 # AI Translated
 # Needs human review: Ramming has no settled glossary term; this quotes the label 'เปิดใช้งานการกระแทกสำหรับการตั้งค่าหลายเครื่องมือ' (Enable ramming for multi-tool setups).
@@ -13943,6 +13984,12 @@ msgid "XHF"
 msgstr "XHF"
 
 # AI Translated
+#. TRN Printer settings extruder tab: the extruder's name, e.g. "Extruder 2", and its nozzle flow tag, e.g. "HF".
+#, c-format, boost-format
+msgid "%s: %s"
+msgstr "%s: %s"
+
+# AI Translated
 msgid "No modifications need to be copied."
 msgstr "ไม่มีการแก้ไขที่ต้องคัดลอก"
 
@@ -13959,6 +14006,12 @@ msgstr "แก้ไขพารามิเตอร์ของ %s"
 #, c-format, boost-format
 msgid "Do you want to modify the following parameters of the %s to that of the %s?"
 msgstr "คุณต้องการแก้ไขพารามิเตอร์ต่อไปนี้ของ %s ให้เป็นของ %s หรือไม่?"
+
+# AI Translated
+#. TRN %1% is the extruder (or nozzle variant) the values are copied from, %2% the list of those they are copied to, as the switch names them, e.g. "T2 HF, T3 HF".
+#, boost-format
+msgid "Do you want to copy the following parameters of %1% to %2%?"
+msgstr "คุณต้องการคัดลอกพารามิเตอร์ต่อไปนี้ของ %1% ไปยัง %2% หรือไม่?"
 
 msgid "Click to reset current value and attach to the global value."
 msgstr "คลิกเพื่อรีเซ็ตค่าปัจจุบันและแนบไปกับค่าส่วนกลาง"
@@ -14104,6 +14157,18 @@ msgid ""
 msgstr ""
 "\n"
 "คุณสามารถละทิ้งค่าที่ตั้งไว้ล่วงหน้าที่คุณได้แก้ไข หรือเลือกที่จะถ่ายโอนค่าที่แก้ไขไปยังโปรเจ็กต์ใหม่"
+
+# AI Translated
+msgid "Click the compare button to see the full value."
+msgstr "คลิกปุ่มเปรียบเทียบเพื่อดูค่าทั้งหมด"
+
+# AI Translated
+msgid "Process settings"
+msgstr "การตั้งค่ากระบวนการ"
+
+# AI Translated
+msgid "Compare the full values"
+msgstr "เปรียบเทียบค่าทั้งหมด"
 
 msgid "Extruder count"
 msgstr "จำนวนชุดดันเส้น"
@@ -14859,10 +14924,6 @@ msgstr "เปิดไฟล์ใบรับรอง CA"
 msgid "HTTPS CA file is optional. It is only needed if you use HTTPS with a self-signed certificate."
 msgstr "ไฟล์ HTTPS CA เป็นทางเลือก จำเป็นเฉพาะเมื่อคุณใช้ HTTPS กับใบรับรองที่ลงนามด้วยตนเอง"
 
-# AI Translated
-msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
-msgstr "ระบบนี้ใช้ใบรับรอง HTTPS จากที่จัดเก็บใบรับรองของระบบหรือพวงกุญแจ หากต้องการใช้ไฟล์ CA แบบกำหนดเอง ให้นำเข้าไฟล์ไปที่นั่น"
-
 msgid "Printer model"
 msgstr "รุ่นเครื่องพิมพ์"
 
@@ -14881,6 +14942,10 @@ msgstr "เชื่อมต่อ"
 
 msgid "Manual Setup"
 msgstr "การตั้งค่าด้วยตนเอง"
+
+# AI Translated
+msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
+msgstr "ระบบนี้ใช้ใบรับรอง HTTPS จากที่จัดเก็บใบรับรองของระบบหรือพวงกุญแจ หากต้องการใช้ไฟล์ CA แบบกำหนดเอง ให้นำเข้าไฟล์ไปที่นั่น"
 
 msgid "IP and Access Code Verified! You may close the window"
 msgstr "ตรวจสอบ IP และรหัสการเข้าถึงแล้ว! คุณสามารถปิดหน้าต่างได้"
@@ -15360,13 +15425,13 @@ msgid "Multi-color prints in IDEX/IQEX parallel modes require a Span tool on the
 msgstr "การพิมพ์หลายสีในโหมดขนาน IDEX/IQEX ต้องมีเครื่องมือ Span บนแกนทรีของเครื่องมือหลัก — หากไม่มี โหมดนี้จะไม่ได้ระบุคู่พิมพ์หลายสีภายในแกนทรีเดียวกัน ให้ลดงานพิมพ์เหลือเส้นพลาสติกเดียว สลับไปใช้โหมดหลัก (Primary) หรือเปิดตัวแก้ไขโหมด IDEX/IQEX ในการตั้งค่าเครื่องพิมพ์ แล้วกำหนดเครื่องมือบนแกนทรีของเครื่องมือหลักเป็น Span"
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% isn't routed to any tool. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "ในโหมด Span นี้ สีจะถูกพิมพ์โดย %1% เท่านั้น แต่เส้นพลาสติก %2% ไม่ได้ส่งไปยังเครื่องมือใดเลย ใช้เส้นพลาสติกที่ส่งไปยัง %1% หรือสลับเพลตนี้เป็นโหมดหลัก (Primary)"
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number, %3% a tool number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number, %3% a tool number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% is routed to T%3%. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "ในโหมด Span นี้ สีจะถูกพิมพ์โดย %1% เท่านั้น แต่เส้นพลาสติก %2% ถูกส่งไปยัง T%3% ใช้เส้นพลาสติกที่ส่งไปยัง %1% หรือสลับเพลตนี้เป็นโหมดหลัก (Primary)"
@@ -15443,6 +15508,10 @@ msgid "Prime tower is too close to the clumping detection area. There may be col
 msgstr "Prime Tower อยู่ใกล้พื้นที่การตรวจจับการจับตัวกันมากเกินไป อาจเกิดการชนกันเมื่อพิมพ์"
 
 # AI Translated
+msgid "The extruder printable areas share no common area, so the prime tower cannot be printed.\n"
+msgstr "พื้นที่พิมพ์ของชุดดันเส้นไม่มีส่วนที่ทับซ้อนกัน จึงไม่สามารถพิมพ์ Prime Tower ได้\n"
+
+# AI Translated
 msgid "Prime tower is partially outside the printable area, and it cannot be printed.\n"
 msgstr "Prime Tower อยู่นอกพื้นที่การพิมพ์บางส่วน จึงไม่สามารถพิมพ์ได้\n"
 
@@ -15454,6 +15523,24 @@ msgstr "ช่วงอุณหภูมิหัวฉีดที่แนะ
 
 msgid "If you still want to print, you can enable the option in Preferences / Control / Slicing / Remove mixed temperature restriction."
 msgstr "หากคุณยังต้องการพิมพ์ คุณสามารถเปิดใช้งานตัวเลือกในการตั้งค่า / การควบคุม / การตัด / ลบข้อจำกัดอุณหภูมิแบบผสมได้"
+
+# AI Translated
+msgid "A prime tower requires that all objects have the same layer height."
+msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดมีความสูงเลเยอร์เท่ากัน"
+
+# AI Translated
+msgid "A prime tower requires that all objects are printed over the same number of raft layers."
+msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดพิมพ์บนจำนวนเลเยอร์ฐานรองชิ้นงานเท่ากัน"
+
+msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
+msgstr "Prime Tower รองรับวัตถุหลายชิ้นเท่านั้นหากพิมพ์ด้วย support_top_z_distance เท่ากัน"
+
+# AI Translated
+msgid "A prime tower requires that all objects are sliced with the same layer height."
+msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดถูกสไลซ์ด้วยความสูงเลเยอร์เท่ากัน"
+
+msgid "The prime tower is only supported if all objects have the same variable layer height."
+msgstr "Prime Tower ได้รับส่วนรองรับก็ต่อเมื่อวัตถุทั้งหมดมีความสูงของเลเยอร์ที่แปรผันเท่ากัน"
 
 msgid "No extrusions under current settings."
 msgstr "ไม่มีการอัดขึ้นรูปภายใต้การตั้งค่าปัจจุบัน"
@@ -15594,24 +15681,6 @@ msgstr "ไม่รองรับ Prime Tower เมื่อเปิดค�
 # AI Translated
 msgid "A prime tower requires any “support gap” to be a multiple of layer height."
 msgstr "Prime Tower ต้องการให้ “support gap” เป็นจำนวนเท่าของความสูงเลเยอร์"
-
-# AI Translated
-msgid "A prime tower requires that all objects have the same layer height."
-msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดมีความสูงเลเยอร์เท่ากัน"
-
-# AI Translated
-msgid "A prime tower requires that all objects are printed over the same number of raft layers."
-msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดพิมพ์บนจำนวนเลเยอร์ฐานรองชิ้นงานเท่ากัน"
-
-msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
-msgstr "Prime Tower รองรับวัตถุหลายชิ้นเท่านั้นหากพิมพ์ด้วย support_top_z_distance เท่ากัน"
-
-# AI Translated
-msgid "A prime tower requires that all objects are sliced with the same layer height."
-msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดถูกสไลซ์ด้วยความสูงเลเยอร์เท่ากัน"
-
-msgid "The prime tower is only supported if all objects have the same variable layer height."
-msgstr "Prime Tower ได้รับส่วนรองรับก็ต่อเมื่อวัตถุทั้งหมดมีความสูงของเลเยอร์ที่แปรผันเท่ากัน"
 
 msgid "One or more object were assigned an extruder that the printer does not have."
 msgstr "วัตถุอย่างน้อยหนึ่งชิ้นถูกกำหนดให้เป็นชุดดันเส้นที่เครื่องพิมพ์ไม่มี"
@@ -20537,12 +20606,12 @@ msgid "Number of independent toolheads per gantry along X. 2 for IDEX-style."
 msgstr "จำนวนหัวพิมพ์อิสระต่อแกนทรีตามแนวแกน X 2 สำหรับแบบ IDEX"
 
 # AI Translated
-msgid "Tool 0 Position"
-msgstr "ตำแหน่งเครื่องมือ 0"
+msgid "Tool 1 Position"
+msgstr "ตำแหน่งเครื่องมือ 1"
 
 # AI Translated
-msgid "Physical position on the bed where tool T0 (index 0) is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
-msgstr "ตำแหน่งจริงบนฐานพิมพ์ที่เครื่องมือ T0 (ดัชนี 0) อยู่ ใช้กำหนดว่าดัชนีเครื่องมือจับคู่กับโซนบนฐานพิมพ์อย่างไร สำหรับระบบแกนทรีเดี่ยว (IDEX) มีผลเฉพาะซ้าย/ขวา สำหรับระบบแกนทรีคู่ (IQEX) เลือกได้ทั้งสี่มุม (ด้านหน้า = Y ต่ำกว่า / ใกล้ผู้ใช้งาน, ด้านหลัง = Y สูงกว่า / ด้านหลังเครื่อง)"
+msgid "Physical position on the bed where tool T1 is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
+msgstr "ตำแหน่งจริงบนฐานพิมพ์ที่เครื่องมือ T1 อยู่ ใช้กำหนดว่าดัชนีเครื่องมือจับคู่กับโซนบนฐานพิมพ์อย่างไร สำหรับระบบแกนทรีเดี่ยว (IDEX) มีผลเฉพาะซ้าย/ขวา สำหรับระบบแกนทรีคู่ (IQEX) เลือกได้ทั้งสี่มุม (ด้านหน้า = Y ต่ำกว่า / ใกล้ผู้ใช้งาน, ด้านหลัง = Y สูงกว่า / ด้านหลังเครื่อง)"
 
 # AI Translated
 msgid "Nozzle Clearance X"
@@ -21477,9 +21546,6 @@ msgstr "ตัวคูณการไล่เส้น (โหมดเร็�
 # AI Translated
 msgid "The flush multiplier used in fast purge mode."
 msgstr "ตัวคูณการไล่เส้นที่ใช้ในโหมดไล่เส้นเร็ว"
-
-msgid "Prime volume"
-msgstr "ปริมาตร Prime"
 
 msgid "This is the volume of material to prime the extruder with on the tower."
 msgstr "ปริมาตรวัสดุสำหรับเตรียมหัวฉีดบน Prime Tower"
@@ -24781,6 +24847,11 @@ msgid "Enable IFS"
 msgstr "เปิดใช้ IFS"
 
 # AI Translated
+# Needs human review: Checkbox in the Flashforge send dialog that turns on the Creator 5 firmware's own flow calibration before the print; check the wording against the printer's own name for it.
+msgid "Flow calibration"
+msgstr "ปรับเทียบการไหล"
+
+# AI Translated
 #, c-format, boost-format
 msgid "Detected %d IFS slot on printer."
 msgid_plural "Detected %d IFS slots on printer."
@@ -25356,14 +25427,8 @@ msgstr ""
 "ชุดพรีเซ็ตเส้นพลาสติกของผู้ใช้\n"
 "สามารถแบ่งปันกับผู้อื่นได้"
 
-msgid "Only display printers with changes to printer, filament, and process presets are displayed."
-msgstr "แสดงเฉพาะชื่อเครื่องพิมพ์ที่มีการเปลี่ยนแปลงเครื่องพิมพ์ เส้นพลาสติก และการตั้งค่าล่วงหน้าของกระบวนการ"
-
 msgid "Only display the filament names with changes to filament presets."
 msgstr "แสดงเฉพาะชื่อเส้นพลาสติกที่มีการเปลี่ยนแปลงการตั้งค่าล่วงหน้าของเส้นพลาสติก"
-
-msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
-msgstr "เฉพาะชื่อเครื่องพิมพ์ที่มีการตั้งค่าเครื่องพิมพ์ล่วงหน้าของผู้ใช้เท่านั้นที่จะแสดง และการตั้งค่าล่วงหน้าแต่ละรายการที่คุณเลือกจะถูกส่งออกเป็นไฟล์ ZIP"
 
 msgid ""
 "Only the filament names with user filament presets will be displayed,\n"
@@ -28689,6 +28754,18 @@ msgid "Constraints"
 msgstr "เงื่อนไขบังคับ"
 
 # AI Translated
+msgid "No constraints yet"
+msgstr "ยังไม่มีเงื่อนไขบังคับ"
+
+# AI Translated
+msgid "Zoom to selection"
+msgstr "ซูมไปที่ส่วนที่เลือก"
+
+# AI Translated
+msgid "Delete constraint"
+msgstr "ลบเงื่อนไขบังคับ"
+
+# AI Translated
 msgid "Feature tree"
 msgstr "แผนผังฟีเจอร์"
 
@@ -28721,10 +28798,6 @@ msgstr "ย้ายลง"
 # AI Translated
 msgid "Show / hide"
 msgstr "แสดง / ซ่อน"
-
-# AI Translated
-msgid "Zoom to selection"
-msgstr "ซูมไปที่ส่วนที่เลือก"
 
 # AI Translated
 msgid "Check interference — find overlapping bodies"
@@ -28901,6 +28974,12 @@ msgstr[0] "%d องศาอิสระ"
 #, c-format, boost-format
 msgid "Sketch %d"
 msgstr "สเก็ตช์ %d"
+
+# AI Translated
+#. TRN %1% is the name of the sketch being edited, as its Feature tree row shows it.
+#, boost-format
+msgid "Editing: %1%   ·   N = look normal to the plane   ·   Confirm or Cancel in the toolbar"
+msgstr "กำลังแก้ไข: %1%   ·   N = มองตั้งฉากกับระนาบ   ·   ยืนยันหรือยกเลิกในแถบเครื่องมือ"
 
 # AI Translated
 #, c-format, boost-format
@@ -29592,8 +29671,8 @@ msgid "  ·  Esc goes back to Select"
 msgstr "  ·  Esc เพื่อกลับไปที่เครื่องมือเลือก"
 
 # AI Translated
-msgid "  ·  click a constraint badge to remove it"
-msgstr "  ·  คลิกป้ายเงื่อนไขบังคับเพื่อนำออก"
+msgid "  ·  click a constraint badge to select it"
+msgstr "  ·  คลิกป้ายเงื่อนไขบังคับเพื่อเลือก"
 
 # AI Translated
 #, c-format, boost-format
@@ -30056,12 +30135,10 @@ msgid "Constraints (%d)"
 msgstr "เงื่อนไขบังคับ (%d)"
 
 # AI Translated
-msgid "No constraints yet"
-msgstr "ยังไม่มีเงื่อนไขบังคับ"
-
-# AI Translated
-msgid "Delete constraint"
-msgstr "ลบเงื่อนไขบังคับ"
+#. TRN Design tab status line. %1% names the selected sketch constraint, e.g. "Horizontal E0·P0 — E0·P1".
+#, boost-format
+msgid "%1% selected — Delete removes it"
+msgstr "เลือก %1% แล้ว — กด Delete เพื่อนำออก"
 
 # AI Translated
 msgid "Constraint deleted"
@@ -38727,345 +38804,11 @@ msgstr ""
 "คุณรู้หรือไม่ว่าเมื่อพิมพ์วัสดุที่มีแนวโน้มที่จะเกิดการบิดเบี้ยว เช่น ABS การเพิ่มอุณหภูมิฐานพิมพ์อย่างเหมาะสมสามารถลดความน่าจะเป็นของการบิดเบี้ยวได้"
 
 # AI Translated
-#~ msgid "Subdivision mesh"
-#~ msgstr "แบ่งย่อยเมช"
+#~ msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
+#~ msgstr "ปิดใช้งานโหมดแจกันเกลียว และตั้งค่าเลเยอร์ผนังด้านล่างให้มากกว่าศูนย์เพื่อแก้ไขความหนาผนังด้านล่าง"
 
-# AI Translated
-#~ msgid "Updates are available for your OrcaCloud plugins."
-#~ msgstr "มีอัปเดตสำหรับปลั๊กอิน OrcaCloud ของคุณ"
+#~ msgid "Only display printers with changes to printer, filament, and process presets are displayed."
+#~ msgstr "แสดงเฉพาะชื่อเครื่องพิมพ์ที่มีการเปลี่ยนแปลงเครื่องพิมพ์ เส้นพลาสติก และการตั้งค่าล่วงหน้าของกระบวนการ"
 
-# AI Translated
-#~ msgid "Some imported objects contain modifiers or parts with individual settings. They are shown as assemblies so that these settings remain visible."
-#~ msgstr "วัตถุที่นำเข้าบางรายการมีตัวปรับแต่งหรือชิ้นส่วนที่มีการตั้งค่าเฉพาะ จึงแสดงเป็นชุดประกอบเพื่อให้ยังมองเห็นการตั้งค่าเหล่านี้ได้"
-
-# AI Translated
-#~ msgid "Geometry import"
-#~ msgstr "การนำเข้าข้อมูลเรขาคณิต"
-
-# AI Translated
-#~ msgid "Files"
-#~ msgstr "ไฟล์"
-
-# AI Translated
-#~ msgid "Folder paths"
-#~ msgstr "พาธโฟลเดอร์"
-
-# AI Translated
-#~ msgid "File import"
-#~ msgstr "การนำเข้าไฟล์"
-
-# AI Translated
-#~ msgid "Ask how to handle unsupported characters in imported names"
-#~ msgstr "ถามวิธีจัดการอักขระที่ไม่รองรับในชื่อที่นำเข้า"
-
-# AI Translated
-#~ msgid "Show the removal or replacement choices when original names contain unsupported characters."
-#~ msgstr "แสดงตัวเลือกการลบหรือแทนที่เมื่อชื่อต้นฉบับมีอักขระที่ไม่รองรับ"
-
-# AI Translated
-#~ msgid "3MF import"
-#~ msgstr "การนำเข้า 3MF"
-
-# AI Translated
-#~ msgid "Show options when importing"
-#~ msgstr "แสดงตัวเลือกเมื่อนำเข้า"
-
-# AI Translated
-#~ msgid "Show original-name and sorting options when importing a 3MF without project settings into the current project."
-#~ msgstr "แสดงตัวเลือกชื่อต้นฉบับและการเรียงลำดับเมื่อนำเข้า 3MF ที่ไม่มีการตั้งค่าโปรเจกต์เข้าสู่โปรเจกต์ปัจจุบัน"
-
-# AI Translated
-#~ msgid "Keep original names"
-#~ msgstr "เก็บชื่อต้นฉบับไว้"
-
-# AI Translated
-#~ msgid "Use the body names stored in the imported file when it contains them."
-#~ msgstr "ใช้ชื่อบอดี้ที่เก็บไว้ในไฟล์ที่นำเข้า หากไฟล์มีชื่อเหล่านั้น"
-
-# AI Translated
-#~ msgid "STEP import"
-#~ msgstr "การนำเข้า STEP"
-
-# AI Translated
-#~ msgid "Linear deflection"
-#~ msgstr "การโก่งตัวเชิงเส้น"
-
-# AI Translated
-#~ msgid "Angle deflection"
-#~ msgstr "การโก่งตัวของมุม"
-
-# AI Translated
-#~ msgid "Split into multiple objects"
-#~ msgstr "แยกเป็นหลายวัตถุ"
-
-# AI Translated
-#~ msgid ""
-#~ "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
-#~ "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
-#~ "Default: enabled."
-#~ msgstr ""
-#~ "หากเปิดใช้งาน รูปทรง compound และ compsolid ในไฟล์ STEP ที่นำเข้าจะถูกแยกเป็นหลายวัตถุ\n"
-#~ "ใช้เป็นค่าเริ่มต้นในกล่องโต้ตอบการนำเข้า หรือใช้โดยตรงเมื่อปิดกล่องโต้ตอบการนำเข้า\n"
-#~ "ค่าเริ่มต้น: เปิดใช้งาน"
-
-# AI Translated
-#~ msgid "AMF import"
-#~ msgstr "การนำเข้า AMF"
-
-# AI Translated
-#~ msgid "Show body grouping, original-name and sorting options when importing geometry into the current project."
-#~ msgstr "แสดงตัวเลือกการจัดกลุ่มบอดี้ ชื่อต้นฉบับ และการเรียงลำดับ เมื่อนำเข้าข้อมูลเรขาคณิตเข้าสู่โปรเจกต์ปัจจุบัน"
-
-# AI Translated
-#~ msgid "DRC export"
-#~ msgstr "การส่งออก DRC"
-
-#~ msgid "Behaviour"
-#~ msgstr "พฤติกรรม"
-
-# AI Translated
-#~ msgid "Speed dial"
-#~ msgstr "Speed Dial"
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% is printed later than its place in the object list, to avoid a collision."
-#~ msgstr "%1% จะถูกพิมพ์ช้ากว่าตำแหน่งในรายการวัตถุ เพื่อหลีกเลี่ยงการชน"
-
-# AI Translated
-#, boost-format
-#~ msgid "Spiral vase mode needs no sparse infill, one wall loop and no top shell layers, but the object %1% uses other values, so it will not print as a continuous spiral."
-#~ msgstr "โหมดแจกันเกลียวต้องไม่มีไส้ในแบบโปร่ง มีผนัง 1 รอบ และไม่มีเลเยอร์ผนังด้านบน แต่วัตถุ %1% ใช้ค่าอื่น จึงจะไม่พิมพ์เป็นเกลียวต่อเนื่อง"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The Adaptive Pressure Advance model of filament %1% contains invalid values.\n"
-#~ "%2%"
-#~ msgstr ""
-#~ "แบบจำลอง Adaptive Pressure Advance ของเส้นพลาสติก %1% มีค่าที่ไม่ถูกต้อง\n"
-#~ "%2%"
-
-# AI Translated
-#~ msgid "Used filament types"
-#~ msgstr "ประเภทเส้นพลาสติกที่ใช้แล้ว"
-
-# AI Translated
-#~ msgid "Underscore-separated list of all filament types used during the print."
-#~ msgstr "รายการประเภทเส้นพลาสติกทั้งหมดที่ใช้ระหว่างการพิมพ์ คั่นด้วยขีดล่าง"
-
-# AI Translated
-#~ msgid "Loads each body of a multi-body part separately. Needed to keep the bodies' original names."
-#~ msgstr "โหลดแต่ละบอดี้ของชิ้นส่วนแบบหลายบอดี้แยกกัน จำเป็นสำหรับการเก็บชื่อต้นฉบับของบอดี้"
-
-# AI Translated
-#~ msgid "Load as an assembly"
-#~ msgstr "โหลดเป็นชุดประกอบ"
-
-# AI Translated
-#~ msgid "Load as a single object (can be split later)"
-#~ msgstr "โหลดเป็นวัตถุเดียว (แยกภายหลังได้)"
-
-# AI Translated
-#~ msgid "The original bodies and names are kept inside the object. Use Split to parts to show them as separate parts."
-#~ msgstr "บอดี้และชื่อต้นฉบับจะถูกเก็บไว้ภายในวัตถุ ใช้ \"แยกเป็นส่วนๆ\" เพื่อแสดงเป็นชิ้นส่วนแยกกัน"
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. Needs Split compound for parts with several bodies."
-#~ msgstr "ใช้ชื่อบอดี้ที่เก็บไว้ในไฟล์ หากมี ชิ้นส่วนที่มีหลายบอดี้ต้องเปิด \"แยกสารประกอบ\""
-
-# AI Translated
-#~ msgid "Sort parts by name"
-#~ msgstr "เรียงชิ้นส่วนตามชื่อ"
-
-# AI Translated
-#~ msgid "Sort the parts inside each imported assembly in the object list. This does not change the order used for slicing. Available when Keep original names is on."
-#~ msgstr "เรียงชิ้นส่วนภายในชุดประกอบที่นำเข้าแต่ละชุดในรายการวัตถุ การดำเนินการนี้ไม่เปลี่ยนลำดับที่ใช้ในการสไลซ์ ใช้ได้เมื่อเปิด \"เก็บชื่อต้นฉบับไว้\""
-
-# AI Translated
-#~ msgid "Don't ask again"
-#~ msgstr "อย่าถามอีก"
-
-# AI Translated
-#~ msgid "Save these choices and apply them without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "บันทึกตัวเลือกเหล่านี้และใช้โดยไม่ถามในครั้งถัดไป คุณสามารถแสดงกล่องโต้ตอบนี้อีกครั้งได้ในการตั้งค่า"
-
-# AI Translated
-#~ msgid "3MF geometry import options"
-#~ msgstr "ตัวเลือกการนำเข้าข้อมูลเรขาคณิต 3MF"
-
-# AI Translated
-#~ msgid "AMF geometry import options"
-#~ msgstr "ตัวเลือกการนำเข้าข้อมูลเรขาคณิต AMF"
-
-# AI Translated
-#~ msgid "Choose how to name and order the parts of this file."
-#~ msgstr "เลือกวิธีตั้งชื่อและจัดลำดับชิ้นส่วนของไฟล์นี้"
-
-# AI Translated
-#~ msgid "Choose how to load the bodies in this file."
-#~ msgstr "เลือกวิธีโหลดบอดี้ในไฟล์นี้"
-
-# AI Translated
-#~ msgid "Load as separate objects"
-#~ msgstr "โหลดเป็นวัตถุแยกกัน"
-
-# AI Translated
-#~ msgid "Each object in the file is loaded on its own, as OrcaSlicer always loaded AMF files."
-#~ msgstr "วัตถุแต่ละชิ้นในไฟล์จะถูกโหลดแยกกัน เหมือนที่ OrcaSlicer โหลดไฟล์ AMF มาโดยตลอด"
-
-# AI Translated
-#~ msgid "The bodies of each group in the file become parts of one object, in their relative positions."
-#~ msgstr "บอดี้ของแต่ละกลุ่มในไฟล์จะกลายเป็นชิ้นส่วนของวัตถุเดียว โดยคงตำแหน่งสัมพัทธ์ไว้"
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. When disabled, the usual OrcaSlicer names are used; existing project names are kept."
-#~ msgstr "ใช้ชื่อบอดี้ที่เก็บไว้ในไฟล์ หากมี เมื่อปิดใช้งานจะใช้ชื่อปกติของ OrcaSlicer และคงชื่อที่มีอยู่ในโปรเจกต์ไว้"
-
-# AI Translated
-#~ msgid "Use these choices as defaults next time. The dialog still opens."
-#~ msgstr "ใช้ตัวเลือกเหล่านี้เป็นค่าเริ่มต้นในครั้งถัดไป กล่องโต้ตอบจะยังเปิดขึ้น"
-
-# AI Translated
-#~ msgid "A name in the file is not valid Unicode. The geometry was not imported."
-#~ msgstr "ชื่อในไฟล์ไม่ใช่ Unicode ที่ถูกต้อง ไม่ได้นำเข้าข้อมูลเรขาคณิต"
-
-# AI Translated
-#~ msgid "Invalid name"
-#~ msgstr "ชื่อไม่ถูกต้อง"
-
-# AI Translated
-#~ msgid "Unsupported characters in names"
-#~ msgstr "อักขระที่ไม่รองรับในชื่อ"
-
-# AI Translated
-#~ msgid "Some original names contain characters that OrcaSlicer cannot use. Choose how to change them before importing."
-#~ msgstr "ชื่อต้นฉบับบางชื่อมีอักขระที่ OrcaSlicer ใช้ไม่ได้ เลือกวิธีเปลี่ยนชื่อก่อนนำเข้า"
-
-# AI Translated
-#~ msgid "Remove unsupported characters"
-#~ msgstr "ลบอักขระที่ไม่รองรับ"
-
-# AI Translated
-#~ msgid "Replace with:"
-#~ msgstr "แทนที่ด้วย:"
-
-# AI Translated
-#~ msgid "Each unsupported character is replaced with this text. It may be longer than one character."
-#~ msgstr "อักขระที่ไม่รองรับแต่ละตัวจะถูกแทนที่ด้วยข้อความนี้ ข้อความอาจยาวกว่าหนึ่งอักขระได้"
-
-# AI Translated
-#~ msgid "Use this rule as the default next time. The dialog still opens."
-#~ msgstr "ใช้กฎนี้เป็นค่าเริ่มต้นในครั้งถัดไป กล่องโต้ตอบจะยังเปิดขึ้น"
-
-# AI Translated
-#~ msgid "Save this rule and apply it without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "บันทึกกฎนี้และใช้โดยไม่ถามในครั้งถัดไป คุณสามารถแสดงกล่องโต้ตอบนี้อีกครั้งได้ในการตั้งค่า"
-
-# AI Translated
-#~ msgid "Enter a non-empty replacement containing only supported characters, or choose removal."
-#~ msgstr "ป้อนข้อความแทนที่ที่ไม่ว่างและมีเฉพาะอักขระที่รองรับ หรือเลือกการลบ"
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% → %2%"
-#~ msgstr "%1% → %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1%: %2%"
-#~ msgstr "• %1%: %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1% — %2%: %3%"
-#~ msgstr "• %1% - %2%: %3%"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the preset won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "การตั้งค่าต่อไปนี้อ้างอิงถึงปลั๊กอินที่ Orca Slicer ไม่สามารถระบุได้บนคอมพิวเตอร์เครื่องนี้:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "หากบันทึกต่อ พรีเซ็ตจะไม่เก็บการอ้างอิงปลั๊กอินของการตั้งค่าเหล่านี้ไว้ บนคอมพิวเตอร์เครื่องอื่น Orca Slicer จะไม่ทราบว่าควรเสนอปลั๊กอินใด และการตั้งค่าอาจใช้งานไม่ได้ที่นั่น"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the project won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "การตั้งค่าต่อไปนี้อ้างอิงถึงปลั๊กอินที่ Orca Slicer ไม่สามารถระบุได้บนคอมพิวเตอร์เครื่องนี้:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "หากบันทึกต่อ โปรเจกต์จะไม่เก็บการอ้างอิงปลั๊กอินของการตั้งค่าเหล่านี้ไว้ บนคอมพิวเตอร์เครื่องอื่น Orca Slicer จะไม่ทราบว่าควรเสนอปลั๊กอินใด และการตั้งค่าอาจใช้งานไม่ได้ที่นั่น"
-
-# AI Translated
-#~ msgid "Plugin Not Identified"
-#~ msgstr "ไม่สามารถระบุปลั๊กอินได้"
-
-# AI Translated
-#~ msgid "Save anyway"
-#~ msgstr "บันทึกต่อไป"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The presets being saved refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the presets won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "พรีเซ็ตที่กำลังบันทึกอ้างอิงถึงปลั๊กอินที่ Orca Slicer ไม่สามารถระบุได้บนคอมพิวเตอร์เครื่องนี้:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "หากบันทึกต่อ พรีเซ็ตเหล่านี้จะไม่เก็บการอ้างอิงปลั๊กอินของการตั้งค่าเหล่านี้ไว้ บนคอมพิวเตอร์เครื่องอื่น Orca Slicer จะไม่ทราบว่าควรเสนอปลั๊กอินใด และการตั้งค่าอาจใช้งานไม่ได้ที่นั่น"
-
-# AI Translated
-#~ msgid "Remove from favorites"
-#~ msgstr "นำออกจากรายการโปรด"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to create the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to create the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "ปลั๊กอิน \"%s\" กำลังขอสร้างไฟล์ต่อไปนี้:\n"
-#~ "%s"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to delete the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to delete the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "ปลั๊กอิน \"%s\" กำลังขอลบไฟล์ต่อไปนี้:\n"
-#~ "%s"
-
-# AI Translated
-#~ msgid "import SVG failed: could not open svg."
-#~ msgstr "นำเข้า SVG ล้มเหลว: ไม่สามารถเปิด SVG ได้"
-
-# AI Translated
-#~ msgid "import SVG failed: could not parse imported svg data."
-#~ msgstr "นำเข้า SVG ล้มเหลว: ไม่สามารถแยกวิเคราะห์ข้อมูล SVG ที่นำเข้าได้"
+#~ msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
+#~ msgstr "เฉพาะชื่อเครื่องพิมพ์ที่มีการตั้งค่าเครื่องพิมพ์ล่วงหน้าของผู้ใช้เท่านั้นที่จะแสดง และการตั้งค่าล่วงหน้าแต่ละรายการที่คุณเลือกจะถูกส่งออกเป็นไฟล์ ZIP"

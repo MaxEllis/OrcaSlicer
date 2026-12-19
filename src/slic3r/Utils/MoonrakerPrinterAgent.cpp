@@ -1,10 +1,12 @@
 #include "MoonrakerPrinterAgent.hpp"
+#include "MoonrakerFilamentSources.hpp"
 #include "AsioUtils.hpp"
 #include "CrealityCfs.hpp"
 #include "Http.hpp"
 #include "IPrinterAgent.hpp"
 #include "NetworkAgentFactory.hpp"
 #include "bambu_networking.hpp"
+#include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Config.hpp"
 #include "libslic3r/Format/bbs_3mf.hpp"
 #include "libslic3r/Preset.hpp"
@@ -14,6 +16,7 @@
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include "slic3r/GUI/DeviceManager.hpp"
+#include "slic3r/GUI/DeviceCore/DevDefs.h"
 #include "slic3r/GUI/DeviceCore/DevFilaSystem.h"
 #include "slic3r/GUI/DeviceCore/DevManager.h"
 #include "../GUI/DeviceCore/DevStorage.h"
@@ -395,12 +398,18 @@ int MoonrakerPrinterAgent::bind_detect(std::string dev_ip, std::string sec_link,
 {
     (void) sec_link;
 
-    detect.dev_id   = device_info.dev_id.empty() ? dev_ip : device_info.dev_id;
-    detect.model_id = device_info.model_id.empty() ? device_info.model_name : device_info.model_id;
-    // Prefer fetched hostname, then preset model name, then generic fallback
-    detect.dev_name     = device_info.dev_name.empty() ? dev_ip : device_info.dev_name;
-    detect.model_id     = device_info.model_id;
-    detect.version      = device_info.version;
+    // The binding target is the address the user entered. device_info may still describe the
+    // printer the agent was connected to before, so its identity must not be used for another
+    // address. Split it the way the input dialog stores the print host and port, then derive
+    // the dev_id the same way GUI_App::select_machine does.
+    std::string port;
+    std::string host = Http::get_host_from_url(dev_ip, &port);
+    const std::string dev_id = MachineObject::dev_id_from_address(host, port);
+
+    detect.dev_id       = dev_id;
+    detect.dev_name     = dev_id;
+    detect.model_id.clear();
+    detect.version.clear();
     detect.connect_type = "lan";
     detect.bind_state   = "free";
 
@@ -528,8 +537,10 @@ int MoonrakerPrinterAgent::start_local_print(PrintParams params, OnUpdateStatusF
 
 bool MoonrakerPrinterAgent::print_uploaded_file(const PrintParams& /*params*/, const std::string& filename)
 {
-    // Start print via gcode script (simpler than JSON-RPC); quoted so spaces and apostrophes stay part of the name
-    return send_gcode_sync(device_info.dev_id, "SDCARD_PRINT_FILE FILENAME=\"" + filename + "\"");
+    // Let Moonraker handle print startup, including printer-specific preparation.
+    std::string response;
+    return send_jsonrpc_command(device_info.base_url, device_info.api_key,
+                                nlohmann::json{{"filename", filename}}, response);
 }
 
 bool MoonrakerPrinterAgent::accepts_3mf() const
@@ -605,7 +616,8 @@ int MoonrakerPrinterAgent::set_queue_on_main_fn(QueueOnMainFn fn)
     return BAMBU_NETWORK_SUCCESS;
 }
 
-void MoonrakerPrinterAgent::build_ams_payload(int ams_count, int max_lane_index, const std::vector<AmsTrayData>& trays)
+void MoonrakerPrinterAgent::build_ams_payload(int ams_count, int max_lane_index, const std::vector<AmsTrayData>& trays,
+                                              const AmsTrayData* external_spool)
 {
 
     // Look up MachineObject via DeviceManager
@@ -625,6 +637,32 @@ void MoonrakerPrinterAgent::build_ams_payload(int ams_count, int max_lane_index,
     // Calculate ams_exist_bits and tray_exist_bits
     unsigned long ams_exist_bits = 0;
     unsigned long tray_exist_bits = 0;
+
+    // The filament fields of a tray, or of the external spool, that holds a spool
+    const auto add_loaded_tray = [](nlohmann::json& tray_json, const AmsTrayData& tray) {
+        tray_json["tray_info_idx"] = tray.tray_info_idx;
+        tray_json["tray_type"] = tray.tray_type;
+        tray_json["tray_color"] = normalize_color_value(tray.tray_color);
+        // "ctype" uses the filament_colour_type values (0 = gradient, 1 = solid or segments).
+        const bool     multi = tray.tray_colors.size() > 1;
+        nlohmann::json cols  = nlohmann::json::array();
+        if (multi) {
+            for (const std::string& color : tray.tray_colors)
+                cols.push_back(normalize_color_value(color));
+        } else {
+            cols.push_back(tray_json["tray_color"]);
+        }
+        tray_json["cols"]  = cols;
+        tray_json["ctype"] = multi && tray.colors_gradient ? 0 : 1;
+
+        // Add temperature data if provided
+        if (tray.bed_temp > 0) {
+            tray_json["bed_temp"] = std::to_string(tray.bed_temp);
+        }
+        if (tray.nozzle_temp > 0) {
+            tray_json["nozzle_temp_max"] = std::to_string(tray.nozzle_temp);
+        }
+    };
 
     for (int ams_id = 0; ams_id < ams_count; ++ams_id) {
         ams_exist_bits |= (1 << ams_id);
@@ -657,28 +695,7 @@ void MoonrakerPrinterAgent::build_ams_payload(int ams_count, int max_lane_index,
             if (tray && tray->has_filament) {
                 tray_exist_bits |= (1 << slot_index);
 
-                tray_json["tray_info_idx"] = tray->tray_info_idx;
-                tray_json["tray_type"] = tray->tray_type;
-                tray_json["tray_color"] = normalize_color_value(tray->tray_color);
-                // "ctype" uses the filament_colour_type values (0 = gradient, 1 = solid or segments).
-                const bool     multi = tray->tray_colors.size() > 1;
-                nlohmann::json cols  = nlohmann::json::array();
-                if (multi) {
-                    for (const std::string& color : tray->tray_colors)
-                        cols.push_back(normalize_color_value(color));
-                } else {
-                    cols.push_back(tray_json["tray_color"]);
-                }
-                tray_json["cols"]  = cols;
-                tray_json["ctype"] = multi && tray->colors_gradient ? 0 : 1;
-
-                // Add temperature data if provided
-                if (tray->bed_temp > 0) {
-                    tray_json["bed_temp"] = std::to_string(tray->bed_temp);
-                }
-                if (tray->nozzle_temp > 0) {
-                    tray_json["nozzle_temp_max"] = std::to_string(tray->nozzle_temp);
-                }
+                add_loaded_tray(tray_json, *tray);
             } else {
                 tray_json["tray_info_idx"] = "";
                 tray_json["tray_type"] = "";
@@ -710,6 +727,16 @@ void MoonrakerPrinterAgent::build_ams_payload(int ams_count, int max_lane_index,
     DevFilaSystemParser::ParseV1_0(print_json, obj, obj->GetFilaSystem().get(), false);
     BOOST_LOG_TRIVIAL(info) << "MoonrakerPrinterAgent::build_ams_payload: Parsed " << trays.size() << " trays";
 
+    // MachineObject always holds the main external spool, so it is replaced rather than added.
+    // An empty one keeps no filament, which the mapping dialog shows as an unknown spool.
+    if (external_spool && !obj->vt_slot.empty()) {
+        nlohmann::json vt_json = nlohmann::json::object();
+        vt_json["id"] = std::to_string(VIRTUAL_TRAY_MAIN_ID);
+        if (external_spool->has_filament)
+            add_loaded_tray(vt_json, *external_spool);
+        obj->vt_slot[0] = obj->parse_vt_tray(vt_json);
+    }
+
     // Set printer_type so update_sync_status() can match it against the preset's printer type.
     // Without this, the comparison fails and all sync badges are cleared.
     obj->printer_type = device_info.model_id;
@@ -724,7 +751,11 @@ void MoonrakerPrinterAgent::build_ams_payload(int ams_count, int max_lane_index,
     obj->last_push_time = std::chrono::system_clock::now();
 
     // SelectMachineDialog blocks printing with "No SD card" unless the storage state is normal.
-    obj->GetStorage()->set_sdcard_state(has_storage.load() ? DevStorage::HAS_SDCARD_NORMAL : DevStorage::NO_SDCARD);
+    // A printer that cannot answer the free-space query is assumed to have usable storage.
+    obj->GetStorage()->set_sdcard_state(has_storage.load() || !queries_free_space() ? DevStorage::HAS_SDCARD_NORMAL : DevStorage::NO_SDCARD);
+    // Every Moonraker-family agent uploads into the printer's own storage, so the send
+    // dialog's is_support_send_to_sdcard gate is always satisfied here.
+    obj->is_support_send_to_sdcard = true;
 
     // Populate module_vers so is_info_ready() passes the version check.
     // Moonraker printers don't have BBL-style version info, but we need a non-empty map.
@@ -740,38 +771,39 @@ bool MoonrakerPrinterAgent::fetch_filament_info(std::string dev_id, FilamentSync
 {
     std::vector<AmsTrayData> trays;
     int max_lane_index = 0;
+    const auto source = select_moonraker_filament_data(trays, max_lane_index,
+        [this](auto& out, int& index) { return fetch_moonraker_filament_data(out, index); },
+        [this](auto& out, int& index) { return fetch_hh_filament_info(out, index); },
+        [this](auto& out, int& index) { return fetch_creality_cfs_data(out, index); });
 
-    // Try Moonraker filament data (more generic, supports any filament changer
-    // software that reports lane data to Moonraker like AFC and recent Happy
-    // Hare as of Feb 15, 2026)
-    if (fetch_moonraker_filament_data(trays, max_lane_index)) {
+    switch (source) {
+    case MoonrakerFilamentSource::Lanes:
         BOOST_LOG_TRIVIAL(info) << "MoonrakerPrinterAgent::fetch_filament_info: Detected Moonraker filament system with "
                                 << (max_lane_index + 1) << " lanes";
-        int ams_count = (max_lane_index + 4) / 4;
-        build_ams_payload(ams_count, max_lane_index, trays);
-        return true;
-    }
-
-    // Attempt Happy Hare first (more widely adopted, supports more filament changers)
-    if (fetch_hh_filament_info(trays, max_lane_index)) {
+        break;
+    case MoonrakerFilamentSource::HappyHare:
         BOOST_LOG_TRIVIAL(info) << "MoonrakerPrinterAgent::fetch_filament_info: Detected Happy Hare MMU with "
-                                << (max_lane_index + 1) << " gates";
-        int ams_count = (max_lane_index + 4) / 4;
-        build_ams_payload(ams_count, max_lane_index, trays);
-        return true;
-    }
-
-    // Creality Hi exposes CFS slots as a Moonraker box printer object.
-    if (fetch_creality_cfs_data(trays, max_lane_index)) {
+                                << trays.size() << " loaded gates and " << (max_lane_index + 1) << " slots";
+        break;
+    case MoonrakerFilamentSource::CrealityCfs:
         BOOST_LOG_TRIVIAL(info) << "MoonrakerPrinterAgent::fetch_filament_info: Detected Creality CFS with "
                                 << (max_lane_index + 1) << " slots";
-        build_ams_payload((max_lane_index + 4) / 4, max_lane_index, trays);
-        return true;
+        break;
+    case MoonrakerFilamentSource::EmptyLanes:
+        BOOST_LOG_TRIVIAL(info) << "MoonrakerPrinterAgent::fetch_filament_info: Preserving empty lane_data topology with "
+                                << (max_lane_index + 1) << " lanes";
+        break;
+    case MoonrakerFilamentSource::None:
+        BOOST_LOG_TRIVIAL(info) << "MoonrakerPrinterAgent::fetch_filament_info: No MMU system detected";
+        // Still build an empty AMS payload so the push counters, is_support_send_to_sdcard
+        // and module_vers are set for a printer with no filament system; otherwise a printer
+        // without a status stream times out in the send dialogs.
+        build_ams_payload(0, 0, {});
+        return false;
     }
 
-    // No MMU detected - this is normal for printers without MMU, not an error.
-    BOOST_LOG_TRIVIAL(info) << "MoonrakerPrinterAgent::fetch_filament_info: No MMU system detected";
-    return false;
+    build_ams_payload((max_lane_index + 4) / 4, max_lane_index, trays);
+    return true;
 }
 
 std::string MoonrakerPrinterAgent::trim_and_upper(const std::string& input)
@@ -794,7 +826,11 @@ std::string MoonrakerPrinterAgent::map_filament_type_to_generic_id(const std::st
     static const std::map<std::string, std::string> type_to_ofl_family = {
         // PLA variants
         {"PLA", "PLA"},
+        {"PLA+", "PLA"},
+        {"PLA PRO", "PLA"},
         {"PLA-CF", "PLA-CF"},
+        {"PLA MATTE", "PLA Matte"},
+        {"PLA-MATTE", "PLA Matte"},
         {"PLA SILK", "PLA Silk"},
         {"PLA-SILK", "PLA Silk"},
         {"PLA HIGH SPEED", "PLA High Speed"},
@@ -803,11 +839,16 @@ std::string MoonrakerPrinterAgent::map_filament_type_to_generic_id(const std::st
 
         // ABS/ASA variants
         {"ABS", "ABS"},
+        {"ABS+", "ABS"},
         {"ASA", "ASA"},
 
         // PETG/PET variants
         {"PETG", "PETG"},
+        {"PETG+", "PETG"},
         {"PET", "PETG"},
+        {"PETG HF", "PETG HF"},
+        {"PETG-HF", "PETG HF"},
+        {"PETG-CF", "PETG-CF"},
         {"PCTG", "PCTG"},
 
         // PA/Nylon variants
@@ -823,7 +864,10 @@ std::string MoonrakerPrinterAgent::map_filament_type_to_generic_id(const std::st
 
         // PP/PE variants
         {"PE", "PE"},
+        {"PE-CF", "PE-CF"},
         {"PP", "PP"},
+        {"PP-CF", "PP-CF"},
+        {"PP-GF", "PP-GF"},
 
         // Support materials
         {"PVA", "PVA"},
@@ -881,8 +925,9 @@ bool MoonrakerPrinterAgent::fetch_creality_cfs_data(std::vector<AmsTrayData>& tr
         data.tray_type = slot.material_type;
         data.tray_color = slot.color;
         data.has_filament = true;
-        data.tray_info_idx = bundle ? bundle->filaments.filament_id_by_type(data.tray_type)
-                                    : map_filament_type_to_generic_id(data.tray_type);
+        data.tray_info_idx = bundle ? bundle->filaments.filament_id_by_type(data.tray_type) : std::string();
+        if (data.tray_info_idx.empty())
+            data.tray_info_idx = map_filament_type_to_generic_id(data.tray_type);
         max_lane_index = std::max(max_lane_index, data.slot_index);
         trays.push_back(std::move(data));
     }
@@ -1042,10 +1087,10 @@ bool MoonrakerPrinterAgent::fetch_moonraker_filament_data(std::vector<AmsTrayDat
         // counts: Happy Hare writes Spoolman's numeric filament record id under the same key.
         tray.tray_info_idx = safe_json_string(lane_obj, "filament_id");
         auto* bundle = GUI::wxGetApp().preset_bundle;
+        if (tray.tray_info_idx.empty() && bundle)
+            tray.tray_info_idx = bundle->filaments.filament_id_by_type(tray.tray_type);
         if (tray.tray_info_idx.empty())
-            tray.tray_info_idx = bundle
-                ? bundle->filaments.filament_id_by_type(tray.tray_type)
-                : map_filament_type_to_generic_id(tray.tray_type);
+            tray.tray_info_idx = map_filament_type_to_generic_id(tray.tray_type);
 
         max_lane_index = std::max(max_lane_index, lane_index);
         trays.push_back(tray);
@@ -1171,9 +1216,9 @@ bool MoonrakerPrinterAgent::fetch_hh_filament_info(std::vector<AmsTrayData>& tra
         tray.has_filament = true;
 
         auto* bundle = GUI::wxGetApp().preset_bundle;
-        tray.tray_info_idx = bundle
-            ? bundle->filaments.filament_id_by_type(tray.tray_type)
-            : map_filament_type_to_generic_id(tray.tray_type);
+        tray.tray_info_idx = bundle ? bundle->filaments.filament_id_by_type(tray.tray_type) : std::string();
+        if (tray.tray_info_idx.empty())
+            tray.tray_info_idx = map_filament_type_to_generic_id(tray.tray_type);
 
         max_lane_index = std::max(max_lane_index, gate_idx);
         trays.push_back(tray);
@@ -1302,19 +1347,41 @@ bool MoonrakerPrinterAgent::init_device_info(const std::string& dev_id, const st
         return false;
     }
 
-    auto&       preset      = preset_bundle->printers.get_edited_preset();
-    const auto& printer_cfg = preset.config;
-
     device_info.dev_ip     = dev_ip;
     device_info.api_key    = password;
-    device_info.model_name = printer_cfg.opt_string("printer_model");
-    device_info.model_id   = preset.get_printer_type(preset_bundle);
     device_info.base_url   = normalize_base_url(use_ssl, dev_ip, port);
     device_info.dev_id     = dev_id;
     device_info.version    = "";
     device_info.dev_name   = device_info.dev_id;
 
+    init_device_model(dev_id, GUI::wxGetApp().app_config, *preset_bundle);
     return true;
+}
+
+void MoonrakerPrinterAgent::init_device_model(const std::string& dev_id, const AppConfig* app_config, PresetBundle& preset_bundle)
+{
+    auto& preset = preset_bundle.printers.get_edited_preset();
+    device_info.model_name = preset.config.opt_string("printer_model");
+    device_info.model_id = preset.get_printer_type(&preset_bundle);
+
+    // A saved connection must not inherit an unrelated edited preset's identity.
+    if (!app_config)
+        return;
+    const auto& machines = app_config->get_local_machines();
+    const auto saved = machines.find(dev_id);
+    if (saved == machines.end() || saved->second.printer_agent_id != get_agent_info().id)
+        return;
+
+    const auto& printer_type = saved->second.printer_type;
+    device_info.model_id = printer_type;
+    device_info.model_name = printer_type;
+    for (const auto& vendor : preset_bundle.vendors)
+        for (const auto& model : vendor.second.models)
+            if (!printer_type.empty() && (model.model_id == printer_type || model.name == printer_type)) {
+                device_info.model_name = model.name;
+                if (!model.model_id.empty()) device_info.model_id = model.model_id;
+                return;
+            }
 }
 
 bool MoonrakerPrinterAgent::get_json(const std::string&           url,
@@ -1580,7 +1647,9 @@ void MoonrakerPrinterAgent::announce_printhost_device()
     nlohmann::json payload;
     payload["dev_name"]     = dev_name;
     payload["dev_id"]       = device_info.dev_id;
-    payload["dev_ip"]       = device_info.dev_ip;
+    // With its port: the saved device record takes its dev_ip from here and the next connection
+    // reads the port back from it, so a bare IP would mean port 80.
+    payload["dev_ip"]       = Http::get_host_header_value(device_info.base_url);
     payload["dev_type"]     = model_id.empty() ? dev_name : model_id;
     payload["dev_signal"]   = "0";
     payload["connect_type"] = "lan";
@@ -2093,6 +2162,10 @@ void MoonrakerPrinterAgent::dispatch_status(const std::string& dev_id)
 
 bool MoonrakerPrinterAgent::refresh_storage(const std::string& base_url, const std::string& api_key)
 {
+    // Printers that upload without answering the files API would log a 404 on every check
+    if (!queries_free_space())
+        return false;
+
     bool        has_free = false;
     std::string error;
     // Storage that could not be checked counts as unavailable
@@ -2169,7 +2242,8 @@ nlohmann::json MoonrakerPrinterAgent::build_print_payload_locked() const
     // This is acceptable for Moonraker (no AMS, different feature set)
     // Every push sets the storage state twice, from "sdcard" and then from home_flag bits 8-9,
     // so both must report it or the send dialog blocks.
-    const bool storage = has_storage.load();
+    // A printer that cannot answer the free-space query is assumed to have usable storage.
+    const bool storage = has_storage.load() || !queries_free_space();
     payload["print"]["sdcard"] = storage;
     int home_flag = (storage ? DevStorage::HAS_SDCARD_NORMAL : DevStorage::NO_SDCARD) << 8;
     if (status_cache.contains("toolhead") && status_cache["toolhead"].contains("homed_axes")) {

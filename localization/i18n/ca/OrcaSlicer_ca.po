@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 11:31-0600\n"
+"POT-Creation-Date: 2026-12-13 21:43-0600\n"
 "PO-Revision-Date: 2025-03-15 10:55+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1130,8 +1130,10 @@ msgstr "Després del tall"
 msgid "Cut to parts"
 msgstr "Separa en parts"
 
-msgid "Reset cutting plane and remove connectors"
-msgstr "Restableix el pla de tall i elimina els connectors"
+# AI Translated
+#. TRN: Part assignments are the upper/lower cut groups changed by right-clicking parts.
+msgid "Reset the cutting plane, remove connectors, and clear part assignments."
+msgstr "Restableix el pla de tall, elimina els connectors i esborra les assignacions de peces."
 
 # AI Translated
 msgid "Reset Cut"
@@ -5573,10 +5575,6 @@ msgid "Disable spiral vase mode and set top shell layers above zero to edit top 
 msgstr "Desactiveu el mode \"Gerro en Espiral\" i establiu \"Capes sòlides de la carcassa superior\" en un valor superior a zero per editar \"Gruix mínim de la carcassa superior\"."
 
 # AI Translated
-msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
-msgstr "Desactiveu el mode \"Gerro en Espiral\" i establiu \"Capes de la carcassa inferior\" en un valor superior a zero per editar \"Gruix mínim de la carcassa inferior\"."
-
-# AI Translated
 msgid "Set default acceleration above zero to edit acceleration for individual extrusion roles."
 msgstr "Establiu l'acceleració per defecte (\"Impressió normal\") en un valor superior a zero per editar l'acceleració de cada rol d'extrusió."
 
@@ -5839,6 +5837,10 @@ msgstr "Establiu \"Ordre dels canvis d'eina\" a \"Cíclic\" per utilitzar aquest
 # AI Translated
 msgid "Enable the prime tower and either disable purging in the prime tower or disable single extruder multimaterial mode."
 msgstr "Activeu la Torre de Purga i desactiveu \"Purgar a la Torre de Purga\" o bé el mode \"Extrusor únic multimaterial\"."
+
+# AI Translated
+msgid "The Type 1 prime tower takes the prime volume from each filament, on its Multimaterial page."
+msgstr "La Torre de Purga de tipus 1 pren el volum de purga de cada filament, a la seva pàgina Multimaterial."
 
 # AI Translated
 msgid "Enable the prime tower to use this setting."
@@ -9286,6 +9288,29 @@ msgstr ""
 msgid "Error loading shaders"
 msgstr "Error en carregar ombres"
 
+# AI Translated
+#. TRN The OpenGL context could not be made current, so nothing can be drawn in the 3D view.
+msgid "OpenGL could not be activated for the 3D view, so it cannot be shown."
+msgstr "No s'ha pogut activar l'OpenGL per a la vista 3D, de manera que no es pot mostrar."
+
+# AI Translated
+#. TRN %1% is the name of a graphics card or display adapter as Windows reports it, such as "Microsoft Basic Display Adapter".
+#, boost-format
+msgid "The window is on a display driven by \"%1%\"."
+msgstr "La finestra és en una pantalla controlada per \"%1%\"."
+
+# AI Translated
+msgid "Make sure the display adapter driving this window's display is enabled and its driver is installed and up to date."
+msgstr "Assegureu-vos que l'adaptador de pantalla que controla la pantalla d'aquesta finestra estigui activat i que el seu controlador estigui instal·lat i actualitzat."
+
+# AI Translated
+msgid "If the computer has more than one graphics card, connecting the monitor to another one may help."
+msgstr "Si l'ordinador té més d'una targeta gràfica, connectar el monitor a una altra pot ajudar."
+
+# AI Translated
+msgid "If the problem remains, close any overlay or screen capture software and try again."
+msgstr "Si el problema continua, tanqueu qualsevol programari de superposició o de captura de pantalla i torneu-ho a provar."
+
 msgctxt "Layers"
 msgid "Top"
 msgstr "Superior"
@@ -9619,8 +9644,8 @@ msgid "Span"
 msgstr "Span"
 
 # AI Translated
-msgid "Drives every sliced path. Always tool 0 — use Tool 0 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
-msgstr "Controla totes les trajectòries laminades. Sempre és l'eina 0 — feu servir \"Posició de l'eina 0\" a dalt per triar quina cantonada del llit ocupa. No es pot treure de la graella."
+msgid "Drives every sliced path. Always tool 1 — use Tool 1 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
+msgstr "Controla totes les trajectòries laminades. Sempre és l'eina 1 — feu servir \"Posició de l'eina 1\" a dalt per triar quina cantonada del llit ocupa. No es pot treure de la graella."
 
 # AI Translated
 msgid "Follows the Primary at the firmware level, printing the same paths offset into its own zone."
@@ -10772,6 +10797,11 @@ msgstr "Triangles: %1%\n"
 # AI Translated
 msgid "Use \"Fix Model\" to repair the mesh."
 msgstr "Utilitzeu \"Repara el model\" per reparar la malla."
+
+#. TRN %1%: plate number, %2%: filament number, %3%: filament preset name, %4%: build plate type, such as "Textured PEI Plate"
+#, boost-format
+msgid "Plate %1%: filament %2% (%3%) has a bed temperature of 0 on the %4%. Filament presets use 0 for plates that do not suit the filament; if you did not set it on purpose, choose another plate."
+msgstr ""
 
 #, c-format, boost-format
 msgid "Plate %d: %s is not suggested for use printing filament %s (%s). If you still want to do this print job, please set this filament's bed temperature to a number that is not zero."
@@ -13526,6 +13556,9 @@ msgstr "G-code Final del Filament"
 msgid "Wipe tower parameters"
 msgstr "Paràmetres de la Torre de Purga"
 
+msgid "Prime volume"
+msgstr "Volum de purga"
+
 # AI Translated
 msgid "Multi Filament"
 msgstr "Multifilament"
@@ -13607,6 +13640,14 @@ msgstr "La impressora seleccionada no admet el control de la temperatura de la c
 # AI Translated
 msgid "Set nonzero volumetric speed coefficients before enabling adaptive volumetric speed."
 msgstr "Establiu uns \"Coeficients multinomials de velocitat volumètrica màxima\" diferents de zero abans d'activar \"Velocitat volumètrica adaptativa\"."
+
+# AI Translated
+msgid "Select wipe tower Type 1 in the printer settings to use this setting."
+msgstr "Seleccioneu «Tipus 1» a «Tipus de torre de purga» a la configuració de la impressora per utilitzar aquest ajustament."
+
+# AI Translated
+msgid "Select wipe tower Type 1 on a printer whose extruder holds more than one nozzle to use this setting."
+msgstr "Seleccioneu «Tipus 1» a «Tipus de torre de purga» en una impressora l'extrusor de la qual tingui més d'un broquet per utilitzar aquest ajustament."
 
 # AI Translated
 # Needs human review: Ramming has competing renderings in this catalog (Moldejat de punta, Empenta, embat) and no glossary cell; check the term.
@@ -14138,6 +14179,12 @@ msgid "XHF"
 msgstr "FEA"
 
 # AI Translated
+#. TRN Printer settings extruder tab: the extruder's name, e.g. "Extruder 2", and its nozzle flow tag, e.g. "HF".
+#, c-format, boost-format
+msgid "%s: %s"
+msgstr "%s: %s"
+
+# AI Translated
 msgid "No modifications need to be copied."
 msgstr "No cal copiar cap modificació."
 
@@ -14154,6 +14201,12 @@ msgstr "Modificar els paràmetres de %s"
 #, c-format, boost-format
 msgid "Do you want to modify the following parameters of the %s to that of the %s?"
 msgstr "Voleu modificar els paràmetres següents de %s perquè coincideixin amb els de %s?"
+
+# AI Translated
+#. TRN %1% is the extruder (or nozzle variant) the values are copied from, %2% the list of those they are copied to, as the switch names them, e.g. "T2 HF, T3 HF".
+#, boost-format
+msgid "Do you want to copy the following parameters of %1% to %2%?"
+msgstr "Voleu copiar els paràmetres següents de %1% a %2%?"
 
 msgid "Click to reset current value and attach to the global value."
 msgstr "Feu clic per esborrar el valor actual i agafar el valor global."
@@ -14303,6 +14356,18 @@ msgid ""
 msgstr ""
 "\n"
 "Podeu descartar els valors predefinits que heu modificat o transferir els valors modificats al nou projecte"
+
+# AI Translated
+msgid "Click the compare button to see the full value."
+msgstr "Feu clic al botó de comparació per veure el valor complet."
+
+# AI Translated
+msgid "Process settings"
+msgstr "Configuració del Procés"
+
+# AI Translated
+msgid "Compare the full values"
+msgstr "Comparar els valors complets"
 
 msgid "Extruder count"
 msgstr "Nombre d'extrusors"
@@ -15050,10 +15115,6 @@ msgstr "Obrir fitxer de certificat CA"
 msgid "HTTPS CA file is optional. It is only needed if you use HTTPS with a self-signed certificate."
 msgstr "El fitxer HTTPS CA és opcional. Només es necessita si uses HTTPS amb un certificat autosignat."
 
-# AI Translated
-msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
-msgstr "Aquest sistema utilitza certificats HTTPS del magatzem de certificats o clauer del sistema. Per utilitzar un fitxer CA personalitzat, importeu-lo allà."
-
 msgid "Printer model"
 msgstr "Model d'impressora"
 
@@ -15072,6 +15133,10 @@ msgstr "Connecta"
 
 msgid "Manual Setup"
 msgstr "Configuració manual"
+
+# AI Translated
+msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
+msgstr "Aquest sistema utilitza certificats HTTPS del magatzem de certificats o clauer del sistema. Per utilitzar un fitxer CA personalitzat, importeu-lo allà."
 
 msgid "IP and Access Code Verified! You may close the window"
 msgstr "IP i Codi d'Accés verificats! Podeu tancar la finestra"
@@ -15555,13 +15620,13 @@ msgid "Multi-color prints in IDEX/IQEX parallel modes require a Span tool on the
 msgstr "Les impressions multicolor en els modes paral·lels IDEX/IQEX requereixen una eina Span al pòrtic de l'eina principal — sense ella, el mode no declara cap parella multicolor dins del pòrtic. Reduïu la impressió a un sol filament, canvieu al mode Principal (Primary), o obriu l'editor de modes IDEX/IQEX a la configuració de la impressora i marqueu una eina del pòrtic de l'eina principal com a Span."
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% isn't routed to any tool. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "En aquest mode Span, els colors només els imprimeix %1%, però el filament %2% no està assignat a cap eina. Feu servir filaments assignats a %1%, o canvieu aquesta placa al mode Principal (Primary)."
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number, %3% a tool number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number, %3% a tool number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% is routed to T%3%. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "En aquest mode Span, els colors només els imprimeix %1%, però el filament %2% està assignat a T%3%. Feu servir filaments assignats a %1%, o canvieu aquesta placa al mode Principal (Primary)."
@@ -15638,6 +15703,10 @@ msgid "Prime tower is too close to the clumping detection area. There may be col
 msgstr "La Torre de Purga està massa a prop de l'àrea de detecció d'acumulació. Pot haver-hi col·lisions durant la impressió."
 
 # AI Translated
+msgid "The extruder printable areas share no common area, so the prime tower cannot be printed.\n"
+msgstr "Les àrees imprimibles dels extrusors no tenen cap àrea comuna, de manera que la Torre de Purga no es pot imprimir.\n"
+
+# AI Translated
 msgid "Prime tower is partially outside the printable area, and it cannot be printed.\n"
 msgstr "La Torre de Purga està parcialment fora de l'àrea imprimible, i no es pot imprimir.\n"
 
@@ -15652,6 +15721,22 @@ msgstr "Rang de temperatura de broquet recomanat no vàlid. El límit inferior h
 # AI Translated
 msgid "If you still want to print, you can enable the option in Preferences / Control / Slicing / Remove mixed temperature restriction."
 msgstr "Si tot i així voleu imprimir, podeu activar l'opció a Preferències / Control / Laminat / Eliminar la restricció de temperatures mixtes."
+
+msgid "A prime tower requires that all objects have the same layer height."
+msgstr "La Torre de Purga requereix que tots els objectes tinguin les mateixes alçades de capa"
+
+# AI Translated
+msgid "A prime tower requires that all objects are printed over the same number of raft layers."
+msgstr "La Torre de Purga requereix que tots els objectes s'imprimeixin sobre el mateix nombre de capes del rai."
+
+msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
+msgstr "La torre de neteja només s'admet per a diversos objectes si s'imprimeixen amb el mateix support_top_z_distance"
+
+msgid "A prime tower requires that all objects are sliced with the same layer height."
+msgstr "La Torre de Purga requereix que tots els objectes estiguin laminats amb les mateixes alçades de capa."
+
+msgid "The prime tower is only supported if all objects have the same variable layer height."
+msgstr "La Torre de Purga només està suportat si tots els objectes tenen la mateixa alçada variable de capa"
 
 msgid "No extrusions under current settings."
 msgstr "No hi ha extrusions a la configuració actual."
@@ -15790,22 +15875,6 @@ msgstr "La Torre de Purga no està suportada quan l'Alçada de Capa Adaptativa e
 
 msgid "A prime tower requires any “support gap” to be a multiple of layer height."
 msgstr "La Torre de Purga requereix que el \"distància de suport\" sigui múltiple de l'alçada de capa"
-
-msgid "A prime tower requires that all objects have the same layer height."
-msgstr "La Torre de Purga requereix que tots els objectes tinguin les mateixes alçades de capa"
-
-# AI Translated
-msgid "A prime tower requires that all objects are printed over the same number of raft layers."
-msgstr "La Torre de Purga requereix que tots els objectes s'imprimeixin sobre el mateix nombre de capes del rai."
-
-msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
-msgstr "La torre de neteja només s'admet per a diversos objectes si s'imprimeixen amb el mateix support_top_z_distance"
-
-msgid "A prime tower requires that all objects are sliced with the same layer height."
-msgstr "La Torre de Purga requereix que tots els objectes estiguin laminats amb les mateixes alçades de capa."
-
-msgid "The prime tower is only supported if all objects have the same variable layer height."
-msgstr "La Torre de Purga només està suportat si tots els objectes tenen la mateixa alçada variable de capa"
 
 msgid "One or more object were assigned an extruder that the printer does not have."
 msgstr "Un o més objectes han estat assignats a un extrusor inexistent."
@@ -20698,12 +20767,12 @@ msgid "Number of independent toolheads per gantry along X. 2 for IDEX-style."
 msgstr "Nombre de capçals independents per pòrtic al llarg de X. 2 per a l'estil IDEX."
 
 # AI Translated
-msgid "Tool 0 Position"
-msgstr "Posició de l'eina 0"
+msgid "Tool 1 Position"
+msgstr "Posició de l'eina 1"
 
 # AI Translated
-msgid "Physical position on the bed where tool T0 (index 0) is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
-msgstr "Posició física al llit on es troba l'eina T0 (índex 0). Determina com es corresponen els índexs de les eines amb les zones del llit. En configuracions d'un sol pòrtic (IDEX) només importa esquerra/dreta; en configuracions de doble pòrtic (IQEX) es poden seleccionar les quatre cantonades (frontal = Y menor / a prop de l'operador, posterior = Y major / part del darrere de la màquina)."
+msgid "Physical position on the bed where tool T1 is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
+msgstr "Posició física al llit on es troba l'eina T1. Determina com es corresponen els índexs de les eines amb les zones del llit. En configuracions d'un sol pòrtic (IDEX) només importa esquerra/dreta; en configuracions de doble pòrtic (IQEX) es poden seleccionar les quatre cantonades (frontal = Y menor / a prop de l'operador, posterior = Y major / part del darrere de la màquina)."
 
 # AI Translated
 msgid "Nozzle Clearance X"
@@ -21632,9 +21701,6 @@ msgstr "Multiplicador de purga (mode ràpid)"
 # AI Translated
 msgid "The flush multiplier used in fast purge mode."
 msgstr "El multiplicador de purga utilitzat en el mode de purga ràpida."
-
-msgid "Prime volume"
-msgstr "Volum de purga"
 
 msgid "This is the volume of material to prime the extruder with on the tower."
 msgstr "El volum de material que l'extrusora ha de descarregar a la Torre de Purga."
@@ -24946,6 +25012,11 @@ msgid "Enable IFS"
 msgstr "Activar l'IFS"
 
 # AI Translated
+# Needs human review: Checkbox in the Flashforge send dialog that turns on the Creator 5 firmware's own flow calibration before the print; check the wording against the printer's own name for it.
+msgid "Flow calibration"
+msgstr "Calibratge del flux"
+
+# AI Translated
 #, c-format, boost-format
 msgid "Detected %d IFS slot on printer."
 msgid_plural "Detected %d IFS slots on printer."
@@ -25540,14 +25611,8 @@ msgstr ""
 "Conjunt predefinit de filaments de l'usuari.\n"
 "Es pot compartir amb els altres."
 
-msgid "Only display printers with changes to printer, filament, and process presets are displayed."
-msgstr "Mostrar només els noms de les impressores amb canvis als perfils d'impressora, filament i processament."
-
 msgid "Only display the filament names with changes to filament presets."
 msgstr "Mostrar només els noms dels filaments amb canvis en els perfils de filament."
-
-msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
-msgstr "Només es mostraran els noms de les impressores amb perfils d'impressora d'usuari i cada perfil que trieu s'exportarà com a fitxer zip."
 
 msgid ""
 "Only the filament names with user filament presets will be displayed,\n"
@@ -28965,6 +29030,18 @@ msgid "Constraints"
 msgstr "Restriccions"
 
 # AI Translated
+msgid "No constraints yet"
+msgstr "Encara no hi ha restriccions"
+
+# AI Translated
+msgid "Zoom to selection"
+msgstr "Zoom a la selecció"
+
+# AI Translated
+msgid "Delete constraint"
+msgstr "Suprimir la restricció"
+
+# AI Translated
 msgid "Feature tree"
 msgstr "Arbre d'operacions"
 
@@ -28997,10 +29074,6 @@ msgstr "Moure avall"
 # AI Translated
 msgid "Show / hide"
 msgstr "Mostrar / amagar"
-
-# AI Translated
-msgid "Zoom to selection"
-msgstr "Zoom a la selecció"
 
 # AI Translated
 msgid "Check interference — find overlapping bodies"
@@ -29181,6 +29254,12 @@ msgstr[1] "%d graus de llibertat"
 #, c-format, boost-format
 msgid "Sketch %d"
 msgstr "Esbós %d"
+
+# AI Translated
+#. TRN %1% is the name of the sketch being edited, as its Feature tree row shows it.
+#, boost-format
+msgid "Editing: %1%   ·   N = look normal to the plane   ·   Confirm or Cancel in the toolbar"
+msgstr "Editant: %1%   ·   N = mirar perpendicular al pla   ·   Confirmar o Cancel·lar a la barra d'eines"
 
 # AI Translated
 #, c-format, boost-format
@@ -29883,8 +29962,8 @@ msgid "  ·  Esc goes back to Select"
 msgstr "  ·  Esc torna a Seleccionar"
 
 # AI Translated
-msgid "  ·  click a constraint badge to remove it"
-msgstr "  ·  feu clic a la insígnia d'una restricció per eliminar-la"
+msgid "  ·  click a constraint badge to select it"
+msgstr "  ·  feu clic a la insígnia d'una restricció per seleccionar-la"
 
 # AI Translated
 #, c-format, boost-format
@@ -30350,12 +30429,10 @@ msgid "Constraints (%d)"
 msgstr "Restriccions (%d)"
 
 # AI Translated
-msgid "No constraints yet"
-msgstr "Encara no hi ha restriccions"
-
-# AI Translated
-msgid "Delete constraint"
-msgstr "Suprimir la restricció"
+#. TRN Design tab status line. %1% names the selected sketch constraint, e.g. "Horizontal E0·P0 — E0·P1".
+#, boost-format
+msgid "%1% selected — Delete removes it"
+msgstr "%1% seleccionada — Supr l'elimina"
 
 # AI Translated
 msgid "Constraint deleted"
@@ -39061,351 +39138,11 @@ msgstr ""
 "Sabíeu que quan imprimiu materials propensos a deformar-se, com ara l'ABS, augmentar adequadament la temperatura del llit pot reduir la probabilitat de deformació?"
 
 # AI Translated
-#~ msgid "Subdivision mesh"
-#~ msgstr "Subdivisió de la malla"
+#~ msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
+#~ msgstr "Desactiveu el mode \"Gerro en Espiral\" i establiu \"Capes de la carcassa inferior\" en un valor superior a zero per editar \"Gruix mínim de la carcassa inferior\"."
 
-# AI Translated
-#~ msgid "Updates are available for your OrcaCloud plugins."
-#~ msgstr "Hi ha actualitzacions disponibles per als vostres connectors d'OrcaCloud."
+#~ msgid "Only display printers with changes to printer, filament, and process presets are displayed."
+#~ msgstr "Mostrar només els noms de les impressores amb canvis als perfils d'impressora, filament i processament."
 
-# AI Translated
-#~ msgid "Some imported objects contain modifiers or parts with individual settings. They are shown as assemblies so that these settings remain visible."
-#~ msgstr "Alguns objectes importats contenen modificadors o peces amb configuració individual. Es mostren com a muntatges perquè aquesta configuració continuï sent visible."
-
-# AI Translated
-#~ msgid "Geometry import"
-#~ msgstr "Importació de geometria"
-
-# AI Translated
-#~ msgid "Files"
-#~ msgstr "Fitxers"
-
-# AI Translated
-#~ msgid "Folder paths"
-#~ msgstr "Rutes de carpetes"
-
-# AI Translated
-#~ msgid "File import"
-#~ msgstr "Importació de fitxers"
-
-# AI Translated
-#~ msgid "Ask how to handle unsupported characters in imported names"
-#~ msgstr "Pregunta com gestionar els caràcters no compatibles dels noms importats"
-
-# AI Translated
-#~ msgid "Show the removal or replacement choices when original names contain unsupported characters."
-#~ msgstr "Mostra les opcions d'eliminació o substitució quan els noms originals contenen caràcters no compatibles."
-
-# AI Translated
-#~ msgid "3MF import"
-#~ msgstr "Importació 3MF"
-
-# AI Translated
-#~ msgid "Show options when importing"
-#~ msgstr "Mostra opcions en importar"
-
-# AI Translated
-#~ msgid "Show original-name and sorting options when importing a 3MF without project settings into the current project."
-#~ msgstr "Mostra les opcions de nom original i d'ordenació en importar un 3MF sense configuració de projecte al projecte actual."
-
-# AI Translated
-#~ msgid "Keep original names"
-#~ msgstr "Conserva els noms originals"
-
-# AI Translated
-#~ msgid "Use the body names stored in the imported file when it contains them."
-#~ msgstr "Utilitza els noms de cos desats al fitxer importat, si en conté."
-
-# AI Translated
-#~ msgid "STEP import"
-#~ msgstr "Importació STEP"
-
-# AI Translated
-#~ msgid "Linear deflection"
-#~ msgstr "Deflexió lineal"
-
-# AI Translated
-#~ msgid "Angle deflection"
-#~ msgstr "Deflexió angular"
-
-# AI Translated
-#~ msgid "Split into multiple objects"
-#~ msgstr "Separa en diversos objectes"
-
-# AI Translated
-#~ msgid ""
-#~ "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
-#~ "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
-#~ "Default: enabled."
-#~ msgstr ""
-#~ "Si s'activa, les formes compound i compsolid dels fitxers STEP importats se separen en diversos objectes.\n"
-#~ "S'utilitza com a valor per defecte al quadre de diàleg d'importació, o directament quan aquest està desactivat.\n"
-#~ "Per defecte: activat."
-
-# AI Translated
-#~ msgid "AMF import"
-#~ msgstr "Importació AMF"
-
-# AI Translated
-#~ msgid "Show body grouping, original-name and sorting options when importing geometry into the current project."
-#~ msgstr "Mostra les opcions d'agrupació de cossos, de nom original i d'ordenació en importar geometria al projecte actual."
-
-# AI Translated
-#~ msgid "DRC export"
-#~ msgstr "Exportació DRC"
-
-#~ msgid "Behaviour"
-#~ msgstr "Comportament"
-
-# AI Translated
-#~ msgid "Speed dial"
-#~ msgstr "Accés ràpid"
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% is printed later than its place in the object list, to avoid a collision."
-#~ msgstr "%1% s'imprimeix més tard del que li correspon per la seva posició a la llista d'objectes, per evitar una col·lisió."
-
-# AI Translated
-#, boost-format
-#~ msgid "Spiral vase mode needs no sparse infill, one wall loop and no top shell layers, but the object %1% uses other values, so it will not print as a continuous spiral."
-#~ msgstr "El mode \"Gerro en Espiral\" necessita un sol bucle de perímetre, sense farciment poc dens ni capes de carcassa superior, però l'objecte %1% utilitza altres valors, de manera que no s'imprimirà com una espiral contínua."
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The Adaptive Pressure Advance model of filament %1% contains invalid values.\n"
-#~ "%2%"
-#~ msgstr ""
-#~ "El model de Pressure Advance adaptatiu del filament %1% conté valors no vàlids.\n"
-#~ "%2%"
-
-# AI Translated
-#~ msgid "Used filament types"
-#~ msgstr "Tipus de filament utilitzats"
-
-# AI Translated
-#~ msgid "Underscore-separated list of all filament types used during the print."
-#~ msgstr "Llista de tots els tipus de filament utilitzats durant la impressió, separats per guions baixos."
-
-# AI Translated
-#~ msgid "Loads each body of a multi-body part separately. Needed to keep the bodies' original names."
-#~ msgstr "Carrega per separat cada cos d'una peça amb diversos cossos. Necessari per conservar els noms originals dels cossos."
-
-# AI Translated
-#~ msgid "Load as an assembly"
-#~ msgstr "Carrega com a muntatge"
-
-# AI Translated
-#~ msgid "Load as a single object (can be split later)"
-#~ msgstr "Carrega com a objecte únic (es pot separar més tard)"
-
-# AI Translated
-#~ msgid "The original bodies and names are kept inside the object. Use Split to parts to show them as separate parts."
-#~ msgstr "Els cossos i els noms originals es conserven dins de l'objecte. Utilitzeu \"Separar en peces\" per mostrar-los com a peces separades."
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. Needs Split compound for parts with several bodies."
-#~ msgstr "Utilitza els noms de cos desats al fitxer, si n'hi ha. Cal \"Divideix compostos\" per a les peces amb diversos cossos."
-
-# AI Translated
-#~ msgid "Sort parts by name"
-#~ msgstr "Ordena les peces per nom"
-
-# AI Translated
-#~ msgid "Sort the parts inside each imported assembly in the object list. This does not change the order used for slicing. Available when Keep original names is on."
-#~ msgstr "Ordena les peces de cada muntatge importat a la llista d'objectes. Això no canvia l'ordre utilitzat per laminar. Disponible quan \"Conserva els noms originals\" està activat."
-
-# AI Translated
-#~ msgid "Don't ask again"
-#~ msgstr "No tornis a preguntar"
-
-# AI Translated
-#~ msgid "Save these choices and apply them without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "Desa aquestes opcions i les aplica sense preguntar la propera vegada. Podeu tornar a mostrar aquest quadre de diàleg a Preferències."
-
-# AI Translated
-#~ msgid "3MF geometry import options"
-#~ msgstr "Opcions d'importació de geometria 3MF"
-
-# AI Translated
-#~ msgid "AMF geometry import options"
-#~ msgstr "Opcions d'importació de geometria AMF"
-
-# AI Translated
-#~ msgid "Choose how to name and order the parts of this file."
-#~ msgstr "Trieu com anomenar i ordenar les peces d'aquest fitxer."
-
-# AI Translated
-#~ msgid "Choose how to load the bodies in this file."
-#~ msgstr "Trieu com carregar els cossos d'aquest fitxer."
-
-# AI Translated
-#~ msgid "Load as separate objects"
-#~ msgstr "Carrega com a objectes separats"
-
-# AI Translated
-#~ msgid "Each object in the file is loaded on its own, as OrcaSlicer always loaded AMF files."
-#~ msgstr "Cada objecte del fitxer es carrega per separat, tal com OrcaSlicer sempre ha carregat els fitxers AMF."
-
-# AI Translated
-#~ msgid "The bodies of each group in the file become parts of one object, in their relative positions."
-#~ msgstr "Els cossos de cada grup del fitxer es converteixen en peces d'un sol objecte, en les seves posicions relatives."
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. When disabled, the usual OrcaSlicer names are used; existing project names are kept."
-#~ msgstr "Utilitza els noms de cos desats al fitxer, si n'hi ha. Si està desactivat, s'utilitzen els noms habituals d'OrcaSlicer; els noms de projecte existents es conserven."
-
-# AI Translated
-#~ msgid "Use these choices as defaults next time. The dialog still opens."
-#~ msgstr "Utilitza aquestes opcions com a valors per defecte la propera vegada. El quadre de diàleg es continuarà obrint."
-
-# AI Translated
-#~ msgid "A name in the file is not valid Unicode. The geometry was not imported."
-#~ msgstr "Un nom del fitxer no és Unicode vàlid. La geometria no s'ha importat."
-
-# AI Translated
-#~ msgid "Invalid name"
-#~ msgstr "Nom no vàlid"
-
-# AI Translated
-#~ msgid "Unsupported characters in names"
-#~ msgstr "Caràcters no compatibles als noms"
-
-# AI Translated
-#~ msgid "Some original names contain characters that OrcaSlicer cannot use. Choose how to change them before importing."
-#~ msgstr "Alguns noms originals contenen caràcters que OrcaSlicer no pot utilitzar. Trieu com canviar-los abans d'importar."
-
-# AI Translated
-#~ msgid "Remove unsupported characters"
-#~ msgstr "Elimina els caràcters no compatibles"
-
-# AI Translated
-#~ msgid "Replace with:"
-#~ msgstr "Substitueix per:"
-
-# AI Translated
-#~ msgid "Each unsupported character is replaced with this text. It may be longer than one character."
-#~ msgstr "Cada caràcter no compatible se substitueix per aquest text. Pot tenir més d'un caràcter."
-
-# AI Translated
-#~ msgid "Use this rule as the default next time. The dialog still opens."
-#~ msgstr "Utilitza aquesta regla com a valor per defecte la propera vegada. El quadre de diàleg es continuarà obrint."
-
-# AI Translated
-#~ msgid "Save this rule and apply it without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "Desa aquesta regla i l'aplica sense preguntar la propera vegada. Podeu tornar a mostrar aquest quadre de diàleg a Preferències."
-
-# AI Translated
-#~ msgid "Enter a non-empty replacement containing only supported characters, or choose removal."
-#~ msgstr "Introduïu un text de substitució que no estigui buit i que només contingui caràcters compatibles, o trieu l'eliminació."
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% → %2%"
-#~ msgstr "%1% → %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1%: %2%"
-#~ msgstr "• %1%: %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1% — %2%: %3%"
-#~ msgstr "• %1% — %2%: %3%"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the preset won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "Els ajustaments següents fan referència a connectors que Orca Slicer no pot identificar en aquest ordinador:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Si deseu igualment, el perfil no conservarà les referències als connectors d'aquests ajustaments. En un altre ordinador, Orca Slicer no sabrà quins connectors oferir, i és possible que els ajustaments no hi funcionin."
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the project won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "Els ajustaments següents fan referència a connectors que Orca Slicer no pot identificar en aquest ordinador:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Si deseu igualment, el projecte no conservarà les referències als connectors d'aquests ajustaments. En un altre ordinador, Orca Slicer no sabrà quins connectors oferir, i és possible que els ajustaments no hi funcionin."
-
-# AI Translated
-#~ msgid "Plugin Not Identified"
-#~ msgstr "Connector no identificat"
-
-# AI Translated
-#~ msgid "Save anyway"
-#~ msgstr "Desar igualment"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The presets being saved refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the presets won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "Els perfils que es desen fan referència a connectors que Orca Slicer no pot identificar en aquest ordinador:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Si deseu igualment, els perfils no conservaran les referències als connectors d'aquests ajustaments. En un altre ordinador, Orca Slicer no sabrà quins connectors oferir, i és possible que els ajustaments no hi funcionin."
-
-# AI Translated
-#~ msgid "Remove from favorites"
-#~ msgstr "Treure dels preferits"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to create the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to create the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "El connector \"%s\" sol·licita crear el fitxer següent:\n"
-#~ "%s"
-#~ msgstr[1] ""
-#~ "El connector \"%s\" sol·licita crear els fitxers següents:\n"
-#~ "%s"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to delete the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to delete the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "El connector \"%s\" sol·licita esborrar el fitxer següent:\n"
-#~ "%s"
-#~ msgstr[1] ""
-#~ "El connector \"%s\" sol·licita esborrar els fitxers següents:\n"
-#~ "%s"
-
-# AI Translated
-#~ msgid "import SVG failed: could not open svg."
-#~ msgstr "ha fallat la importació de l'SVG: no s'ha pogut obrir l'SVG."
-
-# AI Translated
-#~ msgid "import SVG failed: could not parse imported svg data."
-#~ msgstr "ha fallat la importació de l'SVG: no s'han pogut analitzar les dades SVG importades."
+#~ msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
+#~ msgstr "Només es mostraran els noms de les impressores amb perfils d'impressora d'usuari i cada perfil que trieu s'exportarà com a fitxer zip."

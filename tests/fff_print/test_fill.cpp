@@ -25,6 +25,7 @@
 #include <numeric>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -40,6 +41,7 @@
 #include "libslic3r/Fill/FillGyroid.hpp"
 #include "libslic3r/Fill/AdaptiveInfillField.hpp"
 #include "libslic3r/Flow.hpp"
+#include "libslic3r/GCodeReader.hpp"
 #include "libslic3r/Geometry.hpp"
 #include "libslic3r/IntersectionPoints.hpp"
 #include "libslic3r/Layer.hpp"
@@ -2096,6 +2098,63 @@ TEST_CASE("Adaptive infill of a modifier leaves the density of the other regions
     CHECK(unmatched_between_prints(print, print_dense, erInternalInfill, {rect(58, 3, 67, 27)}) < 0.02);
 }
 
+TEST_CASE("Sparse infill of a modifier is extruded at the modifier's flow ratio", "[Fill][Regression]")
+{
+    const bool other_flow_ratios = GENERATE(false, true);
+    CAPTURE(other_flow_ratios);
+    auto config = DynamicPrintConfig::full_print_config();
+    config.set_deserialize_strict({{"set_other_flow_ratios", other_flow_ratios},
+                                   {"sparse_infill_flow_ratio", 1},
+                                   {"sparse_infill_pattern", "rectilinear"},
+                                   {"sparse_infill_density", "20%"},
+                                   {"top_shell_layers", 0},
+                                   {"bottom_shell_layers", 0},
+                                   {"top_shell_thickness", 0},
+                                   {"bottom_shell_thickness", 0},
+                                   {"layer_height", 0.2},
+                                   {"initial_layer_print_height", 0.2},
+                                   {"use_relative_e_distances", 1},
+                                   {"enable_arc_fitting", "disabled"}});
+    // Orca: A modifier over the right half (x > 15) of a 30 mm cube changes only the sparse infill flow ratio,
+    // so its fill would otherwise share the left half's.
+    constexpr double modifier_ratio = 1.5;
+    DynamicPrintConfig modifier_config;
+    modifier_config.set_deserialize_strict({{"sparse_infill_flow_ratio", modifier_ratio}});
+    TriangleMesh modifier = make_cube(20, 40, 10);
+    modifier.translate(15, -5, -2);
+    Print print;
+    Model model;
+    Slic3r::Test::init_print({make_cube(30, 30, 4)}, print, model, config, nullptr, false);
+    model.objects.front()->add_volume(std::move(modifier), ModelVolumeType::PARAMETER_MODIFIER, false)->config.apply(modifier_config);
+    print.apply(model, config);
+    const std::string gcode = Slic3r::Test::gcode(print);
+
+    // Orca: E per mm of the sparse infill moves left (0) and right (1) of the modifier's edge, 2 mm clear of it,
+    // above the first layer, whose own line width and flow ratio apply to all of it.
+    std::array<double, 2> length{0., 0.}, extruded{0., 0.};
+    bool sparse = false;
+    GCodeReader reader;
+    reader.apply_config(config);
+    reader.parse_buffer(gcode, [&](GCodeReader &self, const GCodeReader::GCodeLine &line) {
+        const std::string_view comment = line.comment();
+        if (comment.rfind("TYPE:", 0) == 0)
+            sparse = comment == "TYPE:Sparse infill";
+        // Orca: Unretractions extrude in place and belong to neither side.
+        if (!sparse || !line.extruding(self) || line.dist_XY(self) <= 0.f || self.z() < 0.3)
+            return;
+        const double x_min = std::min(self.x(), line.new_X(self)), x_max = std::max(self.x(), line.new_X(self));
+        if (x_max >= 13. && x_min <= 17.)
+            return;
+        const size_t side = x_min > 17.;
+        length[side] += line.dist_XY(self);
+        extruded[side] += line.dist_E(self);
+    });
+    REQUIRE(length[0] > 0.);
+    REQUIRE(length[1] > 0.);
+    const double expected = other_flow_ratios ? modifier_ratio : 1.;
+    CHECK_THAT((extruded[1] / length[1]) / (extruded[0] / length[0]), Catch::Matchers::WithinRel(expected, 0.01));
+}
+
 // Length of the sparse infill of the first object over the layers with print_z in [z_min, z_max], inside clip.
 static double sparse_infill_length(const Print &print, coordf_t z_min, coordf_t z_max, const Polygons &clip)
 {
@@ -2393,38 +2452,75 @@ TEST_CASE("Adaptive TPMS infill of a region matches the infill of a larger regio
     }
 }
 
-TEST_CASE("TPMS infill lines do not end where the rings of the pattern start", "[Fill][Regression]")
+TEST_CASE("Infill lines do not end where the rings of the pattern start", "[Fill][Regression]")
 {
-    // Marching squares patterns are closed rings, starting anywhere along their lines.
-    const auto [pattern, mode, optimized] = GENERATE(table<InfillPattern, AdaptiveInfillMode, bool>(
-        {{ipGyroid, AdaptiveInfillMode::DistanceWarp, false},
-         {ipTpmsD, AdaptiveInfillMode::DistanceWarp, false},
-         {ipTpmsFK, AdaptiveInfillMode::DistanceWarp, false},
-         {ipTpmsFK, AdaptiveInfillMode::Disabled, false},
-         {ipGyroid, AdaptiveInfillMode::Disabled, true}}));
-    const int multiline = GENERATE(1, 2);
-    CAPTURE(pattern, mode, optimized, multiline);
+    // Marching squares patterns and multiline outlines are closed rings, starting anywhere along their lines.
+    const auto [pattern, mode, optimized, first_multiline] = GENERATE(table<InfillPattern, AdaptiveInfillMode, bool, int>(
+        {{ipGyroid, AdaptiveInfillMode::DistanceWarp, false, 1},
+         {ipTpmsD, AdaptiveInfillMode::DistanceWarp, false, 1},
+         {ipTpmsFK, AdaptiveInfillMode::DistanceWarp, false, 1},
+         {ipTpmsFK, AdaptiveInfillMode::Disabled, false, 1},
+         {ipGyroid, AdaptiveInfillMode::Disabled, true, 1},
+         {ipGyroid, AdaptiveInfillMode::Disabled, false, 2},
+         {ipTpmsD, AdaptiveInfillMode::Disabled, false, 2},
+         {ipHoneycomb, AdaptiveInfillMode::Disabled, false, 2},
+         {ipQuarterCubic, AdaptiveInfillMode::Disabled, false, 2},
+         {ipLateralLattice, AdaptiveInfillMode::Disabled, false, 2},
+         {ipLateralHoneycomb, AdaptiveInfillMode::Disabled, false, 2},
+         {ipRectilinear, AdaptiveInfillMode::Disabled, false, 2},
+         {ipAlignedRectilinear, AdaptiveInfillMode::Disabled, false, 2},
+         {ipGrid, AdaptiveInfillMode::Disabled, false, 2},
+         {ipTriangles, AdaptiveInfillMode::Disabled, false, 2},
+         {ipStars, AdaptiveInfillMode::Disabled, false, 2},
+         {ipCubic, AdaptiveInfillMode::Disabled, false, 2},
+         {ipCrossHatch, AdaptiveInfillMode::Disabled, false, 2},
+         {ipHilbertCurve, AdaptiveInfillMode::Disabled, false, 2}}));
+    const int   multiline = GENERATE(1, 2, 3);
+    const float density   = GENERATE(0.1f, 0.3f);
+    const bool  with_hole = GENERATE(false, true);
+    // A single line of the other patterns is not a ring, and the center line of these two may stop short of the boundary.
+    if (multiline < first_multiline || (multiline == 3 && (pattern == ipCrossHatch || pattern == ipHilbertCurve)))
+        return;
+    CAPTURE(pattern, mode, optimized, multiline, density, with_hole);
 
     // A 60 mm cube, filled with lines connected along the boundary of its 0.45 mm narrower section.
     const double     spacing = 0.45;
     const ExPolygons box{ExPolygon(Points{Point::new_scale(0., 0.), Point::new_scale(60., 0.), Point::new_scale(60., 60.), Point::new_scale(0., 60.)})};
-    std::vector<AdaptiveInfillField::Slice> slices;
-    for (int i = 0; i < 300; ++i)
-        slices.push_back({0.2 * i, 0.2 * (i + 1), &box});
-    const AdaptiveInfillField field(slices, get_extents(box), AdaptiveInfillMode::DistanceWarp, [] {});
-    const AABBTreeLines::LinesDistancer<Line> walls(to_lines(offset_ex(box, -float(scale_(0.5 * spacing)))));
+    ExPolygon        region = box.front();
+    if (with_hole) {
+        Polygon hole = make_circle_num_segments(scale_(10.), 60);
+        hole.translate(Point::new_scale(30., 30.));
+        hole.reverse();
+        region.holes.emplace_back(std::move(hole));
+    }
+    std::unique_ptr<AdaptiveInfillField> field;
+    if (mode != AdaptiveInfillMode::Disabled) {
+        std::vector<AdaptiveInfillField::Slice> slices;
+        for (int i = 0; i < 300; ++i)
+            slices.push_back({0.2 * i, 0.2 * (i + 1), &box});
+        field = std::make_unique<AdaptiveInfillField>(slices, get_extents(box), AdaptiveInfillMode::DistanceWarp, [] {});
+    }
+    const AABBTreeLines::LinesDistancer<Line> walls(to_lines(offset_ex(region, -float(scale_(0.5 * spacing)))));
     auto on_wall = [&walls](const Point &point) { return walls.distance_from_lines<false>(point) < scale_(0.01); };
+    auto runs_between_walls = [&on_wall](const Polyline &path) {
+        for (size_t i = 1; i < path.size(); ++i)
+            if (path.points[i - 1].distance_to(path.points[i]) > scale_(0.1) && on_wall(path.points[i - 1]) && on_wall(path.points[i]))
+                return true;
+        return false;
+    };
 
     for (const double z : {5.1, 12.3, 20.1, 25.3, 28.7, 34.7, 40.1, 47.9, 54.9}) {
         CAPTURE(z);
         std::unique_ptr<Fill> filler(Fill::new_from_type(pattern));
-        filler->spacing = spacing;
-        filler->angle   = float(M_PI / 4.);
-        filler->z       = z;
-        filler->adaptive_infill_field = mode == AdaptiveInfillMode::Disabled ? nullptr : &field;
+        filler->spacing  = spacing;
+        filler->angle    = float(M_PI / 4.);
+        filler->z        = z;
+        filler->layer_id = size_t(std::lround(z / 0.2));
+        filler->adaptive_infill_field = field.get();
 
         FillParams params;
-        params.density                          = 0.3f;
+        params.pattern                          = pattern;
+        params.density                          = density;
         params.multiline                        = multiline;
         params.gyroid_optimized                 = optimized;
         params.adaptive_infill_mode             = mode;
@@ -2432,14 +2528,18 @@ TEST_CASE("TPMS infill lines do not end where the rings of the pattern start", "
         params.adaptive_infill_gradient         = AdaptiveInfillGradient::Linear;
         params.layer_height                     = 0.2;
         params.dont_adjust                      = true;
-        Surface surface(stInternal, box.front());
+        Surface surface(stInternal, region);
         const Polylines paths = filler->fill_surface(&surface, params);
         REQUIRE_FALSE(paths.empty());
 
         for (const Polyline &path : paths)
             if (path.first_point() == path.last_point()) {
-                // An island of the pattern, away from the boundary. Running along it means a ring cut at its start.
-                CHECK(std::none_of(path.points.begin(), path.points.end(), on_wall));
+                // Not a line joined with its duplicate.
+                CHECK(path.size() > 3);
+                // The anchors of a line may meet on the boundary. Away from it this is an island of the pattern, unless
+                // it runs along the boundary, which means a ring cut at its start.
+                if (!on_wall(path.first_point()))
+                    CHECK_FALSE(runs_between_walls(path));
             } else {
                 CHECK(on_wall(path.first_point()));
                 CHECK(on_wall(path.last_point()));

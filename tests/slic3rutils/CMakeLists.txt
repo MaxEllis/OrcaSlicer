@@ -2,26 +2,34 @@ get_filename_component(_TEST_NAME ${CMAKE_CURRENT_LIST_DIR} NAME)
 add_executable(${_TEST_NAME}_tests
     ${_TEST_NAME}_tests_main.cpp
     test_bambu_filament_ids.cpp
+    test_bbl_cert_dir.cpp
     test_bed_exclusion_fields.cpp
     test_cloud_delete_queue.cpp
     test_config_value_formatter.cpp
     test_creality_cfs_match.cpp
     test_creality_print.cpp
     test_dev_mapping.cpp
+    test_dev_extruder_system.cpp
     test_device_access.cpp
     test_moonraker_printer_agent.cpp
+    test_moonraker_filament_sources.cpp
     test_network_discovery.cpp
     test_filament_bitmap_utils.cpp
     test_colour_picker_field.cpp
+    test_field_number_text.cpp
     test_filament_color_picker.cpp
     test_ams_materials_setting.cpp
     test_gcode_preview_colors.cpp
+    test_libvgcode_layers.cpp
     test_device_progress.cpp
     test_device_manager_integration.cpp
     test_web_media_controller.cpp
+    test_part_plate.cpp
     test_scene_raycaster.cpp
     test_scene_benchmark.cpp
+    test_job_worker.cpp
     test_lazy.cpp
+    test_labeled_static_box.cpp
     test_prebuild_queue.cpp
     test_staged_build.cpp
     test_network_versions.cpp

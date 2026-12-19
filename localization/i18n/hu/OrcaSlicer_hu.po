@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orca Slicer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 11:31-0600\n"
+"POT-Creation-Date: 2026-12-13 21:43-0600\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1089,8 +1089,10 @@ msgstr "Vágás után"
 msgid "Cut to parts"
 msgstr "Részekre darabolás"
 
-msgid "Reset cutting plane and remove connectors"
-msgstr "Vágósík visszaállítása és connectorok eltávolítása"
+# AI Translated
+#. TRN: Part assignments are the upper/lower cut groups changed by right-clicking parts.
+msgid "Reset the cutting plane, remove connectors, and clear part assignments."
+msgstr "Vágósík visszaállítása, connectorok eltávolítása és a tárgyak hozzárendelésének törlése."
 
 # AI Translated
 msgid "Reset Cut"
@@ -5512,10 +5514,6 @@ msgid "Disable spiral vase mode and set top shell layers above zero to edit top 
 msgstr "A „Felső héj vastagság” szerkesztéséhez kapcsold ki a „Spirál (váza)” módot, és állítsd a „Felső héj rétegek” értékét nullánál nagyobbra."
 
 # AI Translated
-msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
-msgstr "Az „Alsó héj vastagság” szerkesztéséhez kapcsold ki a „Spirál (váza)” módot, és állítsd az „Alsó héj rétegek” értékét nullánál nagyobbra."
-
-# AI Translated
 msgid "Set default acceleration above zero to edit acceleration for individual extrusion roles."
 msgstr "Az egyes extrudálási szerepek gyorsulásának szerkesztéséhez állítsd az alapértelmezett gyorsulást nullánál nagyobbra."
 
@@ -5778,6 +5776,10 @@ msgstr "A beállítás használatához válaszd a „Ciklikus” értéket a „
 # AI Translated
 msgid "Enable the prime tower and either disable purging in the prime tower or disable single extruder multimaterial mode."
 msgstr "Kapcsold be a törlőtornyot, és kapcsold ki vagy az „Öblítés a törlőtoronyban” lehetőséget, vagy az „Egyextruder Többanyag” módot."
+
+# AI Translated
+msgid "The Type 1 prime tower takes the prime volume from each filament, on its Multimaterial page."
+msgstr "Az 1. típusú törlőtorony az előkészítési mennyiséget minden filament saját Többanyagú nyomtatás oldaláról veszi."
 
 # AI Translated
 msgid "Enable the prime tower to use this setting."
@@ -9218,6 +9220,29 @@ msgstr ""
 msgid "Error loading shaders"
 msgstr "Hiba a shaderek betöltésében"
 
+# AI Translated
+#. TRN The OpenGL context could not be made current, so nothing can be drawn in the 3D view.
+msgid "OpenGL could not be activated for the 3D view, so it cannot be shown."
+msgstr "Az OpenGL nem aktiválható a 3D nézethez, ezért az nem jeleníthető meg."
+
+# AI Translated
+#. TRN %1% is the name of a graphics card or display adapter as Windows reports it, such as "Microsoft Basic Display Adapter".
+#, boost-format
+msgid "The window is on a display driven by \"%1%\"."
+msgstr "Az ablak egy olyan kijelzőn van, amelyet a(z) „%1%” vezérel."
+
+# AI Translated
+msgid "Make sure the display adapter driving this window's display is enabled and its driver is installed and up to date."
+msgstr "Győződj meg róla, hogy az ablak kijelzőjét vezérlő grafikus adapter engedélyezve van, és az illesztőprogramja telepítve van és naprakész."
+
+# AI Translated
+msgid "If the computer has more than one graphics card, connecting the monitor to another one may help."
+msgstr "Ha a számítógépben több videokártya van, segíthet, ha a monitort egy másikra csatlakoztatod."
+
+# AI Translated
+msgid "If the problem remains, close any overlay or screen capture software and try again."
+msgstr "Ha a probléma továbbra is fennáll, zárj be minden overlay- vagy képernyőrögzítő szoftvert, és próbáld újra."
+
 msgctxt "Layers"
 msgid "Top"
 msgstr "Felső"
@@ -9548,8 +9573,8 @@ msgid "Span"
 msgstr "Span"
 
 # AI Translated
-msgid "Drives every sliced path. Always tool 0 — use Tool 0 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
-msgstr "Ez hajt végre minden szeletelt útvonalat. Mindig a 0. szerszám — a fenti \"0. szerszám helyzete\" beállítással választhatod ki, hogy az asztal melyik sarkában legyen. A rácson nem mozgatható."
+msgid "Drives every sliced path. Always tool 1 — use Tool 1 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
+msgstr "Ez hajt végre minden szeletelt útvonalat. Mindig az 1. szerszám — a fenti \"1. szerszám helyzete\" beállítással választhatod ki, hogy az asztal melyik sarkában legyen. A rácson nem mozgatható."
 
 # AI Translated
 msgid "Follows the Primary at the firmware level, printing the same paths offset into its own zone."
@@ -10704,6 +10729,11 @@ msgstr "Háromszögek: %1%\n"
 
 msgid "Use \"Fix Model\" to repair the mesh."
 msgstr "A háló javításához használd a „Modell rögzítése” lehetőséget."
+
+#. TRN %1%: plate number, %2%: filament number, %3%: filament preset name, %4%: build plate type, such as "Textured PEI Plate"
+#, boost-format
+msgid "Plate %1%: filament %2% (%3%) has a bed temperature of 0 on the %4%. Filament presets use 0 for plates that do not suit the filament; if you did not set it on purpose, choose another plate."
+msgstr ""
 
 #, c-format, boost-format
 msgid "Plate %d: %s is not suggested for use printing filament %s (%s). If you still want to do this print job, please set this filament's bed temperature to a number that is not zero."
@@ -13436,6 +13466,9 @@ msgstr "Filament befejező G-code"
 msgid "Wipe tower parameters"
 msgstr "Törlőtorony paraméterek"
 
+msgid "Prime volume"
+msgstr "Előkészítési mennyiség"
+
 msgid "Multi Filament"
 msgstr "Több filament"
 
@@ -13516,6 +13549,14 @@ msgstr "A kiválasztott nyomtató nem támogatja a kamrahőmérséklet-szabályo
 # AI Translated
 msgid "Set nonzero volumetric speed coefficients before enabling adaptive volumetric speed."
 msgstr "Az „Adaptív volumetrikus sebesség” bekapcsolása előtt adj meg nullától eltérő volumetrikus sebességi együtthatókat."
+
+# AI Translated
+msgid "Select wipe tower Type 1 in the printer settings to use this setting."
+msgstr "A beállítás használatához válaszd az „1. típus” értéket a „Törlőtorony típusa” beállításnál a nyomtatóbeállításokban."
+
+# AI Translated
+msgid "Select wipe tower Type 1 on a printer whose extruder holds more than one nozzle to use this setting."
+msgstr "A beállítás használatához válaszd az „1. típus” értéket a „Törlőtorony típusa” beállításnál egy olyan nyomtatón, amelynek extruderében egynél több fúvóka van."
 
 # AI Translated
 msgid "Enable multitool ramming to edit this setting."
@@ -14048,6 +14089,12 @@ msgid "XHF"
 msgstr "XHF"
 
 # AI Translated
+#. TRN Printer settings extruder tab: the extruder's name, e.g. "Extruder 2", and its nozzle flow tag, e.g. "HF".
+#, c-format, boost-format
+msgid "%s: %s"
+msgstr "%s: %s"
+
+# AI Translated
 msgid "No modifications need to be copied."
 msgstr "Nincs másolandó módosítás."
 
@@ -14064,6 +14111,12 @@ msgstr "A(z) %s paramétereinek módosítása"
 #, c-format, boost-format
 msgid "Do you want to modify the following parameters of the %s to that of the %s?"
 msgstr "Módosítani szeretnéd a(z) %s alábbi paramétereit a(z) %s paramétereire?"
+
+# AI Translated
+#. TRN %1% is the extruder (or nozzle variant) the values are copied from, %2% the list of those they are copied to, as the switch names them, e.g. "T2 HF, T3 HF".
+#, boost-format
+msgid "Do you want to copy the following parameters of %1% to %2%?"
+msgstr "Szeretnéd másolni a(z) %1% alábbi paramétereit a(z) %2% paramétereibe?"
 
 msgid "Click to reset current value and attach to the global value."
 msgstr "Kattints ide az érték visszaállításához és a globális érték használatához."
@@ -14209,6 +14262,18 @@ msgid ""
 msgstr ""
 "\n"
 "Elvetheted a módosított előbeállítási értékeket, vagy átviheted a módosított értékeket az új projektbe"
+
+# AI Translated
+msgid "Click the compare button to see the full value."
+msgstr "Kattints az összehasonlítás gombra a teljes érték megtekintéséhez."
+
+# AI Translated
+msgid "Process settings"
+msgstr "Folyamatbeállítások"
+
+# AI Translated
+msgid "Compare the full values"
+msgstr "A teljes értékek összehasonlítása"
 
 msgid "Extruder count"
 msgstr "Extruderek száma"
@@ -14967,10 +15032,6 @@ msgstr "CA tanúsítványfájl megnyitása"
 msgid "HTTPS CA file is optional. It is only needed if you use HTTPS with a self-signed certificate."
 msgstr "A HTTPS CA-fájl nem kötelező. Csak akkor szükséges, ha a HTTPS-t saját aláírású tanúsítvánnyal használod."
 
-# AI Translated
-msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
-msgstr "Ezen a rendszeren a program a rendszer tanúsítványtárolójából vagy kulcstárolójából származó HTTPS-tanúsítványokat használja. Egyéni CA-fájl használatához importáld oda."
-
 msgid "Printer model"
 msgstr "Nyomtatómodell"
 
@@ -14989,6 +15050,10 @@ msgstr "Csatlakozás"
 
 msgid "Manual Setup"
 msgstr "Kézi beállítás"
+
+# AI Translated
+msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
+msgstr "Ezen a rendszeren a program a rendszer tanúsítványtárolójából vagy kulcstárolójából származó HTTPS-tanúsítványokat használja. Egyéni CA-fájl használatához importáld oda."
 
 msgid "IP and Access Code Verified! You may close the window"
 msgstr "IP és hozzáférési kód leellenőrizve! Bezárhatod az ablakot"
@@ -15473,13 +15538,13 @@ msgid "Multi-color prints in IDEX/IQEX parallel modes require a Span tool on the
 msgstr "Az IDEX/IQEX párhuzamos módokban a többszínű nyomtatáshoz Span szerszám szükséges az elsődleges szerszám portálján — enélkül a mód nem jelöl ki portálon belüli többszínű társat. Csökkentsd a nyomtatást egyetlen filamentre, válts elsődleges (Primary) módra, vagy nyisd meg a nyomtatóbeállításokban az IDEX/IQEX módszerkesztőt, és állíts be Span szerepet egy szerszámnak az elsődleges szerszám portálján."
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% isn't routed to any tool. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "Ebben a Span módban a színeket csak a(z) %1% nyomtatja, de a(z) %2%. filament nincs egyetlen szerszámhoz sem irányítva. Használj a(z) %1% szerszámhoz irányított filamenteket, vagy állítsd ezt a tálcát elsődleges (Primary) módra."
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number, %3% a tool number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number, %3% a tool number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% is routed to T%3%. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "Ebben a Span módban a színeket csak a(z) %1% nyomtatja, de a(z) %2%. filament a T%3% szerszámhoz van irányítva. Használj a(z) %1% szerszámhoz irányított filamenteket, vagy állítsd ezt a tálcát elsődleges (Primary) módra."
@@ -15556,6 +15621,10 @@ msgid "Prime tower is too close to the clumping detection area. There may be col
 msgstr "A törlőtorony túl közel van a csomósodásészlelési területhez, a nyomtatás során előfordulhatnak ütközések."
 
 # AI Translated
+msgid "The extruder printable areas share no common area, so the prime tower cannot be printed.\n"
+msgstr "Az extruderek nyomtatható területeinek nincs közös része, ezért a törlőtorony nem nyomtatható ki.\n"
+
+# AI Translated
 msgid "Prime tower is partially outside the printable area, and it cannot be printed.\n"
 msgstr "A törlőtorony részben a nyomtatható területen kívül esik, ezért nem nyomtatható ki.\n"
 
@@ -15567,6 +15636,21 @@ msgstr "Érvénytelen ajánlott fúvóka hőmérséklet-tartomány. Az alsó hat
 
 msgid "If you still want to print, you can enable the option in Preferences / Control / Slicing / Remove mixed temperature restriction."
 msgstr "Ha továbbra is szeretnél nyomtatni, engedélyezheted az opciót itt: Beállítások / Vezérlés / Szeletelés / Vegyes hőmérséklet korlátozás feloldása."
+
+msgid "A prime tower requires that all objects have the same layer height."
+msgstr "A törlőtorony használatához minden objektumnak azonos rétegmagassággal kell rendelkeznie."
+
+msgid "A prime tower requires that all objects are printed over the same number of raft layers."
+msgstr "A törlőtorony használatához minden objektumot azonos számú tutajréteggel kell nyomtatni."
+
+msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
+msgstr "A törlőtorony több objektum esetén csak akkor támogatott, ha azok azonos support_top_z_distance értékkel készülnek."
+
+msgid "A prime tower requires that all objects are sliced with the same layer height."
+msgstr "A törlőtorony használatához minden objektumot azonos rétegmagasságokkal kell szeletelni."
+
+msgid "The prime tower is only supported if all objects have the same variable layer height."
+msgstr "A törlőtorony használatához minden objektumnak azonos változó rétegmagassággal kell rendelkeznie."
 
 msgid "No extrusions under current settings."
 msgstr "A jelenlegi beállításokkal nincsenek extrudálások."
@@ -15706,21 +15790,6 @@ msgstr "A törlőtorony nem támogatott, ha az adaptív rétegmagasság be van k
 
 msgid "A prime tower requires any “support gap” to be a multiple of layer height."
 msgstr "A törlőtorony használatához a \"támaszköznek\" a rétegmagasság többszörösének kell lennie."
-
-msgid "A prime tower requires that all objects have the same layer height."
-msgstr "A törlőtorony használatához minden objektumnak azonos rétegmagassággal kell rendelkeznie."
-
-msgid "A prime tower requires that all objects are printed over the same number of raft layers."
-msgstr "A törlőtorony használatához minden objektumot azonos számú tutajréteggel kell nyomtatni."
-
-msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
-msgstr "A törlőtorony több objektum esetén csak akkor támogatott, ha azok azonos support_top_z_distance értékkel készülnek."
-
-msgid "A prime tower requires that all objects are sliced with the same layer height."
-msgstr "A törlőtorony használatához minden objektumot azonos rétegmagasságokkal kell szeletelni."
-
-msgid "The prime tower is only supported if all objects have the same variable layer height."
-msgstr "A törlőtorony használatához minden objektumnak azonos változó rétegmagassággal kell rendelkeznie."
 
 msgid "One or more object were assigned an extruder that the printer does not have."
 msgstr "Egy vagy több objektum olyan extruderhez lett rendelve, amellyel a nyomtató nem rendelkezik."
@@ -20571,12 +20640,12 @@ msgid "Number of independent toolheads per gantry along X. 2 for IDEX-style."
 msgstr "A független szerszámfejek száma portálonként az X tengely mentén. IDEX típusnál 2."
 
 # AI Translated
-msgid "Tool 0 Position"
-msgstr "0. szerszám helyzete"
+msgid "Tool 1 Position"
+msgstr "1. szerszám helyzete"
 
 # AI Translated
-msgid "Physical position on the bed where tool T0 (index 0) is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
-msgstr "A T0 szerszám (0-s index) fizikai helyzete az asztalon. Meghatározza, hogyan rendelődnek a szerszámindexek az asztal zónáihoz. Egyportálos elrendezésnél (IDEX) csak a bal/jobb számít; kétportálos elrendezésnél (IQEX) mind a négy sarok választható (első = kisebb Y / a kezelő felőli oldal, hátsó = nagyobb Y / a gép hátulja)."
+msgid "Physical position on the bed where tool T1 is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
+msgstr "A T1 szerszám fizikai helyzete az asztalon. Meghatározza, hogyan rendelődnek a szerszámindexek az asztal zónáihoz. Egyportálos elrendezésnél (IDEX) csak a bal/jobb számít; kétportálos elrendezésnél (IQEX) mind a négy sarok választható (első = kisebb Y / a kezelő felőli oldal, hátsó = nagyobb Y / a gép hátulja)."
 
 # AI Translated
 msgid "Nozzle Clearance X"
@@ -21506,9 +21575,6 @@ msgstr "Öblítési szorzó (Gyors mód)"
 # AI Translated
 msgid "The flush multiplier used in fast purge mode."
 msgstr "A gyors öblítési módban használt öblítési szorzó."
-
-msgid "Prime volume"
-msgstr "Előkészítési mennyiség"
 
 msgid "This is the volume of material to prime the extruder with on the tower."
 msgstr "Az extruder toronyban történő előkészítéséhez szükséges anyagmennyiség."
@@ -24795,6 +24861,11 @@ msgid "Enable IFS"
 msgstr "IFS engedélyezése"
 
 # AI Translated
+# Needs human review: Checkbox in the Flashforge send dialog that turns on the Creator 5 firmware's own flow calibration before the print; check the wording against the printer's own name for it.
+msgid "Flow calibration"
+msgstr "Anyagáramlás kalibrálása"
+
+# AI Translated
 #, c-format, boost-format
 msgid "Detected %d IFS slot on printer."
 msgid_plural "Detected %d IFS slots on printer."
@@ -25392,14 +25463,8 @@ msgstr ""
 "Felhasználói filamentbeállítások.\n"
 "Megosztható másokkal."
 
-msgid "Only display printers with changes to printer, filament, and process presets are displayed."
-msgstr "Csak azok a nyomtatók jelennek meg, amelyeknél változtak a nyomtató-, filament- és folyamatbeállítások."
-
 msgid "Only display the filament names with changes to filament presets."
 msgstr "Csak azok a filamentnevek jelennek meg, ahol változtak a filamentbeállítások."
-
-msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
-msgstr "Csak azok a nyomtatónevek jelennek meg, amelyekhez tartoznak felhasználói beállítások. A kiválasztott beállítások ZIP fájlként kerülnek exportálásra."
 
 msgid ""
 "Only the filament names with user filament presets will be displayed,\n"
@@ -28811,6 +28876,18 @@ msgid "Constraints"
 msgstr "Kényszerek"
 
 # AI Translated
+msgid "No constraints yet"
+msgstr "Még nincsenek kényszerek"
+
+# AI Translated
+msgid "Zoom to selection"
+msgstr "Nagyítás a kijelölésre"
+
+# AI Translated
+msgid "Delete constraint"
+msgstr "Kényszer törlése"
+
+# AI Translated
 msgid "Feature tree"
 msgstr "Jellemzőfa"
 
@@ -28843,10 +28920,6 @@ msgstr "Mozgatás lefelé"
 # AI Translated
 msgid "Show / hide"
 msgstr "Megjelenítés / elrejtés"
-
-# AI Translated
-msgid "Zoom to selection"
-msgstr "Nagyítás a kijelölésre"
 
 # AI Translated
 msgid "Check interference — find overlapping bodies"
@@ -29027,6 +29100,12 @@ msgstr[1] "%d szabadságfok"
 #, c-format, boost-format
 msgid "Sketch %d"
 msgstr "Vázlat %d"
+
+# AI Translated
+#. TRN %1% is the name of the sketch being edited, as its Feature tree row shows it.
+#, boost-format
+msgid "Editing: %1%   ·   N = look normal to the plane   ·   Confirm or Cancel in the toolbar"
+msgstr "Szerkesztés: %1%   ·   N = merőleges nézet a síkra   ·   Megerősítés vagy Mégse az eszköztáron"
 
 # AI Translated
 #, c-format, boost-format
@@ -29729,8 +29808,8 @@ msgid "  ·  Esc goes back to Select"
 msgstr "  ·  Esc: vissza a Kijelöléshez"
 
 # AI Translated
-msgid "  ·  click a constraint badge to remove it"
-msgstr "  ·  kattints egy kényszerjelvényre az eltávolításához"
+msgid "  ·  click a constraint badge to select it"
+msgstr "  ·  kattints egy kényszerjelvényre a kijelöléséhez"
 
 # AI Translated
 #, c-format, boost-format
@@ -30196,12 +30275,10 @@ msgid "Constraints (%d)"
 msgstr "Kényszerek (%d)"
 
 # AI Translated
-msgid "No constraints yet"
-msgstr "Még nincsenek kényszerek"
-
-# AI Translated
-msgid "Delete constraint"
-msgstr "Kényszer törlése"
+#. TRN Design tab status line. %1% names the selected sketch constraint, e.g. "Horizontal E0·P0 — E0·P1".
+#, boost-format
+msgid "%1% selected — Delete removes it"
+msgstr "%1% kijelölve — a Delete eltávolítja"
 
 # AI Translated
 msgid "Constraint deleted"
@@ -38930,353 +39007,11 @@ msgstr ""
 "Tudtad, hogy a kunkorodásra hajlamos anyagok (például ABS) nyomtatásakor az asztal hőmérsékletének növelése csökkentheti a kunkorodás valószínűségét?"
 
 # AI Translated
-#~ msgid "Subdivision mesh"
-#~ msgstr "Háló felosztása"
+#~ msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
+#~ msgstr "Az „Alsó héj vastagság” szerkesztéséhez kapcsold ki a „Spirál (váza)” módot, és állítsd az „Alsó héj rétegek” értékét nullánál nagyobbra."
 
-# AI Translated
-#~ msgid "Updates are available for your OrcaCloud plugins."
-#~ msgstr "Frissítések érhetők el az OrcaCloud-bővítményeidhez."
+#~ msgid "Only display printers with changes to printer, filament, and process presets are displayed."
+#~ msgstr "Csak azok a nyomtatók jelennek meg, amelyeknél változtak a nyomtató-, filament- és folyamatbeállítások."
 
-# AI Translated
-#~ msgid "Some imported objects contain modifiers or parts with individual settings. They are shown as assemblies so that these settings remain visible."
-#~ msgstr "Egyes importált objektumok módosítókat vagy egyéni beállításokkal rendelkező tárgyakat tartalmaznak. Összeállításként jelennek meg, hogy ezek a beállítások láthatók maradjanak."
-
-# AI Translated
-#~ msgid "Geometry import"
-#~ msgstr "Geometria importálása"
-
-# AI Translated
-#~ msgid "Files"
-#~ msgstr "Fájlok"
-
-# AI Translated
-#~ msgid "Folder paths"
-#~ msgstr "Mappaútvonalak"
-
-# AI Translated
-#~ msgid "File import"
-#~ msgstr "Fájlok importálása"
-
-# AI Translated
-#~ msgid "Ask how to handle unsupported characters in imported names"
-#~ msgstr "Kérdezzen rá, hogyan kezelje az importált nevekben lévő nem támogatott karaktereket"
-
-# AI Translated
-#~ msgid "Show the removal or replacement choices when original names contain unsupported characters."
-#~ msgstr "Megjeleníti az eltávolítás vagy a csere lehetőségét, ha az eredeti nevek nem támogatott karaktereket tartalmaznak."
-
-# AI Translated
-#~ msgid "3MF import"
-#~ msgstr "3MF importálása"
-
-# AI Translated
-#~ msgid "Show options when importing"
-#~ msgstr "Beállítások megjelenítése importáláskor"
-
-# AI Translated
-#~ msgid "Show original-name and sorting options when importing a 3MF without project settings into the current project."
-#~ msgstr "Megjeleníti az eredeti nevekre és a rendezésre vonatkozó beállításokat, ha projektbeállítások nélküli 3MF fájlt importálsz az aktuális projektbe."
-
-# AI Translated
-#~ msgid "Keep original names"
-#~ msgstr "Eredeti nevek megtartása"
-
-# AI Translated
-#~ msgid "Use the body names stored in the imported file when it contains them."
-#~ msgstr "Az importált fájlban tárolt testneveket használja, ha a fájl tartalmaz ilyeneket."
-
-# AI Translated
-#~ msgid "STEP import"
-#~ msgstr "STEP importálása"
-
-# AI Translated
-#~ msgid "Linear deflection"
-#~ msgstr "Lineáris eltérés"
-
-# AI Translated
-#~ msgid "Angle deflection"
-#~ msgstr "Szögeltérés"
-
-# AI Translated
-#~ msgid "Split into multiple objects"
-#~ msgstr "Felosztás több objektumra"
-
-# AI Translated
-#~ msgid ""
-#~ "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
-#~ "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
-#~ "Default: enabled."
-#~ msgstr ""
-#~ "Ha be van kapcsolva, az importált STEP fájlokban lévő compound és compsolid alakzatok több objektumra lesznek felosztva.\n"
-#~ "Az importálási párbeszédablak alapértelmezett értékeként, illetve közvetlenül akkor használatos, ha az importálási párbeszédablak ki van kapcsolva.\n"
-#~ "Alapértelmezett: bekapcsolva."
-
-# AI Translated
-#~ msgid "AMF import"
-#~ msgstr "AMF importálása"
-
-# AI Translated
-#~ msgid "Show body grouping, original-name and sorting options when importing geometry into the current project."
-#~ msgstr "Megjeleníti a testek csoportosítására, az eredeti nevekre és a rendezésre vonatkozó beállításokat, ha geometriát importálsz az aktuális projektbe."
-
-# AI Translated
-#~ msgid "DRC export"
-#~ msgstr "DRC exportálása"
-
-#~ msgid "Behaviour"
-#~ msgstr "Viselkedés"
-
-# AI Translated
-#~ msgid "Speed dial"
-#~ msgstr "Gyorsindító"
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% is printed later than its place in the object list, to avoid a collision."
-#~ msgstr "A(z) %1% az ütközés elkerülése érdekében az objektumlistában elfoglalt helyénél később kerül nyomtatásra."
-
-# AI Translated
-#, boost-format
-#~ msgid "Spiral vase mode needs no sparse infill, one wall loop and no top shell layers, but the object %1% uses other values, so it will not print as a continuous spiral."
-#~ msgstr "A „Spirál (váza)” mód kitöltés nélkül, egyetlen falhurokkal és felső héjrétegek nélkül működik, de a(z) %1% objektum más értékeket használ, ezért nem folytonos spirálként lesz kinyomtatva."
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The Adaptive Pressure Advance model of filament %1% contains invalid values.\n"
-#~ "%2%"
-#~ msgstr ""
-#~ "A(z) %1% filament adaptív Pressure Advance modellje érvénytelen értékeket tartalmaz.\n"
-#~ "%2%"
-
-# AI Translated
-#~ msgid "Used filament types"
-#~ msgstr "Használt filamenttípusok"
-
-# AI Translated
-#~ msgid "Underscore-separated list of all filament types used during the print."
-#~ msgstr "A nyomtatás során használt összes filamenttípus aláhúzásjellel elválasztott listája."
-
-# AI Translated
-#~ msgid "Loads each body of a multi-body part separately. Needed to keep the bodies' original names."
-#~ msgstr "A több testből álló tárgyak minden testét külön tölti be. Szükséges a testek eredeti nevének megtartásához."
-
-# AI Translated
-#~ msgid "Load as an assembly"
-#~ msgstr "Betöltés összeállításként"
-
-# AI Translated
-#~ msgid "Load as a single object (can be split later)"
-#~ msgstr "Betöltés egyetlen objektumként (később felosztható)"
-
-# AI Translated
-#~ msgid "The original bodies and names are kept inside the object. Use Split to parts to show them as separate parts."
-#~ msgstr "Az eredeti testek és nevek az objektumon belül maradnak. A „Felosztás tárgyakra” funkcióval külön tárgyakként jeleníthetők meg."
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. Needs Split compound for parts with several bodies."
-#~ msgstr "A fájlban tárolt testneveket használja, ha vannak ilyenek. A több testből álló tárgyakhoz az „Összetett testek felosztása” szükséges."
-
-# AI Translated
-#~ msgid "Sort parts by name"
-#~ msgstr "Tárgyak rendezése név szerint"
-
-# AI Translated
-#~ msgid "Sort the parts inside each imported assembly in the object list. This does not change the order used for slicing. Available when Keep original names is on."
-#~ msgstr "Rendezi a tárgyakat az egyes importált összeállításokon belül az objektumlistában. Ez nem változtatja meg a szeleteléshez használt sorrendet. Akkor érhető el, ha az „Eredeti nevek megtartása” be van kapcsolva."
-
-# AI Translated
-#~ msgid "Don't ask again"
-#~ msgstr "Ne kérdezz újra"
-
-# AI Translated
-#~ msgid "Save these choices and apply them without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "Elmenti ezeket a választásokat, és legközelebb kérdés nélkül alkalmazza őket. Ez a párbeszédablak a Beállításokban újra megjeleníthető."
-
-# AI Translated
-#~ msgid "3MF geometry import options"
-#~ msgstr "3MF geometria importálási beállításai"
-
-# AI Translated
-#~ msgid "AMF geometry import options"
-#~ msgstr "AMF geometria importálási beállításai"
-
-# AI Translated
-#~ msgid "Choose how to name and order the parts of this file."
-#~ msgstr "Válaszd ki, hogyan legyenek elnevezve és sorba rendezve a fájl tárgyai."
-
-# AI Translated
-#~ msgid "Choose how to load the bodies in this file."
-#~ msgstr "Válaszd ki, hogyan töltődjenek be a fájlban lévő testek."
-
-# AI Translated
-#~ msgid "Load as separate objects"
-#~ msgstr "Betöltés külön objektumokként"
-
-# AI Translated
-#~ msgid "Each object in the file is loaded on its own, as OrcaSlicer always loaded AMF files."
-#~ msgstr "A fájl minden objektuma külön töltődik be, ahogy az OrcaSlicer mindig is betöltötte az AMF fájlokat."
-
-# AI Translated
-#~ msgid "The bodies of each group in the file become parts of one object, in their relative positions."
-#~ msgstr "A fájl egyes csoportjainak testei egy objektum tárgyaivá válnak, megtartva egymáshoz viszonyított helyzetüket."
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. When disabled, the usual OrcaSlicer names are used; existing project names are kept."
-#~ msgstr "A fájlban tárolt testneveket használja, ha vannak ilyenek. Kikapcsolva a szokásos OrcaSlicer-nevek lesznek használva; a projekt meglévő nevei megmaradnak."
-
-# AI Translated
-#~ msgid "Use these choices as defaults next time. The dialog still opens."
-#~ msgstr "Legközelebb ezeket a választásokat használja alapértelmezettként. A párbeszédablak ettől még megnyílik."
-
-# AI Translated
-#~ msgid "A name in the file is not valid Unicode. The geometry was not imported."
-#~ msgstr "A fájlban lévő egyik név nem érvényes Unicode. A geometria nem lett importálva."
-
-# AI Translated
-#~ msgid "Invalid name"
-#~ msgstr "Érvénytelen név"
-
-# AI Translated
-#~ msgid "Unsupported characters in names"
-#~ msgstr "Nem támogatott karakterek a nevekben"
-
-# AI Translated
-#~ msgid "Some original names contain characters that OrcaSlicer cannot use. Choose how to change them before importing."
-#~ msgstr "Egyes eredeti nevek olyan karaktereket tartalmaznak, amelyeket az OrcaSlicer nem tud használni. Importálás előtt válaszd ki, hogyan módosuljanak."
-
-# AI Translated
-#~ msgid "Remove unsupported characters"
-#~ msgstr "Nem támogatott karakterek eltávolítása"
-
-# AI Translated
-#~ msgid "Replace with:"
-#~ msgstr "Csere erre:"
-
-# AI Translated
-#~ msgid "Each unsupported character is replaced with this text. It may be longer than one character."
-#~ msgstr "Minden nem támogatott karakter erre a szövegre lesz cserélve. A szöveg egy karakternél hosszabb is lehet."
-
-# AI Translated
-#~ msgid "Use this rule as the default next time. The dialog still opens."
-#~ msgstr "Legközelebb ezt a szabályt használja alapértelmezettként. A párbeszédablak ettől még megnyílik."
-
-# AI Translated
-#~ msgid "Save this rule and apply it without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "Elmenti ezt a szabályt, és legközelebb kérdés nélkül alkalmazza. Ez a párbeszédablak a Beállításokban újra megjeleníthető."
-
-# AI Translated
-#~ msgid "Enter a non-empty replacement containing only supported characters, or choose removal."
-#~ msgstr "Adj meg egy nem üres helyettesítő szöveget, amely csak támogatott karaktereket tartalmaz, vagy válaszd az eltávolítást."
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% → %2%"
-#~ msgstr "%1% → %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1%: %2%"
-#~ msgstr "• %1%: %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1% — %2%: %3%"
-#~ msgstr "• %1% – %2%: %3%"
-
-# AI Translated
-# Needs human review: 'Beállítás' renders both the preset (glossary) and the settings it holds; check the sentence reads unambiguously.
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the preset won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "Az alábbi beállítások olyan bővítményekre hivatkoznak, amelyeket az Orca Slicer nem tud azonosítani ezen a számítógépen:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Ha mégis mented, a mentett beállítás nem őrzi meg ezeknek a beállításoknak a bővítményhivatkozásait. Egy másik számítógépen az Orca Slicer nem fogja tudni, mely bővítményeket ajánlja fel, és előfordulhat, hogy a beállítások ott nem működnek."
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the project won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "Az alábbi beállítások olyan bővítményekre hivatkoznak, amelyeket az Orca Slicer nem tud azonosítani ezen a számítógépen:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Ha mégis mented, a projekt nem őrzi meg ezeknek a beállításoknak a bővítményhivatkozásait. Egy másik számítógépen az Orca Slicer nem fogja tudni, mely bővítményeket ajánlja fel, és előfordulhat, hogy a beállítások ott nem működnek."
-
-# AI Translated
-#~ msgid "Plugin Not Identified"
-#~ msgstr "Azonosítatlan bővítmény"
-
-# AI Translated
-#~ msgid "Save anyway"
-#~ msgstr "Mentés mindenképp"
-
-# AI Translated
-# Needs human review: 'Beállítás' renders both the presets (glossary) and the settings they hold; check the sentence reads unambiguously.
-#, boost-format
-#~ msgid ""
-#~ "The presets being saved refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the presets won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "A mentendő beállítások olyan bővítményekre hivatkoznak, amelyeket az Orca Slicer nem tud azonosítani ezen a számítógépen:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "Ha mégis mented őket, nem őrzik meg a felsorolt beállítások bővítményhivatkozásait. Egy másik számítógépen az Orca Slicer nem fogja tudni, mely bővítményeket ajánlja fel, és előfordulhat, hogy a beállítások ott nem működnek."
-
-# AI Translated
-#~ msgid "Remove from favorites"
-#~ msgstr "Eltávolítás a kedvencek közül"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to create the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to create the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "A(z) \"%s\" bővítmény a következő fájl létrehozását kéri:\n"
-#~ "%s"
-#~ msgstr[1] ""
-#~ "A(z) \"%s\" bővítmény a következő fájlok létrehozását kéri:\n"
-#~ "%s"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to delete the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to delete the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "A(z) \"%s\" bővítmény a következő fájl törlését kéri:\n"
-#~ "%s"
-#~ msgstr[1] ""
-#~ "A(z) \"%s\" bővítmény a következő fájlok törlését kéri:\n"
-#~ "%s"
-
-# AI Translated
-#~ msgid "import SVG failed: could not open svg."
-#~ msgstr "Az svg importálása sikertelen: az svg nem nyitható meg."
-
-# AI Translated
-#~ msgid "import SVG failed: could not parse imported svg data."
-#~ msgstr "Az svg importálása sikertelen: az importált svg-adatok nem dolgozhatók fel."
+#~ msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
+#~ msgstr "Csak azok a nyomtatónevek jelennek meg, amelyekhez tartoznak felhasználói beállítások. A kiválasztott beállítások ZIP fájlként kerülnek exportálásra."

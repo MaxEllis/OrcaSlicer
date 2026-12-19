@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orca Slicer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 11:31-0600\n"
+"POT-Creation-Date: 2026-12-13 21:43-0600\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1133,8 +1133,10 @@ msgstr "カット後"
 msgid "Cut to parts"
 msgstr "パーツに分割"
 
-msgid "Reset cutting plane and remove connectors"
-msgstr "カット面をリセットし、コネクターを削除"
+# AI Translated
+#. TRN: Part assignments are the upper/lower cut groups changed by right-clicking parts.
+msgid "Reset the cutting plane, remove connectors, and clear part assignments."
+msgstr "カット面をリセットし、コネクターを削除し、パーツの割り当てを解除。"
 
 # AI Translated
 msgid "Reset Cut"
@@ -5700,10 +5702,6 @@ msgid "Disable spiral vase mode and set top shell layers above zero to edit top 
 msgstr "「上面厚さ」を編集するには、スパイラルモードを無効にし、「上面層数」を0より大きい値に設定してください。"
 
 # AI Translated
-msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
-msgstr "「底面厚さ」を編集するには、スパイラルモードを無効にし、「底面層数」を0より大きい値に設定してください。"
-
-# AI Translated
 msgid "Set default acceleration above zero to edit acceleration for individual extrusion roles."
 msgstr "押出ロールごとの加速度を編集するには、「通常造形」の加速度を0より大きい値に設定してください。"
 
@@ -5975,6 +5973,11 @@ msgstr "この設定を使用するには、「ツール交換の順序」で「
 # Needs human review: Unsettled glossary term (⚠) "Prime tower / Wipe tower": this entry uses "プライムタワー"; align it once the term is settled.
 msgid "Enable the prime tower and either disable purging in the prime tower or disable single extruder multimaterial mode."
 msgstr "プライムタワーを有効にし、「プライムタワーでフラッシュ」とシングル押出機・マルチマテリアルモードのどちらかを無効にしてください。"
+
+# AI Translated
+# Needs human review: The glossary cell for Prime tower / Wipe tower is unsettled; this follows the catalog's existing wording.
+msgid "The Type 1 prime tower takes the prime volume from each filament, on its Multimaterial page."
+msgstr "タイプ1のプライムタワーは、各フィラメントのマルチマテリアルページにあるプライム量を使用します。"
 
 # AI Translated
 # Needs human review: Unsettled glossary term (⚠) "Prime tower / Wipe tower": this entry uses "プライムタワー"; align it once the term is settled.
@@ -9491,6 +9494,29 @@ msgid "Error loading shaders"
 msgstr "シェーダーの読込みにエラーが発生しました"
 
 # AI Translated
+#. TRN The OpenGL context could not be made current, so nothing can be drawn in the 3D view.
+msgid "OpenGL could not be activated for the 3D view, so it cannot be shown."
+msgstr "3DビューでOpenGLを有効にできなかったため、表示できません。"
+
+# AI Translated
+#. TRN %1% is the name of a graphics card or display adapter as Windows reports it, such as "Microsoft Basic Display Adapter".
+#, boost-format
+msgid "The window is on a display driven by \"%1%\"."
+msgstr "このウィンドウは「%1%」が制御するディスプレイ上にあります。"
+
+# AI Translated
+msgid "Make sure the display adapter driving this window's display is enabled and its driver is installed and up to date."
+msgstr "このウィンドウのディスプレイを制御しているディスプレイアダプターが有効で、そのドライバーがインストールされ最新であることを確認してください。"
+
+# AI Translated
+msgid "If the computer has more than one graphics card, connecting the monitor to another one may help."
+msgstr "コンピューターに複数のグラフィックカードがある場合は、モニターを別のカードに接続すると解決することがあります。"
+
+# AI Translated
+msgid "If the problem remains, close any overlay or screen capture software and try again."
+msgstr "問題が解決しない場合は、オーバーレイや画面キャプチャのソフトウェアをすべて閉じてから、もう一度お試しください。"
+
+# AI Translated
 # Needs human review: Rewrote a person's translation: Top shell layers named トップ (camera/alignment sense) while its pair Bottom is 底面
 msgctxt "Layers"
 msgid "Top"
@@ -9828,8 +9854,8 @@ msgid "Span"
 msgstr "Span"
 
 # AI Translated
-msgid "Drives every sliced path. Always tool 0 — use Tool 0 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
-msgstr "スライスされたすべてのパスを実行します。常にツール0です。ベッドのどの隅に配置するかは、上の「ツール0の位置」で選択します。グリッドから移動することはできません。"
+msgid "Drives every sliced path. Always tool 1 — use Tool 1 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
+msgstr "スライスされたすべてのパスを実行します。常にツール1です。ベッドのどの隅に配置するかは、上の「ツール1の位置」で選択します。グリッドから移動することはできません。"
 
 # AI Translated
 msgid "Follows the Primary at the firmware level, printing the same paths offset into its own zone."
@@ -11002,6 +11028,11 @@ msgstr "三角形: %1% 個\n"
 # AI Translated
 msgid "Use \"Fix Model\" to repair the mesh."
 msgstr "メッシュを修復するには「モデルを修復」を使用してください。"
+
+#. TRN %1%: plate number, %2%: filament number, %3%: filament preset name, %4%: build plate type, such as "Textured PEI Plate"
+#, boost-format
+msgid "Plate %1%: filament %2% (%3%) has a bed temperature of 0 on the %4%. Filament presets use 0 for plates that do not suit the filament; if you did not set it on purpose, choose another plate."
+msgstr ""
 
 #, c-format, boost-format
 msgid "Plate %d: %s is not suggested for use printing filament %s (%s). If you still want to do this print job, please set this filament's bed temperature to a number that is not zero."
@@ -13811,6 +13842,9 @@ msgstr "フィラメント終了G-code"
 msgid "Wipe tower parameters"
 msgstr "ワイプタワーのパラメータ"
 
+msgid "Prime volume"
+msgstr "プライム量"
+
 msgid "Multi Filament"
 msgstr "マルチフィラメント"
 
@@ -13898,6 +13932,16 @@ msgstr "選択したプリンターは庫内温度の制御に対応していま
 # AI Translated
 msgid "Set nonzero volumetric speed coefficients before enabling adaptive volumetric speed."
 msgstr "アダプティブ体積速度を有効にする前に、「最大体積速度の多項式係数」を0以外の値に設定してください。"
+
+# AI Translated
+# Needs human review: The glossary cell for Prime tower / Wipe tower is unsettled; this follows the catalog's existing wording.
+msgid "Select wipe tower Type 1 in the printer settings to use this setting."
+msgstr "この設定を使用するには、プリンター設定で「ワイプタワータイプ」を「タイプ1」にしてください。"
+
+# AI Translated
+# Needs human review: The glossary cell for Prime tower / Wipe tower is unsettled; this follows the catalog's existing wording.
+msgid "Select wipe tower Type 1 on a printer whose extruder holds more than one nozzle to use this setting."
+msgstr "この設定を使用するには、押出機に複数のノズルがあるプリンターで「ワイプタワータイプ」を「タイプ1」にしてください。"
 
 # AI Translated
 msgid "Enable multitool ramming to edit this setting."
@@ -14443,6 +14487,12 @@ msgid "XHF"
 msgstr "XHF"
 
 # AI Translated
+#. TRN Printer settings extruder tab: the extruder's name, e.g. "Extruder 2", and its nozzle flow tag, e.g. "HF".
+#, c-format, boost-format
+msgid "%s: %s"
+msgstr "%s: %s"
+
+# AI Translated
 msgid "No modifications need to be copied."
 msgstr "コピーが必要な変更はありません。"
 
@@ -14459,6 +14509,12 @@ msgstr "%sのパラメータを変更"
 #, c-format, boost-format
 msgid "Do you want to modify the following parameters of the %s to that of the %s?"
 msgstr "%sの以下のパラメータを%sの値に変更しますか？"
+
+# AI Translated
+#. TRN %1% is the extruder (or nozzle variant) the values are copied from, %2% the list of those they are copied to, as the switch names them, e.g. "T2 HF, T3 HF".
+#, boost-format
+msgid "Do you want to copy the following parameters of %1% to %2%?"
+msgstr "%1%の以下のパラメータを%2%にコピーしますか？"
 
 msgid "Click to reset current value and attach to the global value."
 msgstr "現在値をデフォルト値に戻します。"
@@ -14615,6 +14671,18 @@ msgid ""
 msgstr ""
 "\n"
 "変更したプリセットの値を破棄することも、変更した値を新しいプロジェクトに引き継ぐこともできます"
+
+# AI Translated
+msgid "Click the compare button to see the full value."
+msgstr "比較ボタンをクリックすると全文を確認できます。"
+
+# AI Translated
+msgid "Process settings"
+msgstr "プロセス設定"
+
+# AI Translated
+msgid "Compare the full values"
+msgstr "全文を比較"
 
 # AI Translated
 # Needs human review: Rewrote a person's translation: Extruder rendered エクストルーダー instead of the glossary 押出機
@@ -15403,10 +15471,6 @@ msgstr "CA 証明書ファイルを開く"
 msgid "HTTPS CA file is optional. It is only needed if you use HTTPS with a self-signed certificate."
 msgstr "HTTPS CAファイルはオプションです。自己署名証明書を使用する場合のみ必要です。"
 
-# AI Translated
-msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
-msgstr "このシステムでは、システムの証明書ストアまたはキーチェーンのHTTPS証明書を使用します。カスタムCAファイルを使用するには、そこにインポートしてください。"
-
 msgid "Printer model"
 msgstr "プリンターモデル"
 
@@ -15425,6 +15489,10 @@ msgstr "接続"
 
 msgid "Manual Setup"
 msgstr "手動セットアップ"
+
+# AI Translated
+msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
+msgstr "このシステムでは、システムの証明書ストアまたはキーチェーンのHTTPS証明書を使用します。カスタムCAファイルを使用するには、そこにインポートしてください。"
 
 msgid "IP and Access Code Verified! You may close the window"
 msgstr "IPとアクセスコードが確認されました！ウィンドウを閉じてください"
@@ -15921,13 +15989,13 @@ msgid "Multi-color prints in IDEX/IQEX parallel modes require a Span tool on the
 msgstr "IDEX/IQEX並列モードでのマルチカラー印刷には、プライマリのガントリー上にSpanツールが必要です。Spanツールがないと、このモードには同じガントリー内のマルチカラーパートナーが定義されません。印刷を単一のフィラメントにするか、プライマリ (Primary) モードに切り替えるか、プリンター設定のIDEX/IQEXモードエディターを開いてプライマリのガントリー上のツールをSpanに指定してください。"
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% isn't routed to any tool. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "このSpanモードで色を印刷できるのは%1%のみですが、フィラメント%2%はどのツールにも割り当てられていません。%1%に割り当てられたフィラメントを使用するか、このプレートをプライマリ (Primary) モードに切り替えてください。"
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number, %3% a tool number.
+#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number, %3% a tool number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% is routed to T%3%. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "このSpanモードで色を印刷できるのは%1%のみですが、フィラメント%2%はT%3%に割り当てられています。%1%に割り当てられたフィラメントを使用するか、このプレートをプライマリ (Primary) モードに切り替えてください。"
@@ -16010,6 +16078,10 @@ msgid "Prime tower is too close to the clumping detection area. There may be col
 msgstr "プライムタワーがクランピング検出エリアに近すぎます。印刷中に衝突が発生する可能性があります。"
 
 # AI Translated
+msgid "The extruder printable areas share no common area, so the prime tower cannot be printed.\n"
+msgstr "押出機の造形可能領域に共通部分がないため、プライムタワーを印刷できません。\n"
+
+# AI Translated
 # Needs human review: Unsettled glossary term (⚠) "Prime tower / Wipe tower": this entry uses "プライムタワー"; align it once the term is settled.
 msgid "Prime tower is partially outside the printable area, and it cannot be printed.\n"
 msgstr "プライムタワーが造形可能領域から一部はみ出しているため、印刷できません。\n"
@@ -16026,6 +16098,23 @@ msgstr "推奨ノズル温度範囲が無効です。下限は上限より低く
 # Needs human review: The section title "Slicing" shares its msgid with the status "Slicing" (スライス中); this quotes it as スライス.
 msgid "If you still want to print, you can enable the option in Preferences / Control / Slicing / Remove mixed temperature restriction."
 msgstr "それでも印刷する場合は、「設定 / コントロール / スライス / 混合温度制限を解除」のオプションを有効にできます。"
+
+msgid "A prime tower requires that all objects have the same layer height."
+msgstr "プライムタワーを使用するには、全てのオブジェクトが同じ積層ピッチを使う必要があります。"
+
+msgid "A prime tower requires that all objects are printed over the same number of raft layers."
+msgstr "プライムタワーを使用するには、全てのオブジェクトが同じラフト層数を使う必要があります。"
+
+# AI Translated
+# Needs human review: Unsettled glossary term (⚠) "Prime tower / Wipe tower": this entry uses "プライムタワー"; align it once the term is settled.
+msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
+msgstr "プライムタワーは、複数のオブジェクトが同じsupport_top_z_distanceで印刷される場合にのみ対応しています。"
+
+msgid "A prime tower requires that all objects are sliced with the same layer height."
+msgstr "プライムタワーを使用するには、全てのオブジェクトが同じ積層ピッチを使う必要があります。"
+
+msgid "The prime tower is only supported if all objects have the same variable layer height."
+msgstr "プライムタワーを使用するには、全てのオブジェクトが同じ可変積層ピッチを持つ必要があります。"
 
 msgid "No extrusions under current settings."
 msgstr "現在の設定では造形しません。"
@@ -16181,23 +16270,6 @@ msgstr "[アダプティブ積層ピッチ]を使用する時に、プライム�
 
 msgid "A prime tower requires any “support gap” to be a multiple of layer height."
 msgstr "プライムタワーを使用するにはサポートとのギャップが積層ピッチの整数倍である必要があります。"
-
-msgid "A prime tower requires that all objects have the same layer height."
-msgstr "プライムタワーを使用するには、全てのオブジェクトが同じ積層ピッチを使う必要があります。"
-
-msgid "A prime tower requires that all objects are printed over the same number of raft layers."
-msgstr "プライムタワーを使用するには、全てのオブジェクトが同じラフト層数を使う必要があります。"
-
-# AI Translated
-# Needs human review: Unsettled glossary term (⚠) "Prime tower / Wipe tower": this entry uses "プライムタワー"; align it once the term is settled.
-msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
-msgstr "プライムタワーは、複数のオブジェクトが同じsupport_top_z_distanceで印刷される場合にのみ対応しています。"
-
-msgid "A prime tower requires that all objects are sliced with the same layer height."
-msgstr "プライムタワーを使用するには、全てのオブジェクトが同じ積層ピッチを使う必要があります。"
-
-msgid "The prime tower is only supported if all objects have the same variable layer height."
-msgstr "プライムタワーを使用するには、全てのオブジェクトが同じ可変積層ピッチを持つ必要があります。"
 
 msgid "One or more object were assigned an extruder that the printer does not have."
 msgstr "1つ以上のオブジェクトに、プリンターにない押出機が割り当てられました。"
@@ -21489,12 +21561,12 @@ msgid "Number of independent toolheads per gantry along X. 2 for IDEX-style."
 msgstr "X方向に並ぶ、ガントリーあたりの独立したツールヘッドの数です。IDEX方式では2です。"
 
 # AI Translated
-msgid "Tool 0 Position"
-msgstr "ツール0の位置"
+msgid "Tool 1 Position"
+msgstr "ツール1の位置"
 
 # AI Translated
-msgid "Physical position on the bed where tool T0 (index 0) is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
-msgstr "ツールT0 (インデックス0) が配置されているベッド上の物理的な位置です。ツールのインデックスとベッドのゾーンの対応を決定します。シングルガントリー構成 (IDEX) では左右のみが関係し、デュアルガントリー構成 (IQEX) では4隅すべてを選択できます (前 = Yが小さい側 / オペレーター側、後ろ = Yが大きい側 / マシンの奥)。"
+msgid "Physical position on the bed where tool T1 is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
+msgstr "ツールT1が配置されているベッド上の物理的な位置です。ツールのインデックスとベッドのゾーンの対応を決定します。シングルガントリー構成 (IDEX) では左右のみが関係し、デュアルガントリー構成 (IQEX) では4隅すべてを選択できます (前 = Yが小さい側 / オペレーター側、後ろ = Yが大きい側 / マシンの奥)。"
 
 # AI Translated
 msgid "Nozzle Clearance X"
@@ -22495,9 +22567,6 @@ msgstr "フラッシュ倍率 (高速モード)"
 # AI Translated
 msgid "The flush multiplier used in fast purge mode."
 msgstr "高速フラッシュモードで使用するフラッシュ倍率です。"
-
-msgid "Prime volume"
-msgstr "プライム量"
 
 # AI Translated
 # Needs human review: Rewrote a person's translation: described as the flush volume; the setting is the prime volume
@@ -26038,6 +26107,11 @@ msgid "Enable IFS"
 msgstr "IFSを有効化"
 
 # AI Translated
+# Needs human review: Checkbox in the Flashforge send dialog that turns on the Creator 5 firmware's own flow calibration before the print; check the wording against the printer's own name for it.
+msgid "Flow calibration"
+msgstr "流量キャリブレーション"
+
+# AI Translated
 #, c-format, boost-format
 msgid "Detected %d IFS slot on printer."
 msgid_plural "Detected %d IFS slots on printer."
@@ -26645,14 +26719,8 @@ msgstr ""
 "ユーザーのフィラメントプリセット一式です。\n"
 "他のユーザーと共有できます。"
 
-msgid "Only display printers with changes to printer, filament, and process presets are displayed."
-msgstr "プリンタ、フィラメント、プロセスプリセットに変更があるプリンタのみが表示されます。"
-
 msgid "Only display the filament names with changes to filament presets."
 msgstr "フィラメントプリセットを変更したフィラメント名のみを表示します。"
-
-msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
-msgstr "ユーザープリンタプリセットを持つプリンタ名のみが表示され、選択した各プリセットがZIPとしてエクスポートされます。"
 
 msgid ""
 "Only the filament names with user filament presets will be displayed,\n"
@@ -30079,6 +30147,18 @@ msgid "Constraints"
 msgstr "拘束"
 
 # AI Translated
+msgid "No constraints yet"
+msgstr "まだ拘束がありません"
+
+# AI Translated
+msgid "Zoom to selection"
+msgstr "選択項目にズーム"
+
+# AI Translated
+msgid "Delete constraint"
+msgstr "拘束を削除"
+
+# AI Translated
 msgid "Feature tree"
 msgstr "フィーチャーツリー"
 
@@ -30111,10 +30191,6 @@ msgstr "下へ移動"
 # AI Translated
 msgid "Show / hide"
 msgstr "表示 / 非表示"
-
-# AI Translated
-msgid "Zoom to selection"
-msgstr "選択項目にズーム"
 
 # AI Translated
 msgid "Check interference — find overlapping bodies"
@@ -30291,6 +30367,12 @@ msgstr[0] "自由度 %d"
 #, c-format, boost-format
 msgid "Sketch %d"
 msgstr "スケッチ%d"
+
+# AI Translated
+#. TRN %1% is the name of the sketch being edited, as its Feature tree row shows it.
+#, boost-format
+msgid "Editing: %1%   ·   N = look normal to the plane   ·   Confirm or Cancel in the toolbar"
+msgstr "編集中: %1%   ·   N = 平面に垂直に表示   ·   ツールバーで確定または取消し"
 
 # AI Translated
 #, c-format, boost-format
@@ -30982,8 +31064,8 @@ msgid "  ·  Esc goes back to Select"
 msgstr "  ·  Escで選択ツールに戻る"
 
 # AI Translated
-msgid "  ·  click a constraint badge to remove it"
-msgstr "  ·  拘束バッジをクリックして削除"
+msgid "  ·  click a constraint badge to select it"
+msgstr "  ·  拘束バッジをクリックして選択"
 
 # AI Translated
 #, c-format, boost-format
@@ -31446,12 +31528,10 @@ msgid "Constraints (%d)"
 msgstr "拘束 (%d)"
 
 # AI Translated
-msgid "No constraints yet"
-msgstr "まだ拘束がありません"
-
-# AI Translated
-msgid "Delete constraint"
-msgstr "拘束を削除"
+#. TRN Design tab status line. %1% names the selected sketch constraint, e.g. "Horizontal E0·P0 — E0·P1".
+#, boost-format
+msgid "%1% selected — Delete removes it"
+msgstr "%1%を選択中 — Deleteで削除"
 
 # AI Translated
 msgid "Constraint deleted"
@@ -40144,345 +40224,11 @@ msgstr ""
 "ABSのような反りやすい素材を印刷する場合、ヒートベッドの温度を適切に上げることで、反りが発生する確率を下げることができることをご存知ですか？"
 
 # AI Translated
-#~ msgid "Subdivision mesh"
-#~ msgstr "メッシュを細分化"
+#~ msgid "Disable spiral vase mode and set bottom shell layers above zero to edit bottom shell thickness."
+#~ msgstr "「底面厚さ」を編集するには、スパイラルモードを無効にし、「底面層数」を0より大きい値に設定してください。"
 
-# AI Translated
-#~ msgid "Updates are available for your OrcaCloud plugins."
-#~ msgstr "OrcaCloudプラグインの更新があります。"
+#~ msgid "Only display printers with changes to printer, filament, and process presets are displayed."
+#~ msgstr "プリンタ、フィラメント、プロセスプリセットに変更があるプリンタのみが表示されます。"
 
-# AI Translated
-#~ msgid "Some imported objects contain modifiers or parts with individual settings. They are shown as assemblies so that these settings remain visible."
-#~ msgstr "インポートした一部のオブジェクトには、個別の設定を持つモディファイアまたはパーツが含まれています。これらの設定を確認できるよう、アセンブリとして表示されます。"
-
-# AI Translated
-#~ msgid "Geometry import"
-#~ msgstr "ジオメトリのインポート"
-
-# AI Translated
-#~ msgid "Files"
-#~ msgstr "ファイル"
-
-# AI Translated
-#~ msgid "Folder paths"
-#~ msgstr "フォルダパス"
-
-# AI Translated
-#~ msgid "File import"
-#~ msgstr "ファイルのインポート"
-
-# AI Translated
-#~ msgid "Ask how to handle unsupported characters in imported names"
-#~ msgstr "インポートした名前に含まれる非対応の文字の処理方法を確認する"
-
-# AI Translated
-#~ msgid "Show the removal or replacement choices when original names contain unsupported characters."
-#~ msgstr "元の名前に非対応の文字が含まれている場合に、削除または置換の選択肢を表示します。"
-
-# AI Translated
-#~ msgid "3MF import"
-#~ msgstr "3MFのインポート"
-
-# AI Translated
-#~ msgid "Show options when importing"
-#~ msgstr "インポート時にオプションを表示"
-
-# AI Translated
-#~ msgid "Show original-name and sorting options when importing a 3MF without project settings into the current project."
-#~ msgstr "プロジェクト設定のない3MFを現在のプロジェクトにインポートするときに、元の名前と並べ替えのオプションを表示します。"
-
-# AI Translated
-#~ msgid "Keep original names"
-#~ msgstr "元の名前を保持"
-
-# AI Translated
-#~ msgid "Use the body names stored in the imported file when it contains them."
-#~ msgstr "インポートしたファイルにボディ名が保存されている場合は、その名前を使用します。"
-
-# AI Translated
-#~ msgid "STEP import"
-#~ msgstr "STEPのインポート"
-
-# AI Translated
-#~ msgid "Linear deflection"
-#~ msgstr "線形偏差"
-
-# AI Translated
-#~ msgid "Angle deflection"
-#~ msgstr "角度偏差"
-
-# AI Translated
-#~ msgid "Split into multiple objects"
-#~ msgstr "複数のオブジェクトに分割"
-
-# AI Translated
-#~ msgid ""
-#~ "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
-#~ "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
-#~ "Default: enabled."
-#~ msgstr ""
-#~ "有効にすると、インポートしたSTEPファイル内のコンパウンドおよびコンプソリッド形状が複数のオブジェクトに分割されます。\n"
-#~ "インポートダイアログの初期値として、またはインポートダイアログが無効な場合は直接使用されます。\n"
-#~ "デフォルト: 有効。"
-
-# AI Translated
-#~ msgid "AMF import"
-#~ msgstr "AMFのインポート"
-
-# AI Translated
-#~ msgid "Show body grouping, original-name and sorting options when importing geometry into the current project."
-#~ msgstr "現在のプロジェクトにジオメトリをインポートするときに、ボディのグループ化、元の名前、並べ替えのオプションを表示します。"
-
-# AI Translated
-#~ msgid "DRC export"
-#~ msgstr "DRCのエクスポート"
-
-#~ msgid "Behaviour"
-#~ msgstr "動作"
-
-# AI Translated
-#~ msgid "Speed dial"
-#~ msgstr "スピードダイヤル"
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% is printed later than its place in the object list, to avoid a collision."
-#~ msgstr "衝突を避けるため、%1%はオブジェクトリスト上の順番より後に印刷されます。"
-
-# AI Translated
-#, boost-format
-#~ msgid "Spiral vase mode needs no sparse infill, one wall loop and no top shell layers, but the object %1% uses other values, so it will not print as a continuous spiral."
-#~ msgstr "スパイラルモードにはスパース インフィルなし、壁面層数1、上面層数0が必要ですが、オブジェクト %1% の設定値はこれと異なるため、連続したスパイラルとして造形されません。"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The Adaptive Pressure Advance model of filament %1% contains invalid values.\n"
-#~ "%2%"
-#~ msgstr ""
-#~ "フィラメント%1%のアダプティブPressure Advanceモデルに無効な値が含まれています。\n"
-#~ "%2%"
-
-# AI Translated
-#~ msgid "Used filament types"
-#~ msgstr "使用フィラメントタイプ"
-
-# AI Translated
-#~ msgid "Underscore-separated list of all filament types used during the print."
-#~ msgstr "プリントで使用されるすべてのフィラメントタイプをアンダースコアで区切ったリスト。"
-
-# AI Translated
-#~ msgid "Loads each body of a multi-body part separately. Needed to keep the bodies' original names."
-#~ msgstr "複数のボディを持つパーツの各ボディを個別に読み込みます。ボディの元の名前を保持するために必要です。"
-
-# AI Translated
-#~ msgid "Load as an assembly"
-#~ msgstr "アセンブリとして読み込む"
-
-# AI Translated
-#~ msgid "Load as a single object (can be split later)"
-#~ msgstr "単一のオブジェクトとして読み込む（後で分割可能）"
-
-# AI Translated
-#~ msgid "The original bodies and names are kept inside the object. Use Split to parts to show them as separate parts."
-#~ msgstr "元のボディと名前はオブジェクト内に保持されます。個別のパーツとして表示するには「パーツに分割」を使用してください。"
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. Needs Split compound for parts with several bodies."
-#~ msgstr "ファイルにボディ名が保存されている場合は、その名前を使用します。複数のボディを持つパーツには「コンパウンドを分割」が必要です。"
-
-# AI Translated
-#~ msgid "Sort parts by name"
-#~ msgstr "パーツを名前で並べ替え"
-
-# AI Translated
-#~ msgid "Sort the parts inside each imported assembly in the object list. This does not change the order used for slicing. Available when Keep original names is on."
-#~ msgstr "オブジェクトリスト内で、インポートした各アセンブリのパーツを並べ替えます。スライスに使用される順序は変わりません。「元の名前を保持」が有効な場合に使用できます。"
-
-# AI Translated
-#~ msgid "Don't ask again"
-#~ msgstr "今後は確認しない"
-
-# AI Translated
-#~ msgid "Save these choices and apply them without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "これらの選択を保存し、次回から確認せずに適用します。このダイアログは「設定」から再度表示できます。"
-
-# AI Translated
-#~ msgid "3MF geometry import options"
-#~ msgstr "3MFジオメトリのインポートオプション"
-
-# AI Translated
-#~ msgid "AMF geometry import options"
-#~ msgstr "AMFジオメトリのインポートオプション"
-
-# AI Translated
-#~ msgid "Choose how to name and order the parts of this file."
-#~ msgstr "このファイルのパーツの名前の付け方と並び順を選択してください。"
-
-# AI Translated
-#~ msgid "Choose how to load the bodies in this file."
-#~ msgstr "このファイル内のボディの読み込み方法を選択してください。"
-
-# AI Translated
-#~ msgid "Load as separate objects"
-#~ msgstr "個別のオブジェクトとして読み込む"
-
-# AI Translated
-#~ msgid "Each object in the file is loaded on its own, as OrcaSlicer always loaded AMF files."
-#~ msgstr "ファイル内の各オブジェクトを個別に読み込みます。OrcaSlicerが従来AMFファイルを読み込んできた方法です。"
-
-# AI Translated
-#~ msgid "The bodies of each group in the file become parts of one object, in their relative positions."
-#~ msgstr "ファイル内の各グループのボディが、相対位置を保ったまま1つのオブジェクトのパーツになります。"
-
-# AI Translated
-#~ msgid "Use the body names stored in the file, when there are any. When disabled, the usual OrcaSlicer names are used; existing project names are kept."
-#~ msgstr "ファイルにボディ名が保存されている場合は、その名前を使用します。無効にすると、OrcaSlicerの通常の名前が使用されます。プロジェクトの既存の名前は保持されます。"
-
-# AI Translated
-#~ msgid "Use these choices as defaults next time. The dialog still opens."
-#~ msgstr "次回からこれらの選択をデフォルトとして使用します。ダイアログは引き続き表示されます。"
-
-# AI Translated
-#~ msgid "A name in the file is not valid Unicode. The geometry was not imported."
-#~ msgstr "ファイル内の名前が有効なUnicodeではありません。ジオメトリはインポートされませんでした。"
-
-# AI Translated
-#~ msgid "Invalid name"
-#~ msgstr "無効な名前"
-
-# AI Translated
-#~ msgid "Unsupported characters in names"
-#~ msgstr "名前に含まれる非対応の文字"
-
-# AI Translated
-#~ msgid "Some original names contain characters that OrcaSlicer cannot use. Choose how to change them before importing."
-#~ msgstr "元の名前の一部に、OrcaSlicerで使用できない文字が含まれています。インポートする前に変更方法を選択してください。"
-
-# AI Translated
-#~ msgid "Remove unsupported characters"
-#~ msgstr "非対応の文字を削除"
-
-# AI Translated
-#~ msgid "Replace with:"
-#~ msgstr "次の文字列に置換:"
-
-# AI Translated
-#~ msgid "Each unsupported character is replaced with this text. It may be longer than one character."
-#~ msgstr "非対応の文字はそれぞれこのテキストに置換されます。2文字以上でもかまいません。"
-
-# AI Translated
-#~ msgid "Use this rule as the default next time. The dialog still opens."
-#~ msgstr "次回からこのルールをデフォルトとして使用します。ダイアログは引き続き表示されます。"
-
-# AI Translated
-#~ msgid "Save this rule and apply it without asking next time. You can show this dialog again in Preferences."
-#~ msgstr "このルールを保存し、次回から確認せずに適用します。このダイアログは「設定」から再度表示できます。"
-
-# AI Translated
-#~ msgid "Enter a non-empty replacement containing only supported characters, or choose removal."
-#~ msgstr "対応している文字のみを含む、空でない置換テキストを入力するか、削除を選択してください。"
-
-# AI Translated
-#, boost-format
-#~ msgid "%1% → %2%"
-#~ msgstr "%1% → %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1%: %2%"
-#~ msgstr "• %1%: %2%"
-
-# AI Translated
-#, boost-format
-#~ msgid "• %1% — %2%: %3%"
-#~ msgstr "• %1% — %2%: %3%"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the preset won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "以下の設定は、このコンピューター上でOrca Slicerが識別できないプラグインを参照しています:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "それでも保存すると、プリセットにはこれらの設定のプラグイン参照が保持されません。別のコンピューターではOrca Slicerがどのプラグインを提案すべきか判断できず、設定が機能しない可能性があります。"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the project won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "以下の設定は、このコンピューター上でOrca Slicerが識別できないプラグインを参照しています:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "それでも保存すると、プロジェクトにはこれらの設定のプラグイン参照が保持されません。別のコンピューターではOrca Slicerがどのプラグインを提案すべきか判断できず、設定が機能しない可能性があります。"
-
-# AI Translated
-#~ msgid "Plugin Not Identified"
-#~ msgstr "プラグインを識別できません"
-
-# AI Translated
-#~ msgid "Save anyway"
-#~ msgstr "それでも保存"
-
-# AI Translated
-#, boost-format
-#~ msgid ""
-#~ "The presets being saved refer to plugins Orca Slicer can't identify on this computer:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "If you save anyway, the presets won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
-#~ msgstr ""
-#~ "保存するプリセットは、このコンピューター上でOrca Slicerが識別できないプラグインを参照しています:\n"
-#~ "\n"
-#~ "%1%\n"
-#~ "\n"
-#~ "それでも保存すると、プリセットにはこれらの設定のプラグイン参照が保持されません。別のコンピューターではOrca Slicerがどのプラグインを提案すべきか判断できず、設定が機能しない可能性があります。"
-
-# AI Translated
-#~ msgid "Remove from favorites"
-#~ msgstr "お気に入りから削除"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to create the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to create the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "プラグイン「%s」が以下のファイルの作成を要求しています:\n"
-#~ "%s"
-
-# AI Translated
-#, c-format, boost-format
-#~ msgid ""
-#~ "Plugin \"%s\" is requesting to delete the following file:\n"
-#~ "%s"
-#~ msgid_plural ""
-#~ "Plugin \"%s\" is requesting to delete the following files:\n"
-#~ "%s"
-#~ msgstr[0] ""
-#~ "プラグイン「%s」が以下のファイルの削除を要求しています:\n"
-#~ "%s"
-
-# AI Translated
-#~ msgid "import SVG failed: could not open svg."
-#~ msgstr "SVGのインポートに失敗しました: SVGを開けませんでした。"
-
-# AI Translated
-#~ msgid "import SVG failed: could not parse imported svg data."
-#~ msgstr "SVGのインポートに失敗しました: インポートしたSVGデータを解析できませんでした。"
+#~ msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
+#~ msgstr "ユーザープリンタプリセットを持つプリンタ名のみが表示され、選択した各プリセットがZIPとしてエクスポートされます。"

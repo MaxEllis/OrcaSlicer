@@ -354,6 +354,50 @@ paths:
               example: { error: "last_plate" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "504": { $ref: "#/components/responses/UiTimeout" }
+    put:
+      summary: Rename a plate
+      operationId: renamePlate
+      description: |
+        Sets plate `index`'s name, as the plate's own name box does (an undo step).
+        An empty name clears it. Builds with this route list `plate_name` in capabilities.
+      parameters:
+        - name: index
+          in: path
+          required: true
+          schema: { type: integer, minimum: 0 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 250 }
+      responses:
+        "200":
+          description: Plate renamed (or already had that name).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  renamed: { type: boolean }
+                  plate: { $ref: "#/components/schemas/Plate" }
+        "400":
+          description: name missing, too long or with a line break.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: "name_too_long", max: 250 }
+        "404":
+          description: No plate with that index.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: "unknown_plate", count: 2 }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "504": { $ref: "#/components/responses/UiTimeout" }
   /plates/{index}/select:
     post:
       summary: Make a plate the current one
