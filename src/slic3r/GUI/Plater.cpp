@@ -23002,6 +23002,8 @@ int Plater::select_plate(int plate_index, bool need_slice)
         p->partplate_list.update_slice_context_to_current_plate(p->background_process);
         p->preview->update_gcode_result(p->partplate_list.get_current_slice_result());
         p->update_print_volume_state();
+        // Remote API: /slice/status describes the current plate, also after a switch in the window or by Slice all.
+        RemoteAPI::Controller::slice_state_follows_plate();
 
         PartPlate* part_plate = p->partplate_list.get_curr_plate();
         bool result_valid = part_plate->is_slice_result_valid();

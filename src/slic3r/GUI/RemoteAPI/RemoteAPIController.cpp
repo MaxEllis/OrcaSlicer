@@ -788,6 +788,17 @@ Response Controller::handle_status()
         }
         PartPlateList &plates = plater->get_partplate_list();
         auto plate_valid = plates.get_curr_plate()->is_slice_result_valid();
+        // The warning and error toasts the window has up (the Prepare tab's plate checks among them), except
+        // the Remote API's own.
+        using Level = NotificationManager::NotificationLevel;
+        nlohmann::json notices = nlohmann::json::array();
+        for (const auto &n : plater->get_notification_manager()->active_warnings()) {
+            if (n.type == NotificationType::RemoteAPIChange || n.type == NotificationType::McpPanelClosed) continue;
+            notices.push_back({{"level", n.level == Level::ErrorNotificationLevel          ? "error" :
+                                         n.level == Level::SeriousWarningNotificationLevel ? "serious_warning" :
+                                                                                             "warning"},
+                               {"text", boost::algorithm::trim_copy(n.text)}});
+        }
         return {
             {"app", SLIC3R_APP_NAME},
             // plates: how many there are and which one slice/gcode/render act on.
@@ -813,7 +824,8 @@ Response Controller::handle_status()
                 {"filament", api_dirty_options(bundle->filaments)},
                 {"printer",  api_dirty_options(bundle->printers)}
             }},
-            {"slice_result_valid", plate_valid}
+            {"slice_result_valid", plate_valid},
+            {"notices", notices}
         };
     });
     j["slicing"] = slice_state().state == "slicing";
@@ -2006,6 +2018,54 @@ static void current_plate_slice_stats(nlohmann::json &stats, nlohmann::json &war
                                 {"code", "GCODE_PATH_CONFLICT"},
                                 {"objects", {c._objName1, c._objName2}},
                                 {"z_mm", c._height}}); // the layer number is the G-code viewer's, not in the result
+        }
+        // "A G-code path goes beyond the max print height": the G-code viewer's check, from the same result fields.
+        if (any_path && !res->machine_frame_transform_active && res->printable_height > 0.f &&
+            paths_bbox.max.z() - res->printable_height >= 1e-6)
+            warnings.push_back({{"level", 3},
+                                {"message", "A G-code path goes beyond the max print height."},
+                                {"code", "TOOLPATH_TOO_HIGH"}});
+
+        // The slicing warnings (floating regions, empty layers, ...) reach the window as toasts from the slicing
+        // progress events; the print keeps them in its step states.
+        const Print &print = plates.get_current_fff_print();
+        auto add_step_warnings = [&warnings](const PrintStateBase::StateWithWarnings &st, const PrintObject *po) {
+            for (const PrintStateBase::Warning &w : st.warnings) {
+                if (!w.current) continue;
+                nlohmann::json j = {{"level", w.level == PrintStateBase::WarningLevel::CRITICAL ? 3 : 2},
+                                    {"message", w.message},
+                                    {"code", "SLICING_WARNING"}};
+                if (po != nullptr) j["objects"] = {po->model_object()->name};
+                warnings.push_back(std::move(j));
+            }
+        };
+        for (int s = 0; s < int(psCount); ++s)
+            add_step_warnings(print.step_state_with_warnings(PrintStep(s)), nullptr);
+        for (const PrintObject *po : print.objects())
+            for (int s = 0; s < int(posCount); ++s)
+                add_step_warnings(po->step_state_with_warnings(PrintObjectStep(s)), po);
+
+        // The pre-slice checks' warnings (objects too close, a speed or acceleration over the printer's limit, ...):
+        // the window's ValidateWarning toasts, from Print::validate as Plater runs it.
+        std::vector<StringObjectException> checks;
+        try {
+            print.validate(&checks);
+        } catch (const std::exception &e) {
+            BOOST_LOG_TRIVIAL(warning) << "Remote API: validate for the slice warnings threw: " << e.what();
+        }
+        for (StringObjectException &w : checks) {
+            if (w.string.empty()) continue;
+            wxGetApp().plater()->post_process_string_object_exception(w);
+            nlohmann::json j = {{"level", 2},
+                                {"message", boost::algorithm::trim_copy(w.string)},
+                                {"code", "VALIDATE_WARNING"}};
+            if (!w.opt_key.empty()) j["key"] = w.opt_key;
+            const ModelObject *mo = nullptr;
+            if (auto po = dynamic_cast<const PrintObjectBase *>(w.object)) mo = po->model_object();
+            else if (auto mi = dynamic_cast<const ModelInstance *>(w.object)) mo = mi->get_object();
+            else mo = dynamic_cast<const ModelObject *>(w.object);
+            if (mo != nullptr) j["objects"] = {mo->name};
+            warnings.push_back(std::move(j));
         }
 
         // F14: per-feature (extrusion-role) breakdown for the slice-analytics MCP.

@@ -2244,6 +2244,17 @@ void NotificationManager::close_notification_of_type(const NotificationType type
 	}
 }
 
+std::vector<NotificationManager::ActiveNotice> NotificationManager::active_warnings() const
+{
+	std::vector<ActiveNotice> out;
+	for (const std::unique_ptr<PopNotification> &notification : m_pop_notifications) {
+		const NotificationData &data = notification->get_data();
+		if (!notification->is_finished() && data.level >= NotificationLevel::WarningNotificationLevel)
+			out.push_back({data.type, data.level, data.text1});
+	}
+	return out;
+}
+
 bool NotificationManager::has_notification_of_type(const NotificationType type) const
 {
 	for (const std::unique_ptr<PopNotification> &notification : m_pop_notifications)
