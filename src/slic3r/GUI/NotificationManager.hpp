@@ -373,6 +373,9 @@ public:
 	void close_notification_of_type(const NotificationType type);
 	// True while a notification of this type is on screen (not closed or finished).
 	bool has_notification_of_type(const NotificationType type) const;
+	// Remote API: the warning and error notifications not closed yet, including ones hidden in the current tab.
+	struct ActiveNotice { NotificationType type; NotificationLevel level; std::string text; };
+	std::vector<ActiveNotice> active_warnings() const;
     void remove_notification_of_type(const NotificationType type);
     void clear_all();
 	// Hides warnings in G-code preview. Should be called from plater only when 3d view/ preview is changed

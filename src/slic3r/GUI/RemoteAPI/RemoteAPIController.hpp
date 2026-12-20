@@ -102,7 +102,7 @@ public:
     static bool        delete_user_preset(const std::string &type, const std::string &name);
     // Drops the File > Recent entries that name this file.
     static void forget_recent(const std::string &path_utf8);
-    // /slice/status describes the current plate again (after a restore replaced the project).
+    // /slice/status describes the current plate again (after a restore replaced the project, or a plate switch).
     static void slice_state_follows_plate();
     // POST /project/move undone: moves `moved_to` back to `moved_from` (only onto a free name), with the window,
     // recent list and MCP history following as for the move. "" or an error token (file_not_found, exists,

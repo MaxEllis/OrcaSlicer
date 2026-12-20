@@ -118,9 +118,15 @@ curl -H "X-Api-Token: $TOK" http://localhost:13130/api/v1/status
   "presets": {"printer":"...","print":"...","filaments":["..."]},
   "modified": {"print":["layer_height"],"filament":[],"printer":[]},
   "slice_result_valid": false,
-  "slicing": false
+  "slicing": false,
+  "notices": [ { "level": "warning", "text": "An object is laid over the plate boundaries." } ]
 }
 ```
+`notices` are the warning and error notifications the window has up now, other than the Remote API's own: the
+Prepare tab's plate checks (an object over the plate edge, filament that doesn't suit the bed or nozzle, a prime
+tower outside the plate), the pre-slice checks and the slice's warnings. `level` is `warning`, `serious_warning`
+or `error`. A notification the user closed is gone from the list, and some show only in one tab but are listed
+from either.
 
 ### GET /config
 
@@ -393,6 +399,14 @@ that result still matches the plate: after a later change (a setting, an object,
 current numbers"; `stats` are then the old slice's. The route asks OrcaSlicer's GUI thread for this but never waits
 long: without an answer within 300 ms (a dialog open, say), and while a project loads or the panel restores one,
 the two fields are left out.
+
+`warnings` holds GCodeProcessor's warnings (codes such as `1000C001`) and what the window raises from the slice
+result, each with a `code`: `TOOLPATH_OUTSIDE` (a path beyond the plate), `TOOLPATH_TOO_HIGH` (beyond the max
+print height), `GCODE_PATH_CONFLICT` (two objects' paths cross; with `objects` and `z_mm`), `SLICING_WARNING`
+(a slicing step's warning, such as floating regions or empty layers) and `VALIDATE_WARNING` (a pre-slice check,
+such as objects too close or an acceleration over the printer's limit; with the setting as `key` when it names
+one). The last two carry the object as `objects` when they name one. The route always describes the current plate,
+also after the user switches plates in the window or slices all plates.
 
 ### WS /events
 

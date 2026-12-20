@@ -1032,6 +1032,14 @@ components:
             printer: { type: array, items: { type: string } }
         slice_result_valid: { type: boolean }
         slicing: { type: boolean, description: "True while a slice is in progress." }
+        notices:
+          type: array
+          description: The warning and error notifications the window has up now, other than the Remote API's own.
+          items:
+            type: object
+            properties:
+              level: { type: string, enum: [warning, serious_warning, error] }
+              text: { type: string }
     Plate:
       type: object
       properties:
@@ -1105,7 +1113,15 @@ components:
       properties:
         level: { type: integer }
         message: { type: string }
-        code: { type: string, example: "1000C001" }
+        code:
+          type: string
+          example: "1000C001"
+          description: |
+            GCodeProcessor's code, or TOOLPATH_OUTSIDE, TOOLPATH_TOO_HIGH, GCODE_PATH_CONFLICT, SLICING_WARNING
+            or VALIDATE_WARNING for the warnings the window raises from the slice.
+        objects: { type: array, items: { type: string }, description: "The objects the warning names." }
+        key: { type: string, description: "VALIDATE_WARNING: the setting it names." }
+        z_mm: { type: number, description: "GCODE_PATH_CONFLICT: the height of the conflict." }
     SliceStatus:
       type: object
       properties:
