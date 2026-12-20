@@ -119,6 +119,7 @@
 #include "slic3r/GUI/GLCanvas3D.hpp"
 #include "slic3r/GUI/GLModel.hpp"
 #include "slic3r/GUI/RemoteAPI/McpPanel.hpp"
+#include "slic3r/GUI/RemoteAPI/RemoteAPIController.hpp"
 #include <nlohmann/json.hpp>
 
 class wxFont;
@@ -7040,6 +7041,9 @@ int PartPlateList::select_plate(int index)
         ctx.name = m_plate_list[index]->get_plate_name();
         ctx.index = index;
         fire_lifecycle_event(LifecycleEvent::PlateSelected, ctx);
+        // Remote API: /slice/status describes the current plate, also after a switch in the window or by Slice all.
+        // Deferred: the caller loads that plate's print and result after this returns.
+        wxGetApp().CallAfter([] { RemoteAPI::Controller::slice_state_follows_plate(); });
     }
 
 	return 0;

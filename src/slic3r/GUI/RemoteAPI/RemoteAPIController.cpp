@@ -6031,7 +6031,9 @@ void Controller::forget_recent(const std::string &path_utf8)
 
 void Controller::slice_state_follows_plate()
 {
-    if (g_controller != nullptr) g_controller->sync_slice_state_to_current_plate("slice.plate_changed");
+    // Also runs deferred after a plate switch in the window, which may land while the app closes.
+    if (g_controller != nullptr && !wxGetApp().is_closing() && wxGetApp().plater() != nullptr)
+        g_controller->sync_slice_state_to_current_plate("slice.plate_changed");
 }
 
 std::string Controller::move_project_file_back(const std::string &moved_from, const std::string &moved_to)
