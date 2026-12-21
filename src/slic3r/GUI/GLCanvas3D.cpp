@@ -170,6 +170,7 @@
 #include "libslic3r/SLA/Pad.hpp"
 #include "libslic3r/TextConfiguration.hpp"
 #include "libslic3r/TriangleMesh.hpp"
+#include "libslic3r/TriangleMeshSlicer.hpp" // render_plate_thumbnail: the section cut
 #include "slic3r/GUI/3DBed.hpp"
 #include "slic3r/GUI/FrameProfiler.hpp"
 #include "slic3r/GUI/GLSelectionRectangle.hpp"
@@ -7053,7 +7054,8 @@ static void aim_thumbnail_camera(Camera &camera, const BoundingBoxf3 &box, doubl
 
 bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned int w, unsigned int h,
                                         Camera::ViewAngleType camera_view_angle_type, bool frame_object,
-                                        double yaw_deg, double pitch_deg, double zoom)
+                                        double yaw_deg, double pitch_deg, double zoom,
+                                        bool xray, int section_axis, double section_mm)
 {
     // Remote API: offscreen render of the current plate. Unlike render_thumbnail()
     // (which frames the objects and deliberately skips the bed - see
@@ -7166,7 +7168,46 @@ bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned 
 
         // Models: same draw loop render_thumbnail_internal() uses for its volumes.
         GLShaderProgram *shader = wxGetApp().get_shader("thumbnail");
-        if (shader != nullptr) {
+        if (xray) {
+            // The X-Ray pass reads the global camera, which is ours for this render.
+            _render_xray_volumes();
+        } else if (section_axis >= 0 && section_axis <= 2 && shader != nullptr && m_model != nullptr) {
+            // Section: cut each part on the CPU and close the cut, so the offscreen shader needs no clipping.
+            // The axis is turned onto Z, cut_mesh keeps what lies below section_mm, and the rest is turned back.
+            Transform3d to_z = Transform3d::Identity();
+            if (section_axis == 0) to_z = Geometry::rotation_transform(Vec3d(0., -0.5 * PI, 0.));
+            if (section_axis == 1) to_z = Geometry::rotation_transform(Vec3d(0.5 * PI, 0., 0.));
+            const Transform3d      from_z          = to_z.inverse();
+            std::vector<ColorRGBA> extruder_colors = wxGetApp().plater()->get_extruders_colors();
+            shader->start_using();
+            shader->set_uniform("emission_factor", 0.1f);
+            shader->set_uniform("ban_light", false);
+            shader->set_uniform("view_model_matrix", view_matrix);
+            shader->set_uniform("projection_matrix", projection_matrix);
+            shader->set_uniform("volume_world_matrix", Transform3d::Identity());
+            const Matrix3d view_normal_matrix = view_matrix.matrix().block(0, 0, 3, 3).inverse().transpose();
+            shader->set_uniform("view_normal_matrix", view_normal_matrix);
+            for (GLVolume *vol : m_volumes.volumes) {
+                if (vol == nullptr || vol->is_modifier || vol->is_wipe_tower || vol->volume_idx() < 0 ||
+                    vol->object_idx() >= int(m_model->objects.size()))
+                    continue;
+                const ModelObject *mo = m_model->objects[vol->object_idx()];
+                if (vol->volume_idx() >= int(mo->volumes.size()) || !mo->volumes[vol->volume_idx()]->is_model_part())
+                    continue;
+                indexed_triangle_set its = mo->volumes[vol->volume_idx()]->mesh().its;
+                its_transform(its, to_z * vol->world_matrix());
+                indexed_triangle_set lower;
+                cut_mesh(its, float(section_mm), nullptr, &lower, true);
+                if (lower.indices.empty())
+                    continue;
+                its_transform(lower, from_z);
+                GLModel model;
+                model.init_from(lower);
+                model.set_color(adjust_color_for_rendering(vol->color));
+                model.render(shader);
+            }
+            shader->stop_using();
+        } else if (shader != nullptr) {
             ModelObjectPtrs &      model_objects   = wxGetApp().model().objects;
             std::vector<ColorRGBA> extruder_colors = wxGetApp().plater()->get_extruders_colors();
             shader->start_using();

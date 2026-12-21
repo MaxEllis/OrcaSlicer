@@ -1210,9 +1210,12 @@ public:
     // first-layer footprint are all readable). Returns false on FBO failure.
     // yaw_deg / pitch_deg turn the camera from the chosen view around what it frames (Remote API render_camera);
     // zoom multiplies the framing zoom.
+    // xray: the X-Ray view's see-through bodies. section_axis 0/1/2 (x/y/z, -1 none): everything past
+    // section_mm on that axis is cut away and the cut faces closed, as the Section view shows the inside.
     bool render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned int w, unsigned int h,
                                 Camera::ViewAngleType camera_view_angle_type, bool frame_object,
-                                double yaw_deg = 0., double pitch_deg = 0., double zoom = 1.);
+                                double yaw_deg = 0., double pitch_deg = 0., double zoom = 1.,
+                                bool xray = false, int section_axis = -1, double section_mm = 0.);
     // Offscreen render of the sliced toolpaths (preview) into thumbnail_data.
     // Returns false when no toolpaths are loaded or the FBO cannot be built.
     bool render_gcode_thumbnail(ThumbnailData& thumbnail_data, unsigned int w, unsigned int h,
