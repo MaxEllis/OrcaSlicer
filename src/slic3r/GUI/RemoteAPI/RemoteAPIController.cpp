@@ -8071,7 +8071,9 @@ Response Controller::handle_publish_project(const std::string &body)
     if (in.contains("require_filament_types") && !in["require_filament_types"].is_boolean())
         return { 400, {{"error", "require_filament_types_must_be_boolean"}} };
     const bool types = in.value("require_filament_types", true);
-    nlohmann::json r = run_on_ui([path, keys, types]() -> nlohmann::json {
+    if (in.contains("overwrite") && !in["overwrite"].is_boolean()) return { 400, {{"error", "overwrite_must_be_boolean"}} };
+    const bool overwrite = in.value("overwrite", false);
+    nlohmann::json r = run_on_ui([path, keys, types, overwrite]() -> nlohmann::json {
         auto refuse = [&path](nlohmann::json e) -> nlohmann::json {
             e["path"] = path;
             mcp_refused_reply(mcp_fmt(MCP_T("Publish {name}"), {{"name", mcp_file_name(path)}}), e, "POST /project/publish");
@@ -8079,8 +8081,13 @@ Response Controller::handle_publish_project(const std::string &body)
             return e;
         };
         if (nlohmann::json e = mcp_history_refusal(path); !e.is_null()) return refuse(e);
-        if (!project_file_changes_allowed() && boost::filesystem::exists(path))
-            return refuse({{"error", "file_exists"}, {"detail", "a file is already there; pick a new name"}});
+        // As POST /project/save: replacing a file needs overwrite, and the Preferences box for file changes.
+        if (boost::filesystem::exists(path_from_utf8(path))) {
+            if (!overwrite)
+                return refuse({{"error", "exists"}, {"detail", "a file is already there; pass overwrite:true to replace it"}});
+            if (!project_file_changes_allowed())
+                return refuse({{"error", "blocked_by_remote_api_policy"}, {"detail", k_needs_file_changes}});
+        }
         Plater *plater = wxGetApp().plater();
         if (plater->model().objects.empty()) return refuse({{"error", "empty"}});
         auto *bundle = wxGetApp().preset_bundle;
@@ -8113,7 +8120,11 @@ Response Controller::handle_publish_project(const std::string &body)
         nlohmann::json kj = published;
         return {{"published", true}, {"path", path}, {"keys", kj}, {"filament_types", materials.size()}};
     }, /*timeout_s=*/120);
-    if (r.contains("error")) return { r["error"] == "protected_path" ? 403 : 422, r };
+    if (r.contains("error")) {
+        if (r["error"] == "protected_path" || r["error"] == "blocked_by_remote_api_policy") return { 403, r };
+        if (r["error"] == "exists") return { 409, r };
+        return { 422, r };
+    }
     return { 200, r };
 }
 
