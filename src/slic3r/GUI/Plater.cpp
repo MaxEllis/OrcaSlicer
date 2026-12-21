@@ -15924,9 +15924,12 @@ void Plater::normalize_bed_types(bool multi_bed_changed)
 
     if (overrides_reset) {
         set_plater_dirty(true);
-        show_info(this,
-                  _L("The selected printer does not support multiple bed types.\nBed type overrides were reset to the global bed type."),
-                  _L("Plate bed types reset"));
+        // A Remote API request (opening a project, switching printers) would wait on this notice; the API
+        // reports plate settings itself, so the reset is silent there.
+        if (!RemoteAPI::Controller::api_ui_task_active())
+            show_info(this,
+                      _L("The selected printer does not support multiple bed types.\nBed type overrides were reset to the global bed type."),
+                      _L("Plate bed types reset"));
     }
 
     // Refresh the controls after a capability change, even when no override was reset.

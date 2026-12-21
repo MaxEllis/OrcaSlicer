@@ -888,7 +888,8 @@ more; three for `distribute_*`) and `how`: `x_min`, `x_max`, `x_center`, the sam
 `print_sequence` (`by layer`, `by object`), `spiral_vase` (boolean) and
 `first_layer_filament_order` (1-based filaments). `null` puts one back to following the
 preset. `GET /plates` lists them under `settings`, `null` where the plate follows the
-preset. `POST /plates/{i}/order` sorts the objects, as the object list's Order By.
+preset. A printer that takes one bed type for every plate refuses `bed_type`
+(`422 bed_type_not_supported`), as the dialog greys it out. `POST /plates/{i}/order` sorts the objects, as the object list's Order By.
 
 ### Filament slots
 
