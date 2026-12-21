@@ -189,6 +189,10 @@ private:
     Response handle_put_slot_mapping(const std::string &body); // CANVAS: PUT /printer/slot_mapping
     Response handle_printer_devices();                           // Device tab: GET /printer/devices
     Response handle_select_printer_device(const std::string &body); // Device tab: PUT /printer/device
+    Response handle_get_plugins();                               // plugins: GET /plugins
+    Response handle_put_plugin_config(const std::string &body);  // plugins: PUT /plugins/config
+    Response handle_run_plugin(const std::string &body);         // plugins: POST /plugins/run
+    Response handle_plugin_run_status();                         // plugins: GET /plugins/run
 
     // CANVAS: the slot list for the selected printer preset. use_cached = take CanvasState::last_info when there is
     // one, else read the printer (MQTT on the calling io thread, never on the GUI thread) and store a good read in

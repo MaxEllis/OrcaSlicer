@@ -77,6 +77,10 @@
 #include "slic3r/GUI/DeviceCore/DevFan.h"           // Bambu status: fan speeds
 #include "slic3r/GUI/DeviceCore/DevHMS.h"           // Bambu status: HMS faults
 #include "slic3r/GUI/HMS.hpp"                      // Bambu status: the Device tab's text for an HMS or print error code
+#include "slic3r/plugin/PluginConfig.hpp"                 // plugins: capability config
+#include "slic3r/plugin/PluginDescriptor.hpp"             // plugins: installed packages
+#include "slic3r/plugin/PluginManager.hpp"                // plugins: list, run
+#include "slic3r/plugin/PythonPluginInterface.hpp"        // plugins: capability types, PluginResult
 
 #include <algorithm>
 #include <cmath>
@@ -827,7 +831,7 @@ Response Controller::handle_status()
             {"plates", {{"count", plates.get_plate_count()}, {"current", plates.get_curr_plate_index()}}},
             {"app_version", SoftFever_VERSION},
             {"api_version", "1.0"},
-            {"capabilities", {"status", "config", "slice", "events", "model", "preset", "gcode", "objects", "arrange", "orient", "object_config", "slice_breakdown", "plate_render", "sensitive_key_policy", "plates", "printer_slots", "project", "preset_slot", "activity", "filament_slots", "bambu_ams", "preset_temperature_check", "bambu_status", "printer_select", "object_cut", "modifiers", "plate_name", "layer_gcode", "calibration", "render_camera", "object_tools", "parts", "align", "center_of_mass", "plate_settings", "filament_add", "mixed_filaments", "render_xray", "render_section", "render_belt", "publish_3mf", "paint", "texture_displacement", "texture_load_skip"}},
+            {"capabilities", {"status", "config", "slice", "events", "model", "preset", "gcode", "objects", "arrange", "orient", "object_config", "slice_breakdown", "plate_render", "sensitive_key_policy", "plates", "printer_slots", "project", "preset_slot", "activity", "filament_slots", "bambu_ams", "preset_temperature_check", "bambu_status", "printer_select", "object_cut", "modifiers", "plate_name", "layer_gcode", "calibration", "render_camera", "object_tools", "parts", "align", "center_of_mass", "plate_settings", "filament_add", "mixed_filaments", "render_xray", "render_section", "render_belt", "publish_3mf", "paint", "texture_displacement", "texture_load_skip", "plugins"}},
             {"sensitive_keys_allowed", sensitive_writes_allowed()},
             {"project_file_changes_allowed", project_file_changes_allowed()},
             {"project", plater->get_project_filename().ToUTF8().data()},
@@ -3897,6 +3901,222 @@ Response Controller::handle_jobs_status()
         return {{"idle", plater->get_ui_job_worker().is_idle()}};
     });
     return { 200, r };
+}
+
+// --- plugins -----------------------------------------------------------------
+// GET /plugins, PUT /plugins/config, POST /plugins/run and GET /plugins/run: the Python plugins installed in
+// OrcaSlicer (main menu > Plugins), so a client can use whichever plugins the user has without knowing them in
+// advance. A Script capability runs through PluginManager::launch_script_capability, the call behind the Plugins
+// window's Run button, and a capability's options are the config its Configure page edits. A printer connection's
+// config holds the connection's address and login, so like the printer connection settings it is shown and
+// written only with Preferences > Remote API > Allow script, G-code and connection edits.
+
+// The API-started Script run, and the outcome of the last one. GUI thread only.
+struct PluginRunState
+{
+    bool           running = false;
+    std::string    plugin, capability;
+    nlohmann::json result; // null until a run has finished
+};
+
+static PluginRunState &plugin_run()
+{
+    static PluginRunState s;
+    return s;
+}
+
+static nlohmann::json plugin_run_json()
+{
+    const PluginRunState &run = plugin_run();
+    if (run.plugin.empty()) return nullptr;
+    return {{"running", run.running}, {"plugin", run.plugin}, {"capability", run.capability}, {"result", run.result}};
+}
+
+static const char *plugin_result_text(PluginResult r)
+{
+    switch (r) {
+    case PluginResult::Success: return "success";
+    case PluginResult::Skipped: return "skipped";
+    case PluginResult::RecoverableError: return "recoverable_error";
+    case PluginResult::FatalError: return "fatal_error";
+    }
+    return "unknown";
+}
+
+static bool plugin_config_locked(PluginCapabilityType type)
+{
+    return type == PluginCapabilityType::PrinterConnection && !sensitive_writes_allowed();
+}
+
+static std::string plugin_label(const std::string &plugin_key, const std::string &capability)
+{
+    PluginDescriptor d;
+    const std::string name = PluginManager::instance().try_get_plugin_descriptor(plugin_key, d) && !d.name.empty() ? d.name : plugin_key;
+    return capability.empty() || capability == name ? name : name + " \xE2\x80\xBA " + capability;
+}
+
+Response Controller::handle_get_plugins()
+{
+    nlohmann::json r = run_on_ui([]() -> nlohmann::json {
+        PluginManager &pm      = PluginManager::instance();
+        nlohmann::json plugins = nlohmann::json::array();
+        for (const PluginDescriptor &d : pm.get_plugin_descriptors(/*include_invalid=*/true)) {
+            if (!d.has_local_package()) continue; // subscribed on OrcaCloud, not installed
+            nlohmann::json caps = nlohmann::json::array();
+            for (const auto &cap : pm.get_plugin_capabilities(d.plugin_key, PluginCapabilityType::Unknown, /*only_enabled=*/false)) {
+                if (!cap) continue;
+                nlohmann::json c = {{"type", plugin_capability_type_to_string(cap->type())},
+                                    {"name", cap->name()},
+                                    {"enabled", cap->is_enabled()},
+                                    {"runnable", cap->type() == PluginCapabilityType::Script && cap->is_enabled()}};
+                if (plugin_config_locked(cap->type()))
+                    c["config_locked"] = true;
+                else
+                    c["config"] = active_capability_config(cap->identity()).config;
+                caps.push_back(std::move(c));
+            }
+            nlohmann::json p = {{"key", d.plugin_key},
+                                {"name", d.name},
+                                {"description", d.description},
+                                {"author", d.author},
+                                {"version", d.installed_version.empty() ? d.version : d.installed_version},
+                                {"active", pm.is_plugin_loaded(d.plugin_key)},
+                                {"loading", pm.is_plugin_load_in_progress(d.plugin_key)},
+                                {"from_orcacloud", d.is_cloud_plugin()},
+                                {"capabilities", std::move(caps)}};
+            if (d.has_error()) p["error"] = d.normalized_error();
+            plugins.push_back(std::move(p));
+        }
+        return {{"plugins", std::move(plugins)}, {"run", plugin_run_json()}};
+    });
+    return { 200, r };
+}
+
+// The loaded capability of plugin_key named `name`, of `type` when one is given (Unknown = any type, which must
+// then be unambiguous). Sets error to an API error token when there is none.
+static std::shared_ptr<PluginCapabilityInterface> find_plugin_capability(const std::string &plugin_key, const std::string &name,
+                                                                         PluginCapabilityType type, std::string &error)
+{
+    std::shared_ptr<PluginCapabilityInterface> found;
+    for (const auto &cap : PluginManager::instance().get_plugin_capabilities(plugin_key, type, /*only_enabled=*/false)) {
+        if (!cap || cap->name() != name) continue;
+        if (found) {
+            error = "ambiguous_capability";
+            return nullptr;
+        }
+        found = cap;
+    }
+    if (!found) error = "unknown_capability";
+    return found;
+}
+
+Response Controller::handle_put_plugin_config(const std::string &body)
+{
+    nlohmann::json in = nlohmann::json::parse(body); // parse_error -> 400 in dispatch
+    if (!in.is_object()) return { 400, {{"error", "body_must_be_object"}} };
+    const std::string plugin = in.value("plugin", std::string()), capability = in.value("capability", std::string());
+    if (plugin.empty() || capability.empty()) return { 400, {{"error", "missing_plugin"}, {"detail", "plugin and capability are required"}} };
+    if (!in.contains("config") || !in["config"].is_object()) return { 400, {{"error", "config_must_be_object"}} };
+    PluginCapabilityType type = PluginCapabilityType::Unknown;
+    if (in.contains("type")) {
+        type = in["type"].is_string() ? plugin_capability_type_from_string(in["type"].get<std::string>()) : PluginCapabilityType::Unknown;
+        if (type == PluginCapabilityType::Unknown) return { 400, {{"error", "bad_type"}} };
+    }
+    const nlohmann::json config = in["config"];
+    nlohmann::json r = run_on_ui([plugin, capability, type, config]() -> nlohmann::json {
+        const std::string label  = mcp_fmt(MCP_T("Plugin options: {name}"), {{"name", plugin_label(plugin, capability)}});
+        auto              refuse = [&label](nlohmann::json e) -> nlohmann::json {
+            mcp_refused_reply(label, e, "PUT /plugins/config");
+            return e;
+        };
+        std::string error;
+        const auto  cap = find_plugin_capability(plugin, capability, type, error);
+        if (!cap) return refuse({{"error", error}});
+        if (plugin_config_locked(cap->type()))
+            return refuse({{"error", "blocked_by_remote_api_policy"}, {"detail", k_needs_sensitive}});
+        const nlohmann::json before = active_capability_config(cap->identity()).config;
+        mcp_before_change();
+        const nlohmann::json saved = PluginConfig::save_config_response(cap->identity(), config);
+        if (!saved.value("ok", false))
+            return refuse({{"error", "save_failed"}, {"detail", saved.value("error", std::string())}});
+        mcp_record(mcp_row("setting", label, MCP_T("changed")));
+        return {{"ok", true}, {"before", before}, {"config", active_capability_config(cap->identity()).config}};
+    });
+    if (r.contains("error")) {
+        const std::string e = r["error"].get<std::string>();
+        return { e == "blocked_by_remote_api_policy" ? 403 : e == "save_failed" ? 500 : 422, r };
+    }
+    return { 200, r };
+}
+
+Response Controller::handle_run_plugin(const std::string &body)
+{
+    nlohmann::json in = nlohmann::json::parse(body); // parse_error -> 400 in dispatch
+    if (!in.is_object()) return { 400, {{"error", "body_must_be_object"}} };
+    const std::string plugin = in.value("plugin", std::string()), capability = in.value("capability", std::string());
+    if (plugin.empty() || capability.empty()) return { 400, {{"error", "missing_plugin"}, {"detail", "plugin and capability are required"}} };
+    nlohmann::json r = run_on_ui([plugin, capability]() -> nlohmann::json {
+        const std::string label  = plugin_label(plugin, capability);
+        auto              refuse = [&label](nlohmann::json e) -> nlohmann::json {
+            mcp_refused_reply(mcp_fmt(MCP_T("Run plugin {name}"), {{"name", label}}), e, "POST /plugins/run");
+            return e;
+        };
+        PluginManager  &pm  = PluginManager::instance();
+        PluginRunState &run = plugin_run();
+        if (run.running) return {{"busy", true}};
+        PluginDescriptor d;
+        if (!pm.try_get_plugin_descriptor(plugin, d)) return refuse({{"error", "unknown_plugin"}});
+        if (!pm.is_plugin_loaded(plugin))
+            return refuse({{"error", "plugin_not_active"}, {"detail", "tick Activate for it in OrcaSlicer's Plugins window"}});
+        std::string error;
+        const auto  cap = find_plugin_capability(plugin, capability, PluginCapabilityType::Script, error);
+        if (!cap) return refuse({{"error", error}, {"detail", "not a Script capability of this plugin"}});
+        if (!cap->is_enabled())
+            return refuse({{"error", "capability_disabled"}, {"detail", "it is switched off in OrcaSlicer's Plugins window"}});
+
+        // A restore point first: a script can change anything the plugin API reaches, the model included.
+        mcp_before_change();
+        mcp_record(mcp_row("model", mcp_fmt(MCP_T("Ran plugin {name}"), {{"name", label}}), {}));
+        run = {true, plugin, capability, nullptr};
+        PluginManager::ScriptLaunchResult launch =
+            pm.launch_script_capability(plugin, capability, [label](const ScriptCompletion &done) {
+                PluginRunState &run = plugin_run();
+                run.running         = false;
+                nlohmann::json res;
+                if (done.cancelled)
+                    res = {{"status", "cancelled"}};
+                else if (!done.error.empty())
+                    res = {{"status", "error"}, {"message", done.error}};
+                else
+                    res = {{"status", plugin_result_text(done.result.status)}, {"message", done.result.message}, {"data", done.result.data}};
+                const std::string status = res["status"].get<std::string>();
+                // As the Plugins window does after a run that did not fail.
+                if (status == "success" || status == "skipped") PluginManager::instance().clear_plugin_error(run.plugin);
+                run.result = res;
+                const char *shown = status == "success" ? MCP_T("Done") : status == "skipped" ? MCP_T("Skipped") :
+                                    status == "cancelled" ? MCP_T("Cancelled") : MCP_T("Failed");
+                try {
+                    McpRecorder::get().record_note("note", mcp_fmt(MCP_T("Plugin {name} finished"), {{"name", label}}), shown,
+                                                   res.value("message", std::string()));
+                } catch (const std::exception &e) {
+                    BOOST_LOG_TRIVIAL(error) << "MCP panel: plugin result not recorded: " << e.what();
+                }
+            });
+        if (!launch.launched_async) {
+            run.running = false;
+            run.result  = {{"status", "error"}, {"message", launch.outcome.error}};
+            return {{"error", "not_started"}, {"detail", launch.outcome.error}};
+        }
+        return {{"started", true}};
+    });
+    if (r.value("busy", false)) return { 409, {{"error", "plugin_running"}, {"run", run_on_ui([]() -> nlohmann::json { return plugin_run_json(); })}} };
+    if (r.contains("error")) return { r["error"] == "unknown_plugin" || r["error"] == "unknown_capability" ? 404 : 422, r };
+    return { 202, r };
+}
+
+Response Controller::handle_plugin_run_status()
+{
+    return { 200, run_on_ui([]() -> nlohmann::json { return {{"run", plugin_run_json()}}; }) };
 }
 
 // --- plates ------------------------------------------------------------------
@@ -8244,6 +8464,16 @@ Response Controller::dispatch_route(const Request &req)
                     return { 400, {{"error", "invalid_json"}} };
                 }
             }
+        }
+        if (is("GET", "/api/v1/plugins"))       return handle_get_plugins();
+        if (is("GET", "/api/v1/plugins/run"))   return handle_plugin_run_status();
+        if (is("PUT", "/api/v1/plugins/config")) {
+            try { return handle_put_plugin_config(req.body); }
+            catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
+        }
+        if (is("POST", "/api/v1/plugins/run")) {
+            try { return handle_run_plugin(req.body); }
+            catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
         }
         if (is("GET", "/api/v1/config"))        return handle_get_config(t);
         if (is("PUT", "/api/v1/config")) {
