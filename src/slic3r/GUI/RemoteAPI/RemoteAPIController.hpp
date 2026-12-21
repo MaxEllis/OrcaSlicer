@@ -54,6 +54,7 @@ public:
     // two can interleave on the GUI thread and corrupt what is being written).
     // GUI thread only.
     static bool api_ui_task_active();          // an API task is on the stack
+    static void note_texture_skipped();        // load_files skipped the texture matcher for an API load
     static void set_backup_in_progress(bool);  // MainFrame brackets export_3mf;
                                                // false flushes deferred API tasks
                                                // (nests: a depth count, so an inner

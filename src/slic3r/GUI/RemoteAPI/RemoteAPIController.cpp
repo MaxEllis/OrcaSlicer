@@ -722,6 +722,10 @@ void UiTask::run()
 
 bool Controller::api_ui_task_active() { return ui_gate().task_active(); }
 
+// GUI thread only: load_files sets it when an API load drops a model's texture, handle_load_model reads and clears it.
+static bool s_texture_skipped = false;
+void Controller::note_texture_skipped() { s_texture_skipped = true; }
+
 void Controller::set_backup_in_progress(bool v) { ui_gate().backup(v); }
 
 bool Controller::backup_in_progress() { return ui_gate().backup_active(); }
@@ -2447,6 +2451,7 @@ Response Controller::handle_load_model(const std::string &body)
         // File > Import's snapshot: without it the undo stack never moves, so the
         // project never reads as unsaved and new/open would drop the model unasked.
         Plater::TakeSnapshot snapshot(plater, "Import Object");
+        s_texture_skipped = false;
         // 2.5.0 dropped the std::string overload; it did this same conversion.
         std::vector<size_t> idxs = plater->load_files(std::vector<boost::filesystem::path>{ boost::filesystem::path(path) },
                                                       LoadStrategy::LoadModel);
@@ -2468,7 +2473,13 @@ Response Controller::handle_load_model(const std::string &body)
             mcp_undo(row, MCP_T("Remove"), mcp_fmt(MCP_T("Remove {name} from the plate"), {{"name", mo->name}}));
             mcp_record(std::move(row));
         }
-        return {{"loaded", true}, {"objects", objects}};
+        nlohmann::json out = {{"loaded", true}, {"objects", objects}};
+        // 2.5's texture-to-colour matcher is a modal dialog, so an API load takes the geometry only.
+        if (s_texture_skipped)
+            out["texture_skipped"] = "The file has a texture. It was loaded as geometry only; to turn the texture into "
+                                     "filament colours, import it with File > Import in the window.";
+        s_texture_skipped = false;
+        return out;
     }, /*timeout_s=*/120);
     std::string fn = boost::filesystem::path(path).filename().string();
     if (r.contains("error")) {

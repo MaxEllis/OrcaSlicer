@@ -10214,6 +10214,13 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
             // Texture-to-color: a mesh that arrived with UVs and a decoded texture gets its
             // faces clustered into printable colours and matched against the filament list,
             // before the objects are handed to the plater. Inert for every other model.
+            // Remote API loads must not block on the matcher's modal: load the geometry
+            // only, as the dialog's Skip does, and let the API reply say so.
+            if (model.texture_mesh && has_importable_texture(*model.texture_mesh) &&
+                RemoteAPI::Controller::api_ui_task_active()) {
+                model.texture_mesh.reset();
+                RemoteAPI::Controller::note_texture_skipped();
+            }
             if (model.texture_mesh && has_importable_texture(*model.texture_mesh)) {
                 TextureImportResult texture_import_result;
                 auto cancel_cb   = [&dlg, &dlg_cont]() { return !dlg_cont || dlg.WasCancelled(); };
