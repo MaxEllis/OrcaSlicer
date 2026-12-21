@@ -73,6 +73,10 @@ Base URL: `http://<host>:13130/api/v1`
 | GET | `/plate/layer_gcode` | The current plate's pauses, filament changes and custom G-code by height |
 | PUT | `/plate/layer_gcode` | Replace that list (`{"items": [...]}`) |
 | POST | `/calibration` | Set up one of the Calibration menu's tests in a new project |
+| GET | `/plugins` | The installed OrcaSlicer plugins, their capabilities and each capability's options |
+| PUT | `/plugins/config` | Set one capability's options (`{"plugin", "capability", "type"?, "config"}`) |
+| POST | `/plugins/run` | Run a plugin's Script capability (`{"plugin", "capability"}`; `202`, follow it with `GET /plugins/run`) |
+| GET | `/plugins/run` | The API-started plugin run: still running, or how it ended |
 | GET | `/presets` | Preset names per type, with system and selected flags |
 | PUT | `/preset` | Select a preset (`{"type":"print\|filament\|printer","name"}`) |
 | POST | `/preset/save` | Save the current settings as a user preset (`{"type","name"}`), no dialog; `slot` saves one filament slot's preset and moves only that slot; a filament save past the temperature safety check needs `allow_temperature_pairs` |
@@ -766,6 +770,65 @@ as for `POST /project/new`; edited presets are kept. Errors: `400 bad_test | bad
 `yaw` (-360..360) moves the camera to the right around the framed box, so more of the plate's right side faces it, `pitch` (-90..90)
 looks down more steeply, both in degrees from `angle`; `zoom` (0.05..20) multiplies the
 framing (2 is twice as close). Other values give `400 bad_param`.
+
+## Plugins
+
+The Python plugins installed in OrcaSlicer (main menu > Plugins), so a client can use
+whichever plugins the user has without knowing them in advance. Builds with these routes
+list `plugins` in `GET /status` capabilities.
+
+### GET /plugins
+
+```json
+{ "plugins": [ { "key": "…", "name": "Brim ears", "description": "…", "author": "…", "version": "1.2.0",
+                 "active": true, "loading": false, "from_orcacloud": true,
+                 "capabilities": [ { "type": "script", "name": "Add ears", "enabled": true, "runnable": true,
+                                     "config": { "ear_diameter": 8 } } ] } ],
+  "run": null }
+```
+Every installed package, broken ones included (with `error`); plugins subscribed on
+OrcaCloud but not downloaded are left out. `active` is the Plugins window's Activate box:
+an inactive plugin lists no capabilities. `type` is `printer-connection`, `pages`,
+`script`, `slicing-pipeline`, `resource-texture` and so on. `config` is the capability's
+effective options, a preset's override included, as its Configure page shows them. A
+printer connection's options hold its address and login, so without the policy's sensitive
+edits they are left out and the capability says `"config_locked": true`. `run` is as in
+`GET /plugins/run`.
+
+### PUT /plugins/config
+
+```json
+{ "plugin": "…", "capability": "Add ears", "config": { "ear_diameter": 10 } }
+```
+Replaces the capability's stored options, as Save on its Configure page does. `type` is
+needed only when two of the plugin's capabilities share the name. The reply holds the
+options `before` and the effective `config` now. The panel shows a row without undo:
+plugin options live outside the project, so a restore point does not bring them back.
+Errors: `400 missing_plugin | config_must_be_object | bad_type`, `422 unknown_capability |
+ambiguous_capability`, `403 blocked_by_remote_api_policy` (a printer connection without
+the sensitive edits), `500 save_failed`.
+
+### POST /plugins/run, GET /plugins/run
+
+```json
+{ "plugin": "…", "capability": "Add ears" }
+```
+Runs a Script capability as the Plugins window's Run button does, after taking a restore
+point: a script can change anything the plugin API reaches, the model included. The run
+happens off the GUI thread, so the reply is `202 {"started": true}`; poll `GET /plugins/run`
+until `running` is false:
+
+```json
+{ "run": { "running": false, "plugin": "…", "capability": "Add ears",
+           "result": { "status": "success", "message": "Added 12 ears", "data": "" } } }
+```
+`status` is the script's own `success`, `skipped`, `recoverable_error` or `fatal_error`,
+or `error` (it raised, with the text in `message`) or `cancelled` (the plugin was unloaded
+during the run). `run` is null until the API has started one. Only one API run at a time.
+As with the Run button, an action the plugin has no permission for fails during the run;
+OrcaSlicer then asks the user whether to allow it next time, so a second run can succeed. Errors: `400 missing_plugin`, `404 unknown_plugin |
+unknown_capability`, `422 plugin_not_active | capability_disabled | not_started`,
+`409 plugin_running`.
 
 ## Project files
 
