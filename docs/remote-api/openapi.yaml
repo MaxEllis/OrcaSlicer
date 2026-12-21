@@ -171,6 +171,56 @@ paths:
                       modified: { type: boolean }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "504": { $ref: "#/components/responses/UiTimeout" }
+    post:
+      summary: Add a filament slot or a mixed filament
+      operationId: addFilament
+      description: |
+        Adds a slot with `preset` (default the last slot's) and `colour`, or with
+        `mixed` a virtual slot that blends physical filaments. Builds list
+        `filament_add` and `mixed_filaments` in capabilities.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                preset: { type: string }
+                colour: { type: string, example: "#FF0000" }
+                mixed:
+                  type: object
+                  properties:
+                    components: { type: array, minItems: 2, items: { type: integer, minimum: 1 } }
+                    ratios: { type: array, items: { type: integer, minimum: 0 }, description: "Percentages adding to 100." }
+      responses:
+        "200": { description: "Added: `slot` (1-based) and `count`." }
+        "400": { description: "`bad_colour`, `bad_mixed`." }
+        "422": { description: "`unknown_preset`, `incompatible_preset`, `unknown_filament`, `too_many_filaments`, `mixed_failed`." }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "504": { $ref: "#/components/responses/UiTimeout" }
+  /filaments/{n}:
+    delete:
+      summary: Remove a filament slot
+      operationId: deleteFilament
+      parameters:
+        - name: n
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                replace_with: { type: integer, minimum: 1 }
+      responses:
+        "200": { description: "Removed: `removed`, `count`." }
+        "409": { description: "`slicing`." }
+        "422": { description: "`unknown_filament`, `last_filament`, `bad_replace_with`, `delete_failed`." }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "504": { $ref: "#/components/responses/UiTimeout" }
   /slice:
     post:
       summary: Start slicing the current plate
@@ -355,11 +405,13 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "504": { $ref: "#/components/responses/UiTimeout" }
     put:
-      summary: Rename a plate
+      summary: Rename a plate or set its own settings
       operationId: renamePlate
       description: |
         Sets plate `index`'s name, as the plate's own name box does (an undo step).
         An empty name clears it. Builds with this route list `plate_name` in capabilities.
+        Builds listing `plate_settings` also take the plate settings dialog's fields;
+        `null` puts one back to following the preset.
       parameters:
         - name: index
           in: path
@@ -371,9 +423,15 @@ paths:
           application/json:
             schema:
               type: object
-              required: [name]
               properties:
                 name: { type: string, maxLength: 250 }
+                bed_type: { type: string, nullable: true, example: "Textured PEI Plate" }
+                print_sequence: { type: string, nullable: true, enum: ["by layer", "by object"] }
+                spiral_vase: { type: boolean, nullable: true }
+                first_layer_filament_order:
+                  type: array
+                  nullable: true
+                  items: { type: integer, minimum: 1 }
       responses:
         "200":
           description: Plate renamed (or already had that name).
@@ -396,6 +454,32 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
               example: { error: "unknown_plate", count: 2 }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "504": { $ref: "#/components/responses/UiTimeout" }
+  /plates/{index}/order:
+    post:
+      summary: Sort the plate's objects (Order By)
+      operationId: orderPlate
+      description: Builds with this route list `plate_settings` in capabilities.
+      parameters:
+        - name: index
+          in: path
+          required: true
+          schema: { type: integer, minimum: 0 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [by]
+              properties:
+                by: { type: string, enum: [name, filament, height, size] }
+                all_plates: { type: boolean, default: false }
+      responses:
+        "200": { description: "Sorted: `ordered`, `objects` in their new order." }
+        "400": { description: "`bad_by`." }
+        "404": { description: "`unknown_plate`." }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "504": { $ref: "#/components/responses/UiTimeout" }
   /plates/{index}/select:
@@ -596,6 +680,35 @@ paths:
                 nopath:  { value: { error: "no_project_path" } }
                 failed:  { value: { error: "save_failed", path: "/Users/me/a.3mf" } }
                 blocked: { value: { error: "blocked_by_remote_api_policy", path: "/Users/me/a.3mf" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "504": { $ref: "#/components/responses/UiTimeout" }
+  /project/publish:
+    post:
+      summary: Publish a shareable 3MF (File > Publish 3MF)
+      operationId: publishProject
+      description: |
+        Writes a copy of the project that pins only `keys` (default: the settings
+        changed from the system presets) and records each filament's type. The
+        project's own file is untouched. Replacing a file follows `POST /project/save`.
+        Builds with this route list `publish_3mf` in capabilities.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string }
+                keys: { type: array, items: { type: string } }
+                require_filament_types: { type: boolean, default: true }
+                overwrite: { type: boolean, default: false }
+      responses:
+        "200": { description: "Published: `path`, `keys`, `filament_types`." }
+        "400": { description: "`missing_path`, `not_3mf`, or a field of the wrong type." }
+        "403": { description: "`blocked_by_remote_api_policy` or `protected_path`." }
+        "409": { description: "`exists`: pass overwrite." }
+        "422": { description: "`empty`, `unknown_key`, `publish_failed`." }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "504": { $ref: "#/components/responses/UiTimeout" }
   /project/open:

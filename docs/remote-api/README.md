@@ -66,6 +66,18 @@ Base URL: `http://<host>:13130/api/v1`
 | POST | `/objects/{id}/cut` | A level cut at a height above the bed (`height_mm`, `keep`, `flip_lower`) |
 | POST | `/objects/{id}/modifiers` | Add a box, cylinder or sphere modifier with its own settings |
 | DELETE | `/objects/{id}/modifiers/{n}` | Remove the object's `n`-th modifier |
+| POST | `/objects/{id}/parts` | Add a box, cylinder or sphere as a solid part or a negative volume (`type`) |
+| DELETE | `/objects/{id}/parts/{n}` | Remove the object's `n`-th volume, as `parts` in `GET /objects` numbers them |
+| POST | `/objects/{id}/lay_flat` | Lay on face: the largest flat face, or the one facing `normal` |
+| POST | `/objects/{id}/drop` | Drop to bed |
+| POST | `/objects/{id}/repair` | Fix model; reports open edges before and after |
+| POST | `/objects/{id}/reload` | Reload from disk |
+| POST | `/objects/{id}/fill_bed` | Fill the plate with copies (a job; follow it with `GET /jobs/status`) |
+| POST | `/objects/{id}/boolean` | Mesh boolean with another object (`op`, `tool_id`, `keep_tool`) |
+| POST | `/objects/{id}/paint` | Paint supports, seams, colour or fuzzy skin on faces chosen by a filter |
+| POST | `/objects/{id}/texture` | Texture displacement from an image, baked into the mesh |
+| POST | `/objects` | Add a primitive object (`shape`, `size_mm`, `name`) |
+| POST | `/align` | Align or distribute objects (`object_ids`, `how`) |
 | POST | `/arrange` | Arrange all (`202`; follow it with `GET /jobs/status`) |
 | POST | `/orient` | Auto-orient (`202`; follow it with `GET /jobs/status`) |
 | GET | `/jobs/status` | `{"idle"}`: whether an arrange or orient job is still running |
@@ -89,7 +101,11 @@ Base URL: `http://<host>:13130/api/v1`
 | POST | `/plates` | Add a plate (`{"select": true}` by default) |
 | POST | `/plates/{i}/select` | Make plate `i` the current one |
 | DELETE | `/plates/{i}` | Delete plate `i` (its objects are parked beside the bed, not deleted) |
-| PUT | `/plates/{i}` | Rename plate `i` (`{"name"}`) |
+| PUT | `/plates/{i}` | Rename plate `i` (`{"name"}`), or set its own plate type, print sequence, spiral vase and first-layer filament order |
+| POST | `/plates/{i}/order` | Sort the plate's objects (`by`: name, filament, height, size; `all_plates`) |
+| POST | `/filaments` | Add a filament slot (`preset`, `colour`), or a mixed filament (`mixed`: `components`, `ratios`) |
+| DELETE | `/filaments/{n}` | Remove 1-based filament `n` (`replace_with`) |
+| POST | `/project/publish` | File > Publish 3MF: a shareable copy that pins chosen settings (`path`, `keys`, `require_filament_types`, `overwrite`) |
 | POST | `/objects/{id}/plate` | Move an object onto plate `i` |
 | GET | `/project` | Project name, path, dirty flag, plate and object counts |
 | POST | `/project/save` | File > Save / Save As (`{"path", "overwrite"}`), no dialogs |
@@ -766,6 +782,91 @@ as for `POST /project/new`; edited presets are kept. Errors: `400 bad_test | bad
 `yaw` (-360..360) moves the camera to the right around the framed box, so more of the plate's right side faces it, `pitch` (-90..90)
 looks down more steeply, both in degrees from `angle`; `zoom` (0.05..20) multiplies the
 framing (2 is twice as close). Other values give `400 bad_param`.
+
+## OrcaSlicer 2.5 tools
+
+Builds with these routes list `object_tools`, `parts`, `align`, `center_of_mass`,
+`plate_settings`, `filament_add`, `mixed_filaments`, `render_xray`, `render_section`,
+`render_belt`, `publish_3mf`, `paint`, `texture_displacement` and `texture_load_skip`
+in `GET /status` `capabilities`. Each change is one undo step and one row in the MCP
+panel. Refusals: `404 unknown_object`, `409 slicing | job_running`, and `422` with the
+reason for the rest.
+
+### GET /objects: parts and mass
+
+Each object also lists `parts`: every volume that is not a modifier, with its `index`
+(the `n` of `DELETE /objects/{id}/parts/{n}`), `type` (`part`, `negative`,
+`support_enforcer`, `support_blocker`), `name`, `center_mm` and `size_mm`. Modifiers stay
+under `modifiers`. The last solid part can't be removed (`422 last_part`). `mass` gives `center_of_mass_mm`, `volume_mm3`, `footprint_area_mm2`
+and `com_inside_footprint_mm`: how far the centre of mass sits inside the outline of
+the first layer, negative when it is outside (the object may tip).
+
+### Object tools
+
+`POST /objects/{id}/lay_flat` takes an optional `normal` ([x, y, z], the outward
+direction of the face to put down, plate axes); without it the largest flat face goes
+down. `422 no_flat_face | no_face_that_way`. `drop` moves the object down to the bed.
+`repair` runs Fix model and answers `open_edges_before` and `open_edges_after`.
+`reload` refuses `422 no_source_file | source_file_missing`. `fill_bed` starts the
+Fill bed job and answers `started`. `boolean` takes `{"op": "union" | "difference" |
+"intersection", "tool_id": n, "keep_tool": false}`, works on the two objects where
+they stand, and keeps `id`'s settings.
+
+`POST /objects/{id}/parts` takes the body of `POST /objects/{id}/modifiers` with
+`type` `part` (default) or `negative`; `config` is optional. `POST /objects` adds a
+new object `{"shape", "size_mm", "name"}`. `POST /align` takes `object_ids` (two or
+more; three for `distribute_*`) and `how`: `x_min`, `x_max`, `x_center`, the same for
+`y` and `z`, or `distribute_x|y|z`.
+
+### Plate settings and order
+
+`PUT /plates/{i}` also takes `bed_type` (a plate type name such as `Textured PEI Plate`),
+`print_sequence` (`by layer`, `by object`), `spiral_vase` (boolean) and
+`first_layer_filament_order` (1-based filaments). `null` puts one back to following the
+preset. `GET /plates` lists them under `settings`, `null` where the plate follows the
+preset. `POST /plates/{i}/order` sorts the objects, as the object list's Order By.
+
+### Filament slots
+
+`POST /filaments` adds a slot: `preset` (default the last slot's) and `colour`. With
+`{"mixed": {"components": [1, 2], "ratios": [70, 30]}}` it adds a mixed filament that
+blends those physical filaments; `ratios` are whole percentages adding to 100,
+an even split by default. `DELETE /filaments/{n}` removes slot `n`; `replace_with`
+picks the slot that objects and paint move to. `422 last_filament | unknown_filament`.
+
+### Painting and texture
+
+`POST /objects/{id}/paint` takes `what` (`support`, `seam`, `color`, `fuzzy_skin`),
+`state` (`enforce`, `block`, `erase`; `paint` or `erase` for colour, with `filament`)
+and a face filter: `faces` (`all`, `sides`, `top`, `bottom`, `overhangs` with
+`overhang_angle`, default 45), `z_min_mm`, `z_max_mm`, and `box_min_mm` with
+`box_max_mm`. Whole triangles are painted. `422 no_faces | tool_open` (a painting tool
+is open in the window and would write its own copy back).
+
+`POST /objects/{id}/texture` takes `image` (a PNG or JPEG path), `depth_mm` (default
+0.4), `tile_mm` (12.5), `invert` and the same face filter, and bakes the displacement
+into the mesh as the Texture displacement tool's Bake does. It can take minutes.
+
+### X-ray, section and belt views
+
+`GET /plate/render` takes `xray=1` (editor view, see-through), `section_axis=x|y|z`
+with `section_mm` (editor view, the models cut there with the low side shown) and, on
+a belt printer, `belt=designed|raw` for the preview.
+
+### POST /project/publish
+
+`{"path": "/out/model.3mf", "keys": [...], "require_filament_types": true, "overwrite": false}`.
+File > Publish 3MF with no dialog: a copy of the project that pins only `keys` (default:
+the settings changed from the system presets, as the dialog ticks them) and records each
+filament's type. The project's own file is not touched. An existing file needs `overwrite`
+and the file-change box in Preferences, as `POST /project/save` (`409 exists`, `403
+blocked_by_remote_api_policy`). `422 empty | unknown_key | publish_failed`.
+
+### Textured models
+
+`POST /model` loads a textured OBJ or 3MF as geometry only, instead of opening the
+texture-to-filament matcher dialog that would hold the request; the reply then has
+`texture_skipped` saying so.
 
 ## Project files
 
