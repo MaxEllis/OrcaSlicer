@@ -19990,9 +19990,12 @@ bool Plater::export_3mf_copy(const boost::filesystem::path& output_path)
 // project's file name, dirty state, backup path or title, and attaches the published metadata
 // to the model only for the duration of the export (a later Save Project is a normal 3MF).
 int Plater::export_published_3mf(const std::vector<std::string>& published_keys,
-                                 const std::vector<Slic3r::PublishedMaterialEntry>& material_keys)
+                                 const std::vector<Slic3r::PublishedMaterialEntry>& material_keys,
+                                 const std::string& path_override)
 {
-    wxString path = p->get_export_file(FT_3MF, _L("Publish 3MF file as:"), true);
+    // The Remote API names the file itself: no Save dialog, and failures come back as the return value.
+    const bool api = !path_override.empty();
+    wxString path = api ? from_u8(path_override) : p->get_export_file(FT_3MF, _L("Publish 3MF file as:"), true);
     if (path.empty() || path == "<cancel>")
         return wxID_CANCEL;
 
@@ -20009,7 +20012,7 @@ int Plater::export_published_3mf(const std::vector<std::string>& published_keys,
         full_cfg = wxGetApp().preset_bundle->full_config_secure();
         Slic3r::publish_normalize_material_entries(material_entries, full_cfg, &publish_notices);
     } catch (...) {
-        MessageDialog(this, _L("Failed to export the published 3MF file.\nPlease check whether the folder exists online or if other programs "
+        if (!api) MessageDialog(this, _L("Failed to export the published 3MF file.\nPlease check whether the folder exists online or if other programs "
                                "have the file open."),
                       _L("Publish"), wxOK | wxICON_WARNING)
             .ShowModal();
@@ -20139,7 +20142,7 @@ int Plater::export_published_3mf(const std::vector<std::string>& published_keys,
         ret = export_3mf(into_path(path), save_strategy, -1, nullptr);
     } catch (...) {
         restore_now();
-        MessageDialog(this,
+        if (!api) MessageDialog(this,
                       _L("Failed to export the published 3MF file.\nPlease check whether the folder exists online or if other programs "
                          "have the file open."),
                       _L("Publish"), wxOK | wxICON_WARNING)
@@ -20149,7 +20152,7 @@ int Plater::export_published_3mf(const std::vector<std::string>& published_keys,
 
     if (ret < 0) {
         restore_now();
-        MessageDialog(this,
+        if (!api) MessageDialog(this,
                       _L("Failed to export the published 3MF file.\nPlease check whether the folder exists online or if other programs "
                          "have the file open."),
                       _L("Publish"), wxOK | wxICON_WARNING)
