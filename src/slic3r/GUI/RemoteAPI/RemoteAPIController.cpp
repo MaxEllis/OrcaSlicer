@@ -3360,6 +3360,8 @@ Response Controller::handle_plate_render(const std::string &target)
             // A belt printer's preview shows the part as designed by default; belt=raw (or designed) switches
             // the view for this render only, as the preview's toggle does, and puts it back after.
             GCodeViewer &gv          = canvas->get_gcode_viewer();
+            if (!belt.empty() && !gv.is_belt_view())
+                return {{"error", "not_belt_printer"}, {"detail", "belt views are for a belt printer's preview"}};
             const bool   belt_toggle = !belt.empty() && gv.is_belt_view() && gv.is_belt_show_designed() != (belt == "designed");
             if (belt_toggle) {
                 gv.toggle_belt_show_designed();
@@ -3395,7 +3397,7 @@ Response Controller::handle_plate_render(const std::string &target)
 
     if (j.contains("error")) {
         const std::string err = j["error"].get<std::string>();
-        return { err == "no_slice_result" ? 409 : 500, j };
+        return { err == "no_slice_result" ? 409 : err == "not_belt_printer" ? 422 : 500, j };
     }
     Response r;
     r.status           = 200;
@@ -7219,14 +7221,20 @@ Response Controller::handle_object_tool(uint64_t id, const std::string &tool, co
             if (tool == "lay_flat") {
                 size_t laid = 0;
                 double area = 0.;
+                Vec3d  face_n = Vec3d::Zero();
                 mcp_before_change();
                 Plater::TakeSnapshot snapshot(plater, "Lay on face");
                 for (size_t i = 0; i < mo->instances.size(); ++i) {
                     const Transform3d inst_matrix = mo->instances[i]->get_matrix_no_offset();
                     const std::vector<LayOnFacePlane> planes = lay_on_face_planes(*mo, inst_matrix);
                     if (planes.empty()) continue;
-                    const int p = largest ? find_largest_plane(planes) : find_plane_by_normal(planes, face_normal.normalized());
+                    // Plane normals are in object coordinates; `normal` is in plate axes. A normal maps by the
+                    // inverse transpose of the instance's linear part, so a plate normal maps back by its transpose.
+                    const Matrix3d lin = inst_matrix.matrix().block<3, 3>(0, 0);
+                    const int p = largest ? find_largest_plane(planes) :
+                                            find_plane_by_normal(planes, (lin.transpose() * face_normal).normalized());
                     if (p < 0) continue;
+                    face_n = (lin.inverse().transpose() * planes[p].normal).normalized();
                     lay_on_face(*mo, i, planes[p].normal);
                     area = planes[p].area;
                     ++laid;
@@ -7242,6 +7250,8 @@ Response Controller::handle_object_tool(uint64_t id, const std::string &tool, co
                 wxGetApp().obj_list()->update_plate_values_for_items();
                 out["laid"] = laid;
                 out["face_area_mm2"] = area;
+                // With a normal, the face nearest that direction goes down: say which one it was.
+                out["face_normal"] = {face_n.x(), face_n.y(), face_n.z()};
             } else {
                 if (!api_select_objects(plater, {idx})) return refuse({{"error", "not_selectable"}});
                 mcp_before_change();
@@ -7786,6 +7796,8 @@ Response Controller::handle_delete_filament(int n, const std::string &body)
         api_notify("Removed filament " + std::to_string(n));
         nlohmann::json out = Controller::filament_slots_json();
         out["removed"] = true;
+        // As in the window, a mixed filament that blended the removed one stays and is flagged as broken.
+        if (plater->sidebar().has_broken_mixed_filament()) out["broken_mixed_filament"] = true;
         return out;
     });
     if (r.contains("error")) return { r["error"] == "unknown_filament" ? 404 : r["error"] == "slicing" ? 409 : 422, r };
@@ -8091,7 +8103,17 @@ Response Controller::handle_publish_project(const std::string &body)
         Plater *plater = wxGetApp().plater();
         if (plater->model().objects.empty()) return refuse({{"error", "empty"}});
         auto *bundle = wxGetApp().preset_bundle;
-        std::vector<std::string> published = keys ? *keys : collect_dirty_settings_keys(*bundle);
+        // The default is the dialog's pre-ticked set: the changed settings, counted as the window counts them
+        // (api_dirty_options), so a session-only key such as extruder_nozzle_stats is not published.
+        std::vector<std::string> published;
+        if (keys) published = *keys;
+        else {
+            std::set<std::string> dirty;
+            for (const PresetCollection *c : {(const PresetCollection *) &bundle->prints, (const PresetCollection *) &bundle->printers,
+                                              (const PresetCollection *) &bundle->filaments})
+                for (const std::string &k : api_dirty_options(*c)) dirty.insert(k);
+            published.assign(dirty.begin(), dirty.end());
+        }
         for (const std::string &k : published)
             if (print_config_def.get(publish_base_key(k)) == nullptr) return refuse({{"error", "unknown_key"}, {"key", k}});
         std::vector<PublishedMaterialEntry> materials;

@@ -805,7 +805,8 @@ the first layer, negative when it is outside (the object may tip).
 
 `POST /objects/{id}/lay_flat` takes an optional `normal` ([x, y, z], the outward
 direction of the face to put down, plate axes); without it the largest flat face goes
-down. `422 no_flat_face | no_face_that_way`. `drop` moves the object down to the bed.
+down; the flat face nearest that direction is used and `face_normal` says which.
+`422 no_flat_face | no_face_that_way`. `drop` moves the object down to the bed.
 `repair` runs Fix model and answers `open_edges_before` and `open_edges_after`.
 `reload` refuses `422 no_source_file | source_file_missing`. `fill_bed` starts the
 Fill bed job and answers `started`. `boolean` takes `{"op": "union" | "difference" |
@@ -832,7 +833,9 @@ preset. `POST /plates/{i}/order` sorts the objects, as the object list's Order B
 `{"mixed": {"components": [1, 2], "ratios": [70, 30]}}` it adds a mixed filament that
 blends those physical filaments; `ratios` are whole percentages adding to 100,
 an even split by default. `DELETE /filaments/{n}` removes slot `n`; `replace_with`
-picks the slot that objects and paint move to. `422 last_filament | unknown_filament`.
+picks the slot that objects and paint move to. A mixed filament that blended slot `n`
+stays and is broken, as in the window; the reply then has `broken_mixed_filament`.
+`422 last_filament | unknown_filament`.
 
 ### Painting and texture
 
@@ -851,7 +854,7 @@ into the mesh as the Texture displacement tool's Bake does. It can take minutes.
 
 `GET /plate/render` takes `xray=1` (editor view, see-through), `section_axis=x|y|z`
 with `section_mm` (editor view, the models cut there with the low side shown) and, on
-a belt printer, `belt=designed|raw` for the preview.
+a belt printer, `belt=designed|raw` for the preview (`422 not_belt_printer` on any other).
 
 ### POST /project/publish
 
