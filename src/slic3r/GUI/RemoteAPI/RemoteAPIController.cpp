@@ -7088,7 +7088,7 @@ static nlohmann::json api_mass_json(const ModelObject &mo)
         const bool   inside  = hull.contains(c);
         double       dist    = std::numeric_limits<double>::max();
         for (size_t i = 0; i < hull.points.size(); ++i) {
-            const Line l(hull.points[i], hull.points[(i + 1) % hull.points.size()]);
+            const Slic3r::Line l(hull.points[i], hull.points[(i + 1) % hull.points.size()]);
             dist = std::min(dist, unscaled(l.distance_to(c)));
         }
         out["footprint_area_mm2"] = unscaled(unscaled(hull.area()));
