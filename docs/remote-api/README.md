@@ -834,7 +834,7 @@ preset. `POST /plates/{i}/order` sorts the objects, as the object list's Order B
 blends those physical filaments; `ratios` are whole percentages adding to 100,
 an even split by default. `DELETE /filaments/{n}` removes slot `n`; `replace_with`
 picks the slot that objects and paint move to. A mixed filament that blended slot `n`
-stays and is broken, as in the window; the reply then has `broken_mixed_filament`.
+stays and is broken, as in the window; the reply then lists those slots in `broken_mixed_filaments`.
 `422 last_filament | unknown_filament`.
 
 ### Painting and texture

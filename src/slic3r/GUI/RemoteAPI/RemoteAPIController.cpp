@@ -41,6 +41,7 @@
 #include "slic3r/GUI/Selection.hpp"        // object tools: the 3D view's selection
 #include "slic3r/GUI/Gizmos/GLGizmoAlignment.hpp" // align and distribute
 #include "slic3r/GUI/Gizmos/GLGizmosManager.hpp"  // paint, texture: no tool may be open
+#include "libslic3r/FilamentMixer.hpp"
 #include "libslic3r/TriangleSelector.hpp"   // paint: the painted facets
 #include "libslic3r/TextureDisplacement.hpp" // texture: the bake
 #include "libslic3r/PublishSettings.hpp"     // publish: the settings that differ from presets
@@ -7796,8 +7797,16 @@ Response Controller::handle_delete_filament(int n, const std::string &body)
         api_notify("Removed filament " + std::to_string(n));
         nlohmann::json out = Controller::filament_slots_json();
         out["removed"] = true;
-        // As in the window, a mixed filament that blended the removed one stays and is flagged as broken.
-        if (plater->sidebar().has_broken_mixed_filament()) out["broken_mixed_filament"] = true;
+        // As in the window, a mixed filament that blended the removed one stays, broken: name those slots.
+        // (Sidebar::has_broken_mixed_filament only counts a broken mix an object on the plate uses.)
+        const auto *is_mixed = bundle->project_config.option<ConfigOptionBools>("filament_is_mixed");
+        const auto *comps    = bundle->project_config.option<ConfigOptionStrings>("filament_mixed_components");
+        if (is_mixed != nullptr && comps != nullptr) {
+            nlohmann::json broken = nlohmann::json::array();
+            for (size_t i : check_mixed_filament_integrity(is_mixed->values, comps->values, plater->sidebar().combos_filament().size()))
+                broken.push_back(i + 1);
+            if (!broken.empty()) out["broken_mixed_filaments"] = broken;
+        }
         return out;
     });
     if (r.contains("error")) return { r["error"] == "unknown_filament" ? 404 : r["error"] == "slicing" ? 409 : 422, r };
