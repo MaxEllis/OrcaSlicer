@@ -4013,8 +4013,10 @@ Response Controller::handle_run_plugin(const std::string &body)
                 // As the Plugins window does after a run that did not fail.
                 if (status == "success" || status == "skipped") PluginManager::instance().clear_plugin_error(run.plugin);
                 run.result = res;
+                const char *shown = status == "success" ? MCP_T("Done") : status == "skipped" ? MCP_T("Skipped") :
+                                    status == "cancelled" ? MCP_T("Cancelled") : MCP_T("Failed");
                 try {
-                    McpRecorder::get().record_note("note", mcp_fmt(MCP_T("Plugin {name} finished"), {{"name", label}}), status,
+                    McpRecorder::get().record_note("note", mcp_fmt(MCP_T("Plugin {name} finished"), {{"name", label}}), shown,
                                                    res.value("message", std::string()));
                 } catch (const std::exception &e) {
                     BOOST_LOG_TRIVIAL(error) << "MCP panel: plugin result not recorded: " << e.what();
