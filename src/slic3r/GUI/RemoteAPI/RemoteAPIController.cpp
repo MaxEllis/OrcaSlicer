@@ -7821,7 +7821,7 @@ Response Controller::handle_put_plate(int index, const std::string &body)
         if (bed_type && *bed_type >= 0) {
             // As the plate settings dialog, which greys the plate type out: a printer that doesn't take several
             // bed types has no per-plate one, and normalize_bed_types would reset it.
-            const auto &bundle = *wxGetApp().preset_bundle;
+            auto &bundle = *wxGetApp().preset_bundle;
             if (!bundle.is_bbl_vendor() && !bundle.printers.get_edited_preset().config.opt_bool("support_multi_bed_types"))
                 return {{"error", "bed_type_not_supported"},
                         {"detail", "this printer has one bed type for every plate; set curr_bed_type with set_config instead"}};
