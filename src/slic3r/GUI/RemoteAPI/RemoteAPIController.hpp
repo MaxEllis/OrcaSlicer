@@ -54,6 +54,7 @@ public:
     // two can interleave on the GUI thread and corrupt what is being written).
     // GUI thread only.
     static bool api_ui_task_active();          // an API task is on the stack
+    static void note_texture_skipped();        // load_files skipped the texture matcher for an API load
     static void set_backup_in_progress(bool);  // MainFrame brackets export_3mf;
                                                // false flushes deferred API tasks
                                                // (nests: a depth count, so an inner
@@ -154,7 +155,18 @@ private:
     Response handle_delete_plate(int index);                // plates: DELETE /plates/{i}
     Response handle_rename_plate(int index, const std::string &body); // plates: PUT /plates/{i}
     Response handle_cut_object(uint64_t id, const std::string &body);   // POST /objects/{id}/cut
-    Response handle_add_modifier(uint64_t id, const std::string &body); // POST /objects/{id}/modifiers
+    Response handle_add_modifier(uint64_t id, const std::string &body, const char *default_type = "modifier"); // POST /objects/{id}/modifiers and /parts
+    Response handle_remove_part(uint64_t id, int n);                    // DELETE /objects/{id}/parts/{n}
+    Response handle_object_tool(uint64_t id, const std::string &tool, const std::string &body); // POST /objects/{id}/<tool>
+    Response handle_add_primitive(const std::string &body);             // POST /objects
+    Response handle_align(const std::string &body);                     // POST /align
+    Response handle_put_plate(int index, const std::string &body);      // PUT /plates/{i}: name and plate settings
+    Response handle_order_plate(int index, const std::string &body);    // POST /plates/{i}/order
+    Response handle_add_filament(const std::string &body);              // POST /filaments
+    Response handle_delete_filament(int n, const std::string &body);    // DELETE /filaments/{n}
+    Response handle_paint(uint64_t id, const std::string &body);        // POST /objects/{id}/paint
+    Response handle_texture(uint64_t id, const std::string &body);      // POST /objects/{id}/texture
+    Response handle_publish_project(const std::string &body);           // POST /project/publish
     Response handle_remove_modifier(uint64_t id, int n);                // DELETE /objects/{id}/modifiers/{n}
     Response handle_get_layer_gcode();                                  // GET /plate/layer_gcode
     Response handle_put_layer_gcode(const std::string &body);           // PUT /plate/layer_gcode
