@@ -2064,7 +2064,10 @@ static void current_plate_slice_stats(nlohmann::json &stats, nlohmann::json &war
         const Print &print = plates.get_current_fff_print();
         auto add_step_warnings = [&warnings](const PrintStateBase::StateWithWarnings &st, const PrintObject *po) {
             for (const PrintStateBase::Warning &w : st.warnings) {
-                if (!w.current) continue;
+                // Several steps can raise the same warning (empty layers): the window shows it once.
+                if (!w.current || std::any_of(warnings.begin(), warnings.end(), [&w](const nlohmann::json &x) {
+                        return x.value("code", "") == "SLICING_WARNING" && x.value("message", "") == w.message; }))
+                    continue;
                 nlohmann::json j = {{"level", w.level == PrintStateBase::WarningLevel::CRITICAL ? 3 : 2},
                                     {"message", w.message},
                                     {"code", "SLICING_WARNING"}};
