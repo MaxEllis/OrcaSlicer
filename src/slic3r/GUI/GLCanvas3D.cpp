@@ -3034,7 +3034,9 @@ void GLCanvas3D::render_thumbnail(ThumbnailData &           thumbnail_data,
                                   bool                      for_picking,
                                   bool                      ban_light)
 {
-    if (!_set_shown_canvas_current())
+    // A project can be opened through the Remote API before the OpenGL functions are loaded at idle (GUI_App::post_init()):
+    // load them here, as render() does (orcaslicer-mcp #40).
+    if (!_set_shown_canvas_current() || !wxGetApp().init_opengl())
         return;
 
     GLShaderProgram* shader = nullptr;
@@ -3075,7 +3077,7 @@ void GLCanvas3D::render_thumbnail(ThumbnailData &                    thumbnail_d
                                   bool                               for_picking,
                                   bool                               ban_light)
 {
-    if (!_set_shown_canvas_current())
+    if (!_set_shown_canvas_current() || !wxGetApp().init_opengl())
         return;
 
     GLShaderProgram *shader = wxGetApp().get_shader("thumbnail");
@@ -7095,7 +7097,7 @@ bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned 
     // A Remote API request runs outside render(), where WebKitGTK's GL context can be current (the MCP panel and the
     // other web views). Drawing there binds buffer names that context doesn't have: the bed's vertex buffer comes up
     // empty and Mesa copies vertices from address 0 (orcaslicer-mcp #32). render_thumbnail() guards the same way.
-    if (!_set_shown_canvas_current())
+    if (!_set_shown_canvas_current() || !wxGetApp().init_opengl())
         return false;
 
     GLint prev_fbo = 0;
