@@ -61,6 +61,7 @@ Base URL: `http://<host>:13130/api/v1`
 | POST | `/objects/{id}/transform` | Move, rotate (degrees) or scale an object (`translate`, `rotate`, `scale`) |
 | POST | `/objects/{id}/duplicate` | Add one more copy of an object |
 | PUT | `/objects/{id}/config` | Per-object setting overrides |
+| PUT | `/objects/{id}/filament` | Set the filament of an object, or of one of its parts (`filament`, `part`) |
 | PUT | `/objects/{id}/layer_height` | Adaptive layer height (`{"mode":"adaptive","quality"}`) or reset |
 | PUT | `/objects/{id}/height_range` | Settings for a height range of an object (`min_z`, `max_z`, `layer_height`), or `{"clear":true}` |
 | POST | `/objects/{id}/cut` | A level cut at a height above the bed (`height_mm`, `keep`, `flip_lower`) |
@@ -864,6 +865,16 @@ under `modifiers`. The last solid part can't be removed (`422 last_part`). `mass
 and `com_inside_footprint_mm`: how far the centre of mass sits inside the outline of
 the first layer, negative when it is outside (the object may tip).
 
+### PUT /objects/{id}/filament
+
+Builds with this route list `object_filament` in `GET /status` `capabilities`. `{"filament": 2}` puts the whole object
+on filament slot 2, as Change Filament in the object list does: its solid parts lose a filament of their own.
+`{"filament": 2, "part": 1}` changes only that solid part, by its `index` in `parts`; `"filament": 0` puts the part
+back to the object's. The reply lists the object's `filament` and `parts`. Colour painted on the object stays.
+`GET /objects` gives `filament` (1-based) for each object and each solid part: the slot it prints with, whether set on
+the part or taken from the object. Errors: `400 bad_filament | bad_part_index`, `404 unknown_object`, `409 slicing`,
+`422 unknown_filament` (with `count`) `| unknown_part` (with `parts`).
+
 ### Object tools
 
 `POST /objects/{id}/lay_flat` takes an optional `normal` ([x, y, z], the outward
@@ -877,7 +888,7 @@ Fill bed job and answers `started`. `boolean` takes `{"op": "union" | "differenc
 they stand, and keeps `id`'s settings.
 
 `POST /objects/{id}/parts` takes the body of `POST /objects/{id}/modifiers` with
-`type` `part` (default) or `negative`; `config` is optional. `POST /objects` adds a
+`type` `part` (default) or `negative`; `config` is optional, and its `extruder` is the part's filament. `POST /objects` adds a
 new object `{"shape", "size_mm", "name"}`. `POST /align` takes `object_ids` (two or
 more; three for `distribute_*`) and `how`: `x_min`, `x_max`, `x_center`, the same for
 `y` and `z`, or `distribute_x|y|z`.

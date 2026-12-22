@@ -620,6 +620,7 @@ static void mcp_slice_finished(const nlohmann::json &stats, bool ok, const std::
 static int find_object_index(const Model &model, uint64_t id); // defined with the M4b object handlers below
 static nlohmann::json modifiers_json(const ModelObject &mo); // defined with the modifier handlers below
 static nlohmann::json parts_json(const ModelObject &mo);     // defined with the 2.5 model tools below
+static int object_filament(const ModelObject &mo);           // defined with the 2.5 model tools below
 static nlohmann::json api_mass_json(const ModelObject &mo);  // defined with the 2.5 model tools below
 static bool sensitive_writes_allowed(); // defined with the sensitive-key policy below
 static bool project_file_changes_allowed(); // defined with the sensitive-key policy below
@@ -831,7 +832,7 @@ Response Controller::handle_status()
             {"plates", {{"count", plates.get_plate_count()}, {"current", plates.get_curr_plate_index()}}},
             {"app_version", SoftFever_VERSION},
             {"api_version", "1.0"},
-            {"capabilities", {"status", "config", "slice", "events", "model", "preset", "gcode", "objects", "arrange", "orient", "object_config", "slice_breakdown", "plate_render", "sensitive_key_policy", "plates", "printer_slots", "project", "preset_slot", "activity", "filament_slots", "bambu_ams", "preset_temperature_check", "bambu_status", "printer_select", "object_cut", "modifiers", "plate_name", "layer_gcode", "calibration", "render_camera", "object_tools", "parts", "align", "center_of_mass", "plate_settings", "filament_add", "mixed_filaments", "render_xray", "render_section", "render_belt", "publish_3mf", "paint", "texture_displacement", "texture_load_skip", "plugins"}},
+            {"capabilities", {"status", "config", "slice", "events", "model", "preset", "gcode", "objects", "arrange", "orient", "object_config", "slice_breakdown", "plate_render", "sensitive_key_policy", "plates", "printer_slots", "project", "preset_slot", "activity", "filament_slots", "bambu_ams", "preset_temperature_check", "bambu_status", "printer_select", "object_cut", "modifiers", "plate_name", "layer_gcode", "calibration", "render_camera", "object_tools", "parts", "align", "center_of_mass", "plate_settings", "filament_add", "mixed_filaments", "render_xray", "render_section", "render_belt", "publish_3mf", "paint", "texture_displacement", "texture_load_skip", "plugins", "object_filament"}},
             {"sensitive_keys_allowed", sensitive_writes_allowed()},
             {"project_file_changes_allowed", project_file_changes_allowed()},
             {"project", plater->get_project_filename().ToUTF8().data()},
@@ -3468,6 +3469,7 @@ Response Controller::handle_get_objects()
             }
             o["modifiers"] = modifiers_json(*mo);
             o["parts"]     = parts_json(*mo);
+            o["filament"]  = object_filament(*mo);
             // 2.5 centre of mass: where it sits, and how far inside the footprint (negative: it tips).
             if (nlohmann::json m = api_mass_json(*mo); !m.is_null()) o["mass"] = std::move(m);
             objects.push_back(std::move(o));
@@ -6822,7 +6824,7 @@ static nlohmann::json modifiers_json(const ModelObject &mo)
         nlohmann::json      cfg = nlohmann::json::object();
         const DynamicPrintConfig vc = v->config.get();
         for (const std::string &k : vc.keys())
-            if (k != "extruder") cfg[k] = vc.opt_serialize(k);
+            if (k != "extruder" || vc.opt_int(k) > 0) cfg[k] = vc.opt_serialize(k); // 0: the object's filament
         out.push_back({{"index", n++}, {"name", v->name}, {"center_mm", {c.x(), c.y(), c.z()}},
                        {"size_mm", {sz.x(), sz.y(), sz.z()}}, {"config", cfg}});
     }
@@ -6901,6 +6903,9 @@ Response Controller::handle_add_modifier(uint64_t id, const std::string &body, c
                     errors[key] = "out_of_range: " + rtext;
             } catch (const std::exception &e) { errors[key] = e.what(); }
         }
+        const size_t filaments = wxGetApp().preset_bundle->filament_presets.size();
+        if (!errors.contains("extruder") && cfg.has("extruder") && cfg.opt_int("extruder") > (int) filaments)
+            errors["extruder"] = "out_of_range: the project has " + std::to_string(filaments) + " filament slots";
         if (!errors.empty()) return refuse({{"error", "invalid_config"}, {"errors", errors}});
 
         const ModelInstance *mi       = mo->instances.front();
@@ -6926,7 +6931,7 @@ Response Controller::handle_add_modifier(uint64_t id, const std::string &body, c
         vol->set_offset(inv * (where - mi->get_offset()));
         vol->name = name.empty() ? std::string(is_modifier ? "Modifier-" : vtype == "part" ? "Part-" : "Negative-") + shape : name;
         vol->config.assign_config(std::move(cfg));
-        vol->config.set_key_value("extruder", new ConfigOptionInt(0));
+        if (!vol->config.has("extruder")) vol->config.set_key_value("extruder", new ConfigOptionInt(0));
         vol->source.is_from_builtin_objects = true;
         // Sorts the volumes and rebuilds the object's rows in the list, then calls changed_object.
         wxGetApp().obj_list()->reorder_volumes_and_get_selection(idx);
@@ -7341,8 +7346,16 @@ static nlohmann::json parts_json(const ModelObject &mo)
                            v->type() == ModelVolumeType::SUPPORT_BLOCKER ? "support_blocker" : "other";
         out.push_back({{"index", n++}, {"name", v->name}, {"type", type}, {"center_mm", {c.x(), c.y(), c.z()}},
                        {"size_mm", {sz.x(), sz.y(), sz.z()}}});
+        if (v->is_model_part()) out.back()["filament"] = v->extruder_id(); // its own, else the object's
     }
     return out;
+}
+
+// The 1-based filament an object prints with where its parts don't set their own.
+static int object_filament(const ModelObject &mo)
+{
+    const int ext = mo.config.has("extruder") ? mo.config.extruder() : 0;
+    return ext > 0 ? ext : 1;
 }
 
 static int part_volume_index(const ModelObject &mo, int n)
@@ -7693,6 +7706,69 @@ Response Controller::handle_align(const std::string &body)
     }, /*timeout_s=*/60);
     if (r.contains("error")) return { r["error"] == "unknown_object" ? 404 : 422, r };
     return { 200, r };
+}
+
+// PUT /objects/{id}/filament  body {"filament": 2, "part": 1}
+// The object list's Change Filament: on the whole object (its parts lose their own filament, as there), or with
+// "part" on one solid part, numbered as GET /objects lists them; filament 0 puts a part back to the object's.
+Response Controller::handle_put_object_filament(uint64_t id, const std::string &body)
+{
+    nlohmann::json in = nlohmann::json::parse(body); // parse_error -> 400 in dispatch
+    if (!in.is_object()) return { 400, {{"error", "body_must_be_object"}} };
+    const bool has_part = in.contains("part") && !in["part"].is_null();
+    if (has_part && (!in["part"].is_number_integer() || in["part"].get<int>() < 0)) return { 400, {{"error", "bad_part_index"}} };
+    const int part = has_part ? in["part"].get<int>() : -1;
+    if (!in.contains("filament") || !in["filament"].is_number_integer() || in["filament"].get<int>() < (has_part ? 0 : 1))
+        return { 400, {{"error", "bad_filament"}, {"detail", "filament is a 1-based slot number; 0, for a part only, follows the object"}} };
+    const int filament = in["filament"].get<int>();
+
+    nlohmann::json r = run_on_ui([id, part, filament]() -> nlohmann::json {
+        auto refuse = [id](nlohmann::json e) -> nlohmann::json {
+            mcp_refused_reply(mcp_fmt(MCP_T("Change filament of object {n}"), {{"n", std::to_string(id)}}), e, "PUT /objects/{id}/filament");
+            return e;
+        };
+        Plater *plater = wxGetApp().plater();
+        Model  &model  = plater->model();
+        const int idx = find_object_index(model, id);
+        if (idx < 0) return refuse({{"error", "unknown_object"}});
+        if (plater->is_background_process_slicing()) return refuse({{"error", "slicing"}});
+        ModelObject *mo    = model.objects[idx];
+        const size_t count = wxGetApp().preset_bundle->filament_presets.size();
+        if (filament > (int) count) return refuse({{"error", "unknown_filament"}, {"count", count}});
+        ModelVolume *vol = nullptr;
+        if (part >= 0) {
+            const int v = part_volume_index(*mo, part);
+            if (v < 0 || !mo->volumes[v]->is_model_part())
+                return refuse({{"error", "unknown_part"}, {"detail", "part is the index of a solid part"}, {"parts", parts_json(*mo)}});
+            // An object of one volume has no part row in the object list: its filament is the object's.
+            if (mo->volumes.size() > 1 || filament == 0) vol = mo->volumes[v];
+        }
+
+        const int before = vol != nullptr ? vol->extruder_id() : object_filament(*mo);
+        mcp_before_change();
+        Plater::TakeSnapshot snapshot(plater, "Change Filament");
+        if (vol == nullptr) {
+            mo->config.set_key_value("extruder", new ConfigOptionInt(filament));
+            for (ModelVolume *v : mo->volumes)
+                if (v->is_model_part() && v->config.has("extruder")) v->config.erase("extruder");
+        } else if (filament == 0)
+            vol->config.erase("extruder");
+        else
+            vol->config.set_key_value("extruder", new ConfigOptionInt(filament));
+        // Writes the object list's filament column from the configs, as after a change to the filament list.
+        wxGetApp().obj_list()->update_filament_values_for_items(count);
+        wxGetApp().obj_list()->Refresh();
+        plater->changed_object(idx);
+
+        const int         after = vol != nullptr ? vol->extruder_id() : filament;
+        const std::string name  = vol != nullptr ? mcp_fmt(MCP_T("{part} on {name}"), {{"part", vol->name}, {"name", mo->name}}) : mo->name;
+        McpRow row = mcp_row("model", MCP_T("Filament"), std::to_string(after), std::to_string(before), name);
+        row.target = {{"type", "object_filament"}, {"object_id", id}};
+        mcp_record(std::move(row));
+        api_notify("Changed the filament of '" + (vol != nullptr ? vol->name : mo->name) + "' to " + std::to_string(after));
+        return {{"changed", true}, {"id", id}, {"filament", object_filament(*mo)}, {"parts", parts_json(*mo)}};
+    }, /*timeout_s=*/60);
+    return object_tool_response(r);
 }
 
 // DELETE /objects/{id}/parts/{n} - n counts the parts and negative volumes, as GET /objects lists them.
@@ -8700,6 +8776,10 @@ Response Controller::dispatch_route(const Request &req)
                 }
                 if (req.method == "PUT" && action == "config") {
                     try { return handle_put_object_config(oid, req.body); }
+                    catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
+                }
+                if (req.method == "PUT" && action == "filament") {
+                    try { return handle_put_object_filament(oid, req.body); }
                     catch (const nlohmann::json::parse_error &) { return { 400, {{"error", "invalid_json"}} }; }
                 }
                 if (req.method == "PUT" && action == "layer_height") {
