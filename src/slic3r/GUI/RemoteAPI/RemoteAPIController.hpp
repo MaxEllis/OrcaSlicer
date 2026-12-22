@@ -156,6 +156,7 @@ private:
     Response handle_rename_plate(int index, const std::string &body); // plates: PUT /plates/{i}
     Response handle_cut_object(uint64_t id, const std::string &body);   // POST /objects/{id}/cut
     Response handle_add_modifier(uint64_t id, const std::string &body, const char *default_type = "modifier"); // POST /objects/{id}/modifiers and /parts
+    Response handle_put_object_filament(uint64_t id, const std::string &body); // PUT /objects/{id}/filament
     Response handle_remove_part(uint64_t id, int n);                    // DELETE /objects/{id}/parts/{n}
     Response handle_object_tool(uint64_t id, const std::string &tool, const std::string &body); // POST /objects/{id}/<tool>
     Response handle_add_primitive(const std::string &body);             // POST /objects
