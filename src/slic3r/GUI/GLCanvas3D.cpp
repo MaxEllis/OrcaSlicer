@@ -3023,6 +3023,17 @@ bool GLCanvas3D::_set_shown_canvas_current()
     return wxGetApp().plater()->get_current_canvas3D()->_set_current();
 }
 
+bool GLCanvas3D::_init_offscreen_render()
+{
+    // The Remote API can open a project before the idle prebuild loads OpenGL and the canvas (GUI_App::post_init()):
+    // load them here, as render() does, and the scene reload that was waiting for them (orcaslicer-mcp #40).
+    if (!_set_shown_canvas_current() || !wxGetApp().init_opengl())
+        return false;
+    if (!is_initialized() && init() && m_reload_delayed)
+        reload_scene(true);
+    return true;
+}
+
 void GLCanvas3D::render_thumbnail(ThumbnailData &           thumbnail_data,
                                   unsigned int              w,
                                   unsigned int              h,
@@ -3034,9 +3045,7 @@ void GLCanvas3D::render_thumbnail(ThumbnailData &           thumbnail_data,
                                   bool                      for_picking,
                                   bool                      ban_light)
 {
-    // A project can be opened through the Remote API before the OpenGL functions are loaded at idle (GUI_App::post_init()):
-    // load them here, as render() does (orcaslicer-mcp #40).
-    if (!_set_shown_canvas_current() || !wxGetApp().init_opengl())
+    if (!_init_offscreen_render())
         return;
 
     GLShaderProgram* shader = nullptr;
@@ -3077,7 +3086,7 @@ void GLCanvas3D::render_thumbnail(ThumbnailData &                    thumbnail_d
                                   bool                               for_picking,
                                   bool                               ban_light)
 {
-    if (!_set_shown_canvas_current() || !wxGetApp().init_opengl())
+    if (!_init_offscreen_render())
         return;
 
     GLShaderProgram *shader = wxGetApp().get_shader("thumbnail");
@@ -7064,6 +7073,8 @@ bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned 
     // "don't render plate in thumbnail" in render_thumbnail_internal), this frames
     // the BUILD VOLUME and draws bed + plate grid, so a caller can see where the
     // model sits, whether it touches the plate, and its first-layer footprint.
+    if (!_init_offscreen_render())
+        return false;
     PartPlate *plate = wxGetApp().plater()->get_partplate_list().get_curr_plate();
     if (plate == nullptr)
         return false;
@@ -7097,7 +7108,7 @@ bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned 
     // A Remote API request runs outside render(), where WebKitGTK's GL context can be current (the MCP panel and the
     // other web views). Drawing there binds buffer names that context doesn't have: the bed's vertex buffer comes up
     // empty and Mesa copies vertices from address 0 (orcaslicer-mcp #32). render_thumbnail() guards the same way.
-    if (!_set_shown_canvas_current() || !wxGetApp().init_opengl())
+    if (!_set_shown_canvas_current())
         return false;
 
     GLint prev_fbo = 0;
