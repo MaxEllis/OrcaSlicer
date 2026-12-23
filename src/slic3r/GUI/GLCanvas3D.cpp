@@ -3023,6 +3023,17 @@ bool GLCanvas3D::_set_shown_canvas_current()
     return wxGetApp().plater()->get_current_canvas3D()->_set_current();
 }
 
+bool GLCanvas3D::_init_offscreen_render()
+{
+    // The Remote API can open a project before the idle prebuild loads OpenGL and the canvas (GUI_App::post_init()):
+    // load them here, as render() does, and the scene reload that was waiting for them (orcaslicer-mcp #40).
+    if (!_set_shown_canvas_current() || !wxGetApp().init_opengl())
+        return false;
+    if (!is_initialized() && init() && m_reload_delayed)
+        reload_scene(true);
+    return true;
+}
+
 void GLCanvas3D::render_thumbnail(ThumbnailData &           thumbnail_data,
                                   unsigned int              w,
                                   unsigned int              h,
@@ -3034,7 +3045,7 @@ void GLCanvas3D::render_thumbnail(ThumbnailData &           thumbnail_data,
                                   bool                      for_picking,
                                   bool                      ban_light)
 {
-    if (!_set_shown_canvas_current())
+    if (!_init_offscreen_render())
         return;
 
     GLShaderProgram* shader = nullptr;
@@ -3075,7 +3086,7 @@ void GLCanvas3D::render_thumbnail(ThumbnailData &                    thumbnail_d
                                   bool                               for_picking,
                                   bool                               ban_light)
 {
-    if (!_set_shown_canvas_current())
+    if (!_init_offscreen_render())
         return;
 
     GLShaderProgram *shader = wxGetApp().get_shader("thumbnail");
@@ -7062,6 +7073,8 @@ bool GLCanvas3D::render_plate_thumbnail(ThumbnailData& thumbnail_data, unsigned 
     // "don't render plate in thumbnail" in render_thumbnail_internal), this frames
     // the BUILD VOLUME and draws bed + plate grid, so a caller can see where the
     // model sits, whether it touches the plate, and its first-layer footprint.
+    if (!_init_offscreen_render())
+        return false;
     PartPlate *plate = wxGetApp().plater()->get_partplate_list().get_curr_plate();
     if (plate == nullptr)
         return false;
