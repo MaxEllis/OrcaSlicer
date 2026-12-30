@@ -13,7 +13,7 @@
   <a href="LICENSE.txt"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-555"></a>
 </p>
 
-> Stock OrcaSlicer 2.6.0 will have its own MCP server built in, so this build is in maintenance mode, fixes only. Once 2.6.0 is out, switch to it and turn on the MCP server in Preferences > General > AI features. I'll archive this fork then.
+> Stock OrcaSlicer 2.6.0 will have its own MCP server built in, so I'm winding this build down. I'll keep fixing and updating it until then. Once 2.6.0 is out, switch to it and turn on the MCP server in Preferences > General > AI features. I'll archive this fork then.
 
 **1. Tell it your goal**
 
