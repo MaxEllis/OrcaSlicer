@@ -3100,7 +3100,7 @@ static PresetCollection *api_preset_collection(const std::string &type_s)
            type_s == "printer"  ? &bundle->printers : nullptr;
 }
 
-// POST /api/v1/preset/config  body {"type","name"} -> full config of that named preset.
+// POST /api/v1/preset/config  body {"type","name"} -> full config of that named preset, as saved.
 // POST (not GET) so names with spaces/@ need no URL encoding; read-only.
 Response Controller::handle_get_preset_config(const std::string &body)
 {
@@ -3113,7 +3113,8 @@ Response Controller::handle_get_preset_config(const std::string &body)
     nlohmann::json r = run_on_ui([type_s, name]() -> nlohmann::json {
         PresetCollection *presets = api_preset_collection(type_s);
         if (presets == nullptr) return {{"error", "unknown_type"}};
-        const Preset *p = presets->find_preset(name, false);
+        // real: the saved preset. Without it the selected preset comes back with its unsaved edits.
+        const Preset *p = presets->find_preset(name, false, true);
         if (p == nullptr) return {{"error", "unknown_preset"}};
         nlohmann::json cfg = nlohmann::json::object();
         for (const std::string &k : p->config.keys()) {
